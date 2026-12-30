@@ -79,6 +79,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const known=new Map();   // id -> the whole diory
 const files=new Map();   // Drive file id -> {stamp, list}
 const gone=new Set();    // ids looked for and not found
+const metas=new Map();   // Drive file id -> what a search told about the file
 let mcp, turn=0;
 
 // ---- Drive
@@ -95,11 +96,12 @@ const quote=s=>"'"+s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
 async function find(cond,{order,max=200}={}){
   let token,all=[];
   do{
-    const input={query:`'${FOLDER}' in ancestors and mimeType = 'text/markdown'${cond?` and (${cond})`:''}`,excludeContentSnippets:true,pageSize:50};
+    const input={query:`'${FOLDER}' in ancestors and mimeType = 'text/markdown'${cond?` and (${cond})`:''}`,excludeContentSnippets:true,pageSize:100};
     if(order)input.orderBy=order;if(token)input.pageToken=token;
     const p=json(await call('search_files',input));
     all.push(...(p.files||[]));token=p.nextPageToken;
   }while(token&&all.length<max);
+  all.forEach(f=>metas.set(f.id,f));
   return [...new Map(all.map(f=>[f.id,f])).values()];
 }
 const b64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -109,8 +111,9 @@ function textOf(r){
   for(const t of tries)if(typeof t==='string'&&t){if(/^﻿?---/.test(t))return t;try{return b64(t)}catch{}}
   return null;
 }
+const stampOf=f=>f.etag||f.modifiedTime;
 async function load(f){
-  const stamp=f.etag||f.modifiedTime,old=files.get(f.id);
+  const stamp=stampOf(f),old=files.get(f.id);
   if(old&&old.stamp===stamp)return old.list;
   let list=[];
   if(+f.fileSize<300000&&!/^agents\.md$/i.test(f.title)){
@@ -128,7 +131,7 @@ async function load(f){
     }
   }
   if(old)for(const d of old.list)if(known.get(d.id)===d)known.delete(d.id);
-  files.set(f.id,{stamp,list});
+  files.set(f.id,{stamp,list});note(f.id,stamp,list.map(d=>[d.id,...d.links]));
   for(const d of list){const k=known.get(d.id);if(!k||String(d.modified||'')>=String(k.modified||''))known.set(d.id,d)}
   return list;
 }
@@ -169,6 +172,34 @@ async function loadAll(list,step){
   if(fail&&fail===list.length)throw err;
   return fail;
 }
+// ---- The index: every id and its links, in both directions. It is made from the files as they are read.
+// Only ids, links and the files' change marks are kept between visits, in the person's own private data of this page.
+const index=new Map();   // Drive file id -> {s: change mark, d: [[id, ...links], …]}
+let maps=null,place=null,stored=false,dirty=false,saving=false;
+function note(file,s,d){
+  const o=index.get(file);if(o&&o.s===s&&JSON.stringify(o.d)===JSON.stringify(d))return;
+  index.set(file,{s,d});maps=null;dirty=true;
+}
+function graph(){ // out: id -> its links, into: id -> who links to it, at: id -> its files
+  if(maps)return maps;
+  const out=new Map(),into=new Map(),at=new Map(),add=(m,k,v)=>{let x=m.get(k);if(!x)m.set(k,x=new Set());if(v!=null)x.add(v)};
+  for(const [file,{d}] of index)for(const [id,...links] of d){add(at,id,file);add(out,id);for(const l of links){add(out,id,l);add(into,l,id)}}
+  return maps={out,into,at};
+}
+const holding=ids=>[...new Set(ids.flatMap(i=>[...graph().at.get(i)||[]]))].map(i=>metas.get(i)).filter(Boolean);
+async function recall(){
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),me=db&&user&&await user.id();if(!me)return;
+  place=db.doc('data/users/'+me+'/index');
+  const s=await place.get(),x=s.exists&&s.data();if(!x||x.v!==1)return;
+  for(const f of x.files)if(!index.has(f.f))index.set(f.f,{s:f.s,d:f.d.map(r=>r.i)});
+  maps=null;stored=true;
+}
+async function keep(){
+  if(!place||!dirty||saving)return;
+  saving=true;dirty=false;
+  try{await place.set({v:1,files:[...index].map(([f,{s,d}])=>({f,s,d:d.map(i=>({i}))}))})}catch{dirty=true}
+  saving=false;
+}
 // Possible file names from an id, as in the Diory guide
 function names(id){
   if(id==='/')return['Diory.md'];
@@ -179,6 +210,8 @@ function names(id){
 }
 async function resolve(ids,step){
   ids=ids.filter(i=>!known.has(i)&&!gone.has(i));
+  await loadAll(holding(ids),step);ids=ids.filter(i=>!known.has(i));
+  if(whole){ids.forEach(i=>gone.add(i));return}
   for(let a=0;a<ids.length;a+=12){
     const part=ids.slice(a,a+12),t=[...new Set(part.flatMap(names))];
     await loadAll(await find(t.map(n=>'title = '+quote(n)).join(' or ')),step);
@@ -324,28 +357,34 @@ const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.len
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
 // How many diories there are to browse behind a diory, other than this view and the diory's own path
 function behind(id){
-  const old=new Set([id,views[at].id,...above(id)]),d=known.get(id),s=new Set(d?d.links:[]);
-  linked(id).forEach(x=>s.add(x.id));
+  const old=new Set([id,views[at].id,...above(id)]),g=graph(),s=new Set([...g.out.get(id)||[],...g.into.get(id)||[]]);
   return [...s].filter(i=>!old.has(i)).length;
 }
 const asked=new Set();   // ids whose incoming links have been looked for
 let whole=false;         // the whole Diory has been read, so nothing needs to be looked for any more
-const ask=id=>!whole&&!asked.has(id);
+const ask=id=>!whole&&!stored&&!asked.has(id);
 function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
   const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
-  if(n&&known.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
+  if(n&&graph().out.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
 }
 async function explore(live){
   const all=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>mark(b));
   all();
+  if(!whole&&!stored){await Promise.race([recalled,wait(4000)]);all()}
   const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(ask).sort((a,b)=>b.length-a.length); // short ids match the most files, so they come last
   for(let a=0;a<ids.length&&live();a+=10){
     const part=ids.slice(a,a+10);
     if(await loadAll(await find(part.map(i=>i==='/'?"title = 'Diory.md'":'fullText contains '+quote(i)).join(' or '),{max:1000})))continue; // not complete: no number
     part.forEach(i=>asked.add(i));all();
   }
-  // then the rest once in the background: after that the numbers come at once in every view
-  if(!whole&&live()&&!await loadAll(await find('',{max:5000}))&&live()){whole=true;all()}
+  // then once in the background: only the files that have changed since the index was kept are read
+  if(!whole&&live()){
+    const all2=await find('',{max:5000}),here=new Set(all2.map(f=>f.id));
+    if(await loadAll(all2.filter(f=>index.get(f.id)?.s!==stampOf(f)),()=>{})||!live())return;
+    for(const f of [...index.keys()])if(!here.has(f)){index.delete(f);maps=null;dirty=true}
+    whole=true;all();
+  }
+  if(whole)await keep();
 }
 // Lists that open and close: the first is open, and what the person has opened or closed stays so
 const folds=new Map();
@@ -378,6 +417,7 @@ $('update').onclick=async()=>{
 };
 $('form').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();$('q').blur();if(q)open({q})};
 
+let recalled=Promise.resolve();
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
@@ -395,9 +435,10 @@ async function show(v){
         o.append(fold([['In this',own],['Memories and stories',time],['Linked from',linked(id).filter(x=>!ids.has(x.id))]]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
+      const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
-      const miss=await loadAll(fresh,draw);draw();
+      const miss=await loadAll(fresh,draw);await near;draw();
       const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[])],draw);
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
@@ -436,6 +477,7 @@ async function start(){
   say('Connecting to Drive…',true);
   mcp=window.claude&&await window.claude.use('mcp');
   if(!mcp)return fail({code:'not_granted'});
+  recalled=recall().catch(()=>{});
   try{
     const q="title = 'Diory' and mimeType = 'application/vnd.google-apps.folder' and owner = 'me'";
     for(const c of [q+" and parentId = 'root'",q]){

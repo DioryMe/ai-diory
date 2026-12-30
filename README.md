@@ -36,5 +36,5 @@ The memories are in the Diory folder in your own cloud storage. Diory shares not
 - `START.md`: the setup steps for the AI.
 - `AGENTS.md`: the guide the AI follows. A copy goes into your Diory folder.
 - `skills/diory/SKILL.md`: the same guide as a skill.
-- `diory-browser.html`: a page for browsing your memories in Claude with Google Drive. It only reads your Drive, and holds no memories itself.
+- `diory-browser.html`: a page for browsing your memories in Claude with Google Drive. It only reads your Drive, and keeps nothing but a private index of ids and links.
 - `example/Diory/`: a small example memory. It tells how AI Diory itself was made, phase by phase. Start from [AI Diory](example/Diory/Projects/AI-Diory/AI-Diory.md). It is only for looking at and is not copied into your own memory.
