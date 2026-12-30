@@ -53,7 +53,7 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 .row small{font-size:14px;color:var(--soft)}
 /* A small arrow when there is more to browse behind a diory */
 .row>span{flex:1}.row.more::after,.chip.more::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
-.row::after{margin:0 6px 0 0}.chip{position:relative}.chip.more span{padding-inline-end:28px}.chip::after{position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-4px}
+.row::after{margin:0 6px 0 -8px;order:2}.row[data-n]::before{content:attr(data-n);order:1;color:var(--soft);font-size:15px}.chip span[data-n]::after{content:attr(data-n);color:var(--soft);margin-inline-start:7px;font-size:14px}.chip{position:relative}.chip.more span{padding-inline-end:28px}.chip::after{position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-4px}
 .row:hover::after,.chip:hover::after{border-color:var(--hot)}
 .msg{color:var(--on);margin:14px 0}.msg button{display:block;margin-top:10px;background:var(--card);color:var(--ink);border-radius:22px;padding:0 20px;font-weight:600}
 .busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:10px;vertical-align:-2px;border:2px solid;border-inline-end-color:transparent;border-radius:50%;animation:s .8s linear infinite}
@@ -268,7 +268,7 @@ function img(d,cls){
 }
 function chips(ids){
   const c=el('div','chips');
-  for(const id of ids){const b=el('button','chip');b.type='button';b.dataset.go=id;b.classList.toggle('more',more(id));const s=el('span','',nameOf(id));s.dataset.id=id;b.append(s);b.onclick=()=>open({id});c.append(b)}
+  for(const id of ids){const b=el('button','chip');b.type='button';b.dataset.go=id;const s=el('span','',nameOf(id));s.dataset.id=id;b.append(s);mark(b);b.onclick=()=>open({id});c.append(b)}
   return c;
 }
 // A diory's links in three groups: under its own path, others on the timeline (the id starts with a year), and the rest
@@ -317,7 +317,7 @@ function path(id){
   const c=el('span','',short(id));c.setAttribute('aria-current','page');n.append(c);return n;
 }
 function row(d){
-  const b=el('button','row');b.dataset.go=d.id;b.classList.toggle('more',more(d.id));b.type='button';const p=img(d);if(p)b.append(p);
+  const b=el('button','row');b.dataset.go=d.id;mark(b);b.type='button';const p=img(d);if(p)b.append(p);
   const t=el('span');t.append(el('b','',head(d)));const w=when(d);if(w&&!isDate(d.id))t.append(el('small','',w));
   const rest=split(d.text)[1]||d.body.replace(/[#*_`>|]/g,'').replace(/\s+/g,' ').slice(0,200);if(rest)t.append(el('i','',rest));
   b.append(t);b.onclick=()=>open({id:d.id});return b;
@@ -325,21 +325,27 @@ function row(d){
 const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.length)return s;s.append(el('h2','',title));
   list.sort((a,b)=>sortKey(b).localeCompare(sortKey(a))).forEach(d=>s.append(row(d)));return s};
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
-// Is there anything to browse behind a diory, other than this view and the diory's own path?
-function more(id){
-  const old=new Set([id,views[at].id,...above(id)]),d=known.get(id);
-  return (d?d.links:[]).some(i=>!old.has(i))||linked(id).some(x=>!old.has(x.id))||(/^\d{4}-\d\d$/.test(id)&&[...known.keys()].some(i=>isDate(i)&&i.startsWith(id+'-')&&!old.has(i)));
+// How many diories there are to browse behind a diory, other than this view and the diory's own path
+const plainDate=id=>id==='/'||isDate(id);   // shows only its own links: a date or / would match almost every file
+function behind(id){
+  const old=new Set([id,views[at].id,...above(id)]),d=known.get(id),s=new Set(d?d.links:[]);
+  if(!plainDate(id))linked(id).forEach(x=>s.add(x.id));
+  return [...s].filter(i=>!old.has(i)).length;
 }
 const asked=new Set();   // ids whose incoming links have been looked for
+const ask=id=>!asked.has(id)&&!plainDate(id);
+function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
+  const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
+  if(n&&known.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
+}
 async function explore(live){
-  const mark=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('more',more(b.dataset.go)));
-  mark();
-  // A day or a year shows its own links; the date itself would match almost every file
-  const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(i=>!asked.has(i)&&!more(i)&&(!isDate(i)||i.length===7));
+  const all=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>mark(b));
+  all();
+  const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(ask);
   for(let a=0;a<ids.length&&live();a+=10){
     const part=ids.slice(a,a+10);
-    await loadAll(await find(part.map(i=>(isDate(i)?'title':'fullText')+' contains '+quote(i)).join(' or ')));
-    part.forEach(i=>asked.add(i));mark();
+    if(await loadAll(await find(part.map(i=>'fullText contains '+quote(i)).join(' or '))))continue; // not complete: no number
+    part.forEach(i=>asked.add(i));all();
   }
 }
 // Lists that open and close: the first is open, and what the person has opened or closed stays so
@@ -381,16 +387,16 @@ async function show(v){
   let draw=()=>{};
   try{
     if(v.id){
-      const id=v.id,month=/^\d{4}-\d\d$/.test(id);gone.delete(id);above(id).forEach(i=>gone.delete(i));
+      const id=v.id;gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const all=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),time=d?all(timed(d)):[];
-        const own=all([...(d?inside(d):[]),...(month?[...known.keys()].filter(i=>i.startsWith(id+'-')&&isDate(i)).sort():[])]); // a month doesn't link to its days, but they are under it
+        const own=d?all(inside(d)):[];
         const ids=new Set([...own,...time].map(x=>x.id));
         o.append(fold([['In this',own],['Memories and stories',time],['Linked from',linked(id).filter(x=>!ids.has(x.id))]]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
-      const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...(month?[`title contains ${quote(id)}`]:[]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
+      const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
       const miss=await loadAll(fresh,draw);draw();
       const d=known.get(id);await resolve([...above(id).filter(i=>i!=='/'&&!isDate(i)),...(d?rowIds(d):[])],draw);
