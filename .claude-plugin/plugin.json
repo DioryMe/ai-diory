@@ -1,0 +1,10 @@
+{
+  "name": "diory",
+  "displayName": "Diory",
+  "version": "0.51.1",
+  "description": "Your own digital memory. Your AI saves your memories to your own cloud storage and finds them when you ask.",
+  "author": {
+    "name": "Diory"
+  },
+  "license": "UNLICENSED"
+}
