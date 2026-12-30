@@ -1,6 +1,6 @@
 # Diory
 
-Version 0.51.5. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.6. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -53,13 +53,12 @@ Diory/                             id
 
 ### What is created
 
-`Diory.md`, `people`, `places` and the current year are always there. If one is missing, make it without asking. After that there are three rules:
+`Diory.md`, `people`, `places` and the current year are always there. If one is missing, make it without asking. After that there are two rules:
 
-1. **A memory goes to its day's md.** Make the md when the day's first memory comes, and the folders of its month and year if they are missing.
-2. **A folder and its md are made together, and the md above links to it.** Only folders are linked this way, not files. A month doesn't link to its days, because they are files in its folder. A day that has its own folder is linked like any other folder.
-3. **Everything else is made and linked only when the user asks or accepts:** stories, things, people, places, and anything else a month or a year links to. Link what you make from the md above it, for example a person from `people.md` and a day's story from the day.
+1. **A memory goes to its day's md.** Make the md and the folders above it if they are missing.
+2. **Every folder has an md, and the md above links to it. Everything else is made and linked only when the user asks or accepts.** Link it from the md above, for example a person from `people.md`.
 
-The root has only folders, `Diory.md` and `AGENTS.md`. Apart from years, always ask before adding anything to the root or removing anything from it. If the user has made a folder, make its md and link it. Year numbers are reserved names.
+The root has only folders, `Diory.md` and `AGENTS.md`. Never remove anything from it without asking. Year numbers are reserved names.
 
 ### A diory
 
@@ -138,7 +137,7 @@ Make a story only when the user asks or accepts your suggestion. A story needs n
 - **A memory grows.** Make the memory its own md, for example `2026-12-26-thermos.md`. Keep the `id`, `created` and all fields, and write the text after them. Once the md is safely saved, leave only the `id` in the md above. A day's memory grows only into a story of its own day. If a story is about one photo, the photo and the story are the same diory.
 - **Composed from memories.** A story over a longer time is a new diory. A story of many days goes to the month, of many months to the year, and of many years to the year it began. A story about a thing, person or place goes under it. Find the fitting memories, show a list and link only the ones the user picks. The memories stay where they are.
 
-A month and a year are stories too. When the user says for example "Compose December", suggest a list of memories whose `date` is in that month, and link the accepted ones. You can suggest this when the month changes. Without asking, write to a month or a year only the links to the folders in it.
+A month and a year are stories too. When the user says for example "Compose December", suggest a list of memories whose `date` is in that month, and link the accepted ones. You can suggest this when the month changes.
 
 ## Photos
 
