@@ -329,7 +329,8 @@ function behind(id){
   return [...s].filter(i=>!old.has(i)).length;
 }
 const asked=new Set();   // ids whose incoming links have been looked for
-const ask=id=>!asked.has(id);
+let whole=false;         // the whole Diory has been read, so nothing needs to be looked for any more
+const ask=id=>!whole&&!asked.has(id);
 function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
   const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
   if(n&&known.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
@@ -343,6 +344,8 @@ async function explore(live){
     if(await loadAll(await find(part.map(i=>i==='/'?"title = 'Diory.md'":'fullText contains '+quote(i)).join(' or '),{max:1000})))continue; // not complete: no number
     part.forEach(i=>asked.add(i));all();
   }
+  // then the rest once in the background: after that the numbers come at once in every view
+  if(!whole&&live()&&!await loadAll(await find('',{max:5000}))&&live()){whole=true;all()}
 }
 // Lists that open and close: the first is open, and what the person has opened or closed stays so
 const folds=new Map();
@@ -368,7 +371,7 @@ $('update').onclick=async()=>{
   const b=$('update');b.disabled=true;
   try{
     if(!mcp||!FOLDER)return await start();
-    known.clear();files.clear();gone.clear();asked.clear();titles=null;
+    known.clear();files.clear();gone.clear();asked.clear();whole=false;titles=null;
     const me=turn+1;await show(views[at]);
     if(me===turn&&!$('msg').textContent)say('Updated at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
   }finally{b.disabled=false}
