@@ -347,7 +347,7 @@ async function show(v){
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const got=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),own=d?got(rowIds(d)):[],links=d?[...new Set(d.links)].filter(i=>!rowIds(d).includes(i)).map(i=>known.get(i)||{id:i,text:nameOf(i),body:'',links:[],inner:[]}):[],ids=new Set([...own,...links].map(x=>x.id)),days=month?[...known.values()].filter(x=>x.id.startsWith(id+'-')&&isDate(x.id)):[];
-        o.append(rows('In this',own),rows('Links',links),rows('Days',days),rows('Linked to this',linked(id).filter(x=>!ids.has(x.id))));
+        o.append(rows('Memories and stories',own),rows('People, places and things',links),rows('Days',days),rows('Linked from',linked(id).filter(x=>!ids.has(x.id))));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...(month?[`title contains ${quote(id)}`]:[]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
