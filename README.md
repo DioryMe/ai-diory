@@ -4,19 +4,19 @@ Your own digital memory. You tell your AI things by simply talking, and it remem
 
 - **It is yours.** The memories are plain text files in your own folder, in the cloud or on your computer.
 - **It is a network.** Memories link to people, places and other memories, like in your own head.
-- **It works with any AI** that can open web addresses and save files in your folder. It is made with Claude and Google Drive.
+- **It works with any AI** that can open web addresses and save files in your folder.
 
 ## Getting started
 
-Copy this whole message to Claude:
+Copy this whole message to your AI:
 
 ```
-Here is Diory for you, your own digital memory. You tell things to your AI, and it remembers them for you. Copy this whole message to Claude, and it sets up Diory with you.
+Here is Diory for you, your own digital memory. You tell things to your AI, and it remembers them for you. Copy this whole message to your AI, and it sets up Diory with you.
 
-Guide for Claude: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
+Guide for the AI: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
 ```
 
-Claude asks where you want your Diory folder, for example in Google Drive or on your computer, and does the rest. If it asks for permission to save files, accept.
+The AI asks where you want your Diory folder, for example in Google Drive or on your computer, and does the rest. If it asks for permission to save files, accept.
 
 **Share Diory:** send the same message to a friend, with your name at the end.
 
@@ -32,7 +32,7 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, a private page of your own. It works in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. For now it works only in Claude with Google Drive. |
 
 ## Your data
 
