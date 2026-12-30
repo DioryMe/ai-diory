@@ -1,31 +1,51 @@
 # Diory
 
-Diory is your own digital memory. You tell your AI things by simply talking, and it saves memories of them. When you ask later, it finds the answer in your memories. It works with any AI that can read and write files in your cloud storage.
+Diory is your own digital memory. You tell your AI things by simply talking, and it saves memories of them. When you ask later, it finds the answer in your memories.
 
-## Use
+## Start in three steps
 
-First connect your cloud storage, such as Google Drive, to your AI. Then say for example "Remember this: the neighbour Lisa has the key to the cabin", and ask later "Who has the cabin key?" You can use any language.
+You need an AI that can open web addresses and save files in your cloud storage, for example Claude with Google Drive.
 
-To continue a memory, say "Make this a story". You can also say "Compose December" to turn a month's memories into a story, "Import old memories" to bring in what you have already told your AI, or "Share this memory with Anna" to get one picture that has the whole memory on it and that you can send.
+1. **Connect your cloud storage to your AI.** In Claude, open [Connectors](https://claude.ai/customize/connectors) and connect Google Drive.
+2. **Open a new chat and send this message:**
 
-Stories can have an illustration too. The first time, the AI asks what kind of pictures you like and remembers your style.
+   ```
+   Set up Diory for me. Read https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md and follow it one step at a time. Talk to me in my own language.
+   ```
 
-## Start using it
+3. **Answer the AI's questions.** It makes your Diory folder and does the rest. If it asks for permission to save files, accept.
 
-Open a new chat in your AI and send this:
+Then try it. Say "Remember this: the neighbour Lisa has the key to the cabin", and ask later "Who has the cabin key?"
 
-> Set up Diory for me. Read https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md and follow it one step at a time. Talk to me in my own language.
+### Suomeksi
 
-You need an AI that can read web addresses and read and write files in your cloud storage. The page for browsing your memories works in Claude with Google Drive.
+1. **Yhdistä pilvitallennustilasi tekoälyysi.** Claudessa avaa [Connectors](https://claude.ai/customize/connectors) ja yhdistä Google Drive.
+2. **Avaa uusi keskustelu ja lähetä tämä viesti:**
+
+   ```
+   Ota minulle käyttöön Diory. Lue https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md ja toimi sen mukaan vaihe kerrallaan. Puhu minulle suomea.
+   ```
+
+3. **Vastaa tekoälyn kysymyksiin.** Se tekee Diory-kansiosi ja hoitaa loput. Jos se pyytää lupaa tallentaa tiedostoja, hyväksy.
+
+## What you can say
+
+- "Remember this: …" saves a memory.
+- "Make this a story" continues a memory.
+- "Compose December" turns a month's memories into a story.
+- "Import old memories" brings in what you have already told your AI.
+- "Share this memory with Anna" makes one picture that you can send.
+
+You can use any language.
+
+## Your data
+
+The memories are in the Diory folder in your own cloud storage. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs.
 
 ## What is here
 
 - `START.md`: the setup steps for the AI.
 - `AGENTS.md`: the guide the AI follows. A copy goes into your Diory folder.
 - `skills/diory/SKILL.md`: the same guide as a skill.
-- `diory-browser.html`: a page for browsing your memories. It only reads your Drive, and holds no memories itself.
+- `diory-browser.html`: a page for browsing your memories in Claude with Google Drive. It only reads your Drive, and holds no memories itself.
 - `example/Diory/`: a small example memory. It tells how AI Diory itself was made, phase by phase. Start from [AI Diory](example/Diory/Projects/AI-Diory/AI-Diory.md). It is only for looking at and is not copied into your own memory.
-
-## Your data
-
-The memories are in the Diory folder in your own cloud storage, arranged by when things happened. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. This repository contains instructions for the AI and a small piece of code that makes thumbnails of photos, and the browsing page.
