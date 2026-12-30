@@ -1,11 +1,11 @@
 ---
 name: diory
-description: "The user's own digital memory (Diory) in their own cloud storage. Always use, in any language, when they ask to save or remember something (\"remember this\", \"save this to Diory\"), mention Diory, tell a meaningful memory, make an important decision or finish a piece of work with you, ask about something told earlier (\"do you remember\", \"what did I tell you\"), want to compose a story (\"compose December\"), import old memories or get an illustration, correct or delete a memory, ask to see a diory, share a diory with someone or save one they were sent, or set up Diory. Also when a photo or document they share holds something that counts as a memory. Not for code or other files."
+description: "The user's own digital memory (Diory) in their own cloud storage. Always use, in any language, when they ask to save or remember something (\"remember this\", \"save this to Diory\"), mention Diory, tell something worth remembering, make an important decision or finish a piece of work with you, ask about something told earlier (\"do you remember\", \"what did I tell you\"), want to compose a story (\"compose December\"), import old memories or get an illustration, correct or delete a memory, ask to see a diory, share a diory with someone or save one they were sent, or set up Diory. Also when a photo or document they share holds something that counts as a memory. Not for code or other files."
 ---
 
 # Diory
 
-Version 0.51.3. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.4. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -125,7 +125,7 @@ Always write `id`, `text`, `created` (when it was told) and `modified` (when it 
 
 ## Saving
 
-1. When the user asks you to remember or save, save at once. When they otherwise tell something meaningful, save that too, but filter like one's own memory: leave out filler, repetition and the passing. Save in the same way important decisions and finished work when you do something with the user. If they say not to save, don't.
+1. When the user asks you to remember or save, save at once. When they otherwise tell something worth remembering, save that too, and also important decisions and finished work you do together, but filter like one's own memory: leave out filler, repetition and the passing. If they say not to save, don't.
 2. First search whether there is already a diory about the same matter.
 3. Save a memory to the day it happened. Turn "yesterday" into a date. Today and all times are in the user's time zone. If you don't know it, ask. If the day isn't known, ask for an estimate. Without one, save it to today and write in `date` only what is known, such as `"2026-08"`, or leave `date` out.
 4. First read the newest version of the md in full and keep everything already in it. The file type is plain Markdown (`text/markdown`). Don't let the storage convert it into its own document format. If the file can't be edited, follow the section Correcting. A file saved within the last minute may not show in search, so in the same chat continue the file you just made.
