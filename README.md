@@ -4,10 +4,12 @@ Diory is your own digital memory. You tell your AI things by simply talking, and
 
 ## Start
 
-Send this to Claude:
+Copy this whole message to Claude. You can also send it to a friend, with your name at the end.
 
 ```
-Set up Diory for me: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
+Here is Diory for you, your own digital memory. You tell things to your AI, and it remembers them for you. Copy this whole message to Claude, and it sets up Diory with you.
+
+Guide for Claude: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
 ```
 
 Claude connects your Google Drive with you, makes your Diory folder and does the rest. If it asks for permission to save files, accept. Another AI works too, if it can open web addresses and save files in your cloud storage.
