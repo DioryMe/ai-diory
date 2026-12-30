@@ -1,6 +1,7 @@
 ---
 id: "projects-ai-diory-vision-and-goal"
 text: "1. Vision and goal"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M8 50Q50 8 92 50Q50 92 8 50M50 36a14 14 0 1 0 1 0" fill="none" stroke="royalblue" stroke-width="3"/></svg>'
 links:
   - id: "2026-12-25-start"
   - id: "2026-12-25-goal"

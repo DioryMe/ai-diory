@@ -1,6 +1,6 @@
 # Diory
 
-Version 0.51.7. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.8. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -69,11 +69,13 @@ At the start of an md, and for a memory in the `links` of the md above:
 id: "2026-12-26"
 text: "26 December 2026"
 date: "2026-12-26"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99">…</svg>'
 links:
   - id: "2026-12-26-ski-trip"
   - id: "2026-12-26-thermos"
     text: "Anna forgot the thermos on the pier."
     date: "2026-12-26"
+    image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99">…</svg>'
     links:
       - id: "people-anna"
     created: "2026-12-26T20:40:00+02:00"
@@ -106,14 +108,14 @@ The text after the fields is the diory's content. Its form is free: a story, not
 
 ### Fields
 
-Always write `id`, `text`, `created` (when it was told) and `modified` (when it was last changed). Never write comments (`#`) in a diory. Leave out any other field you don't know. Don't add fields of your own, nor a type, category or path.
+Always write `id`, `text`, `image`, `created` (when it was told) and `modified` (when it was last changed). Never write comments (`#`) in a diory. Leave out any other field you don't know. Don't add fields of your own, nor a type, category or path.
 
 - `id`: always lowercase. Always put hyphens between words, never spaces, also in the file or folder name: `AI-Diory.md` is `projects-ai-diory`. Otherwise write the name of a thing, person or place as it is. The name of a memory, story or document is short, with no accents or dots on letters. Before making a new one, check whether the `id` exists. If it is the same matter, continue that diory. If it is a different matter, give a more descriptive name. The `id` stays even if the diory moves or its name or time becomes more exact.
 - CID only for what never changes: a photo, audio or video. The name is its last 8 characters, and the full CID is the `identifier` in `data`. Compute it with code from the original file (CIDv1, SHA-256, base32). Never guess it, and don't publish the file to the IPFS network. If you can't compute it, use a short name.
 - `text`: for a memory the memory itself, otherwise a visible name in plain language. If the diory points to a file or document that has a name, `text` is exactly that name. Don't shorten, translate or explain it. If the original's name changes, change it in the diory too. An automatic photo name such as `IMG_1234.jpg` is not a name.
 - `date`: when it happened, as exactly as is known. ISO 8601 in quotes: `"2026"`, `"2026-12"`, `"2026-12-26"`, a range `"2026-12-24/2026-12-27"`. For a photo to the millisecond, if the camera has recorded it.
 - `latlng`: only if the coordinates are known. Don't guess them.
-- `image`: always a thumbnail as a data URL, never the original or a separate file. See the sections Photos, Map and route, and Illustration. If there is no picture, leave the field out.
+- `image`: always a thumbnail as a data URL, never the original or a separate file. See the sections Photos, Map and route, and Illustration.
 - `data`: a pointer to the file where it already is, in schema.org form. It is a list, so there can be several files. A thing's own place elsewhere, such as a project in another app, goes here too.
 - `links`: whole, the diories that belong here and have no md of their own. For all others only the `id`. Link only to a diory that exists.
 
@@ -196,9 +198,9 @@ When the user shares a picture of a map or a route, such as a ski trip in Strava
 
 ## Illustration
 
-A new story or thing gets a small illustration if it has no picture of its own. Draw one for a memory only when asked.
+A diory without a photo or a map gets a small illustration.
 
-- **The style** is in the free text of `Diory.md`: "Illustration style: …". If it isn't there, ask: "What kind of pictures do you like?" Suggest a couple of simple styles, such as a thin line drawing or clear areas of colour, and ask for a favourite colour. Ask only when the user starts their first own story or thing or asks for a picture, not during setup. Always save the diory first.
+- **The style** is in the free text of `Diory.md`: "Illustration style: …". If it isn't there, ask: "What kind of pictures do you like?" Suggest a couple of simple styles, such as a thin line drawing or clear areas of colour, and ask for a favourite colour. Ask once, after saving the user's first own memory. Before that, draw as in the example below.
 - **The answer** goes in the same place as one sentence. If the user doesn't want pictures, write "Illustration style: no pictures" and don't ask again. If `Diory.md` is missing, create it.
 - **Draw** in one first stroke, don't plan or fix it: 1–5 simple shapes, whole numbers 0–99, colours by their English names without a `#` sign. The illustration doesn't go in `data`. Change only the shapes inside the frame:
 
@@ -246,7 +248,7 @@ When Diory is taken into use, look first whether you know or can reach anything 
 
 A diory looks like a card: one upright picture that has everything in it. Make it when the user shares a diory or asks to see one, with code, for example with Python and the Pillow library. If you can't make pictures, write the same things as text.
 
-- About 1080 pixels wide, on a white background. On top, over the whole width, the diory's picture: the photo itself if you can reach it, otherwise `image` drawn large. An SVG stays sharp at any size. Don't enlarge a photo's small thumbnail over the whole width. If there is no picture, leave the top out.
+- About 1080 pixels wide, on a white background. On top, over the whole width, the diory's picture: the photo itself if you can reach it, otherwise `image` drawn large. An SVG stays sharp at any size. Don't enlarge a photo's small thumbnail over the whole width.
 - Below it, with even margins: the name or first sentence in bold, the date in gray in the form the user's language uses, and the rest of the text. If the text is long, take only its beginning.
 - Under the text, the diory's links as small gray labels side by side: only the visible names of the people, places, things and stories, such as "Anna" and "Paris".
 - Use only what is in the diory. No ids or other fields. Look at the finished card before you give it: no text may be cut off or overlap.

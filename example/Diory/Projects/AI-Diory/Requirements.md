@@ -1,6 +1,7 @@
 ---
 id: "projects-ai-diory-requirements"
 text: "2. Requirements"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M16 24l5 6 9-12M16 50l5 6 9-12M16 76l5 6 9-12M42 26H86M42 52H86M42 78H86" fill="none" stroke="royalblue" stroke-width="3"/></svg>'
 links:
   - id: "2026-12-25-memories-as-diories"
 created: "2026-12-30T10:42:43+02:00"

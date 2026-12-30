@@ -1,6 +1,7 @@
 ---
 id: "projects-ai-diory-design"
 text: "3. Design"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M18 82L24 62L70 16L84 30L38 76ZM60 26L74 40" fill="none" stroke="royalblue" stroke-width="3"/></svg>'
 links:
   - id: "2026-12-29-card"
   - id: "2026-12-29-sharing"

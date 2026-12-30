@@ -1,6 +1,7 @@
 ---
 id: "/"
 text: "Diory"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M50 84V44Q30 40 26 20Q48 22 50 44Q54 26 76 18Q74 40 50 50M30 84H70" fill="none" stroke="royalblue" stroke-width="3"/></svg>'
 links:
   - id: "projects"
   - id: "people"

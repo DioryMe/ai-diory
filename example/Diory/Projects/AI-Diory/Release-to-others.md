@@ -1,6 +1,7 @@
 ---
 id: "projects-ai-diory-release-to-others"
 text: "8. Release to others"
+image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M10 48L90 14L62 86L46 58ZM46 58L90 14" fill="none" stroke="royalblue" stroke-width="3"/></svg>'
 links:
   - id: "2026-12-26-two-skills"
   - id: "2026-12-29-sharing"
