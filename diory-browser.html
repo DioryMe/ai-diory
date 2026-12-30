@@ -173,7 +173,7 @@ async function loadAll(list,step){
 function names(id){
   if(id==='/')return['Diory.md'];
   const m=id.match(/^(\d{4}-\d\d(?:-\d\d)?)(?:-(.+))?$/),s=new Set([id]);
-  if(m){s.add(m[1]);s.add(m[1].slice(-2));if(m[2])s.add(m[2])}
+  if(m){s.add(m[1]);if(m[2])s.add(m[2])}
   else{const p=id.split('-');for(let a=0;a<p.length;a++)for(let b=a+1;b<=p.length;b++)s.add(p.slice(a,b).join('-'))}
   return[...s].map(n=>n+'.md');
 }
@@ -301,18 +301,15 @@ function card(d){
   if(s.children.length)b.append(s);
   a.append(b);return a;
 }
-// The path comes from the id: years, months and days always, other upper diories when they exist
+// The path comes from the id: the upper diories that exist
 function above(id){
   if(id==='/')return[];
-  const m=id.match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?(?=-|$)/),up=[];
-  if(m){up.push(m[1]);if(m[2])up.push(m[1]+'-'+m[2]);if(m[3])up.push(m[0])}
-  const p=id.split('-');for(let n=m?m[0].split('-').length+1:1;n<p.length;n++)up.push(p.slice(0,n).join('-'));
-  return['/',...up.filter(i=>i!==id)];
+  const p=id.split('-');return['/',...p.slice(1).map((x,n)=>p.slice(0,n+1).join('-'))];
 }
 function path(id){
   const n=el('nav','path');n.setAttribute('aria-label','Path');
   const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/);const t=i.match(/^\d{4}-(\d\d)-(\d\d)$/);return m?months[m[1]-1]:t?`${+t[2]} ${months[t[1]-1].slice(0,3)}`:i==='/'?'Diory':nameOf(i)};
-  for(const i of above(id)){if(i!=='/'&&!isDate(i)&&!known.has(i))continue;
+  for(const i of above(id)){if(!known.has(i))continue;
     const b=el('button','',short(i));b.type='button';b.onclick=()=>open({id:i});const sep=el('i','','›');sep.ariaHidden='true';n.append(b,sep)}
   const c=el('span','',short(id));c.setAttribute('aria-current','page');n.append(c);return n;
 }
@@ -326,14 +323,13 @@ const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.len
   list.sort((a,b)=>sortKey(b).localeCompare(sortKey(a))).forEach(d=>s.append(row(d)));return s};
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
 // How many diories there are to browse behind a diory, other than this view and the diory's own path
-const plainDate=id=>id==='/'||isDate(id);   // shows only its own links: a date or / would match almost every file
 function behind(id){
   const old=new Set([id,views[at].id,...above(id)]),d=known.get(id),s=new Set(d?d.links:[]);
-  if(!plainDate(id))linked(id).forEach(x=>s.add(x.id));
+  linked(id).forEach(x=>s.add(x.id));
   return [...s].filter(i=>!old.has(i)).length;
 }
 const asked=new Set();   // ids whose incoming links have been looked for
-const ask=id=>!asked.has(id)&&!plainDate(id);
+const ask=id=>!asked.has(id);
 function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
   const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
   if(n&&known.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
@@ -341,10 +337,10 @@ function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is co
 async function explore(live){
   const all=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>mark(b));
   all();
-  const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(ask);
+  const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(ask).sort((a,b)=>b.length-a.length); // short ids match the most files, so they come last
   for(let a=0;a<ids.length&&live();a+=10){
     const part=ids.slice(a,a+10);
-    if(await loadAll(await find(part.map(i=>'fullText contains '+quote(i)).join(' or '))))continue; // not complete: no number
+    if(await loadAll(await find(part.map(i=>i==='/'?"title = 'Diory.md'":'fullText contains '+quote(i)).join(' or '),{max:1000})))continue; // not complete: no number
     part.forEach(i=>asked.add(i));all();
   }
 }
@@ -399,7 +395,7 @@ async function show(v){
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
       const miss=await loadAll(fresh,draw);draw();
-      const d=known.get(id);await resolve([...above(id).filter(i=>i!=='/'&&!isDate(i)),...(d?rowIds(d):[])],draw);
+      const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[])],draw);
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
       else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other memories are linked to this yet.');
@@ -414,7 +410,7 @@ async function show(v){
     }else{
       say('Getting the newest memories…',true);let got=[];
       draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',got.flatMap(f=>files.get(f.id)?.list||[])
-        .filter(d=>known.get(d.id)===d&&/^\d{4}-\d\d-\d\d-/.test(d.id)).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
+        .filter(d=>known.get(d.id)===d).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
       got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
       await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No memories found in Diory.');
     }

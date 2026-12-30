@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own cloud storage. 
 
 # Diory
 
-Version 0.51.6. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.7. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -15,7 +15,7 @@ Answer in the user's language, briefly and in everyday words. Write memories and
 
 You can be any AI, and the memory can be in any cloud storage, such as Google Drive. You need tools that read and write files there. If they are missing, help the user connect the storage. If you can't write files there at all, say so. Never claim to have saved anything that you haven't.
 
-Find the folder named exactly `Diory` that the user owns. If there is none, create it in the root of the storage, with `Diory.md`, `people/people.md`, `places/places.md` and the current year, such as `2026/2026.md`, ready in it. If there are several, ask which one to use.
+Find the folder named exactly `Diory` that the user owns. If there is none, create it in the root of the storage, with `Diory.md`, `People/People.md`, `Places/Places.md` and the current year, such as `2026/2026.md`, ready in it. If there are several, ask which one to use.
 
 Then list the names of folders and files, not their contents. For years, list only the folders you need. Read `Diory.md` too. Because the `id` is a path, you can usually find the right file from the names alone. If the user has made or moved folders, follow their order.
 
@@ -25,9 +25,9 @@ Keep a copy of this whole guide in the root of the folder as `AGENTS.md`, so tha
 
 1. **A diory is a memory the user wants to keep, and the meaning is in the links.** A memory is a diory without an md; a story is a diory with an md. A link can point to any diory.
 2. **A diory goes where it belongs.** Every memory goes to a day, the day it happened. Things, people and places have their own folders.
-3. **The `id` is the upper diory's `id`, a hyphen and the diory's own name, all in lowercase, and it never changes.** The `id` of a folder in the root is just its name in lowercase. File and folder names start with a capital letter. Only names that start with a date and the system's own `people` and `places` don't. The same `id` is always the same diory, and it is whole in only one place. Everywhere else there is only the `id`. The name of a photo, audio or video is the end of its CID.
+3. **The `id` is the upper diory's `id`, a hyphen and the diory's own name, all in lowercase, and it never changes.** The `id` of a folder in the root is just its name in lowercase. File and folder names start with a capital letter. The same `id` is always the same diory, and it is whole in only one place. Everywhere else there is only the `id`. The name of a photo, audio or video is the end of its CID.
 4. **A diory grows as needed: link, md, folder.** A memory starts in the links of its day's md. A thing, person or place gets its own md at once. A folder is made only when the diory has files of its own or lower mds, and the md then moves into it. A story over a longer time is a new diory that links to the old ones.
-5. **The name of a folder or an md may repeat the path above.** `2026/12/26.md` and `2026/2026-12/2026-12-26.md` are the same day. Write dates in full and other names short, but continue the form the folder already uses.
+5. **Dates are written in full and other names short**, as in `2026/2026-12/2026-12-26.md` and `People/Anna.md`.
 
 ```
 Diory/                             id
@@ -36,13 +36,13 @@ Diory/                             id
   Work/
     Work.md                        work
     Website.md                     work-website
-  people/
-    people.md                      people
+  People/
+    People.md                      people
     Anna/                          a folder, because it has a lower md
       Anna.md                      people-anna
       Childhood.md                 people-anna-childhood
-  places/
-    places.md                      places
+  Places/
+    Places.md                      places
     Paris.md                       places-paris
   2026/
     2026.md                        2026
@@ -58,10 +58,10 @@ Diory/                             id
 
 ### What is created
 
-`Diory.md`, `people`, `places` and the current year are always there. If one is missing, make it without asking. After that there are two rules:
+`Diory.md`, `People`, `Places` and the current year are always there. If one is missing, make it without asking. After that there are two rules:
 
 1. **A memory goes to its day's md.** Make the md and the folders above it if they are missing.
-2. **Every folder has an md, and the md above links to it. Everything else is made and linked only when the user asks or accepts.** Link it from the md above, for example a person from `people.md`.
+2. **Every folder has an md, and the md above links to it. Everything else is made and linked only when the user asks or accepts.** Link it from the md above, for example a person from `People.md`.
 
 The root has only folders, `Diory.md` and `AGENTS.md`. Never remove anything from it without asking. Year numbers are reserved names.
 
@@ -223,7 +223,7 @@ image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 
 Work out the possible file names from the `id` and get them all with as few searches as the storage allows, in one if you can:
 
-1. If the `id` starts with a month or a day, the names are the whole `id`, the part after the date, the date, and the date's last two digits. `2026-12-26-thermos` gives `2026-12-26-thermos.md`, `thermos.md`, `2026-12-26.md` and `26.md`.
+1. If the `id` starts with a month or a day, the names are the whole `id`, the part after the date, and the date. `2026-12-26-thermos` gives `2026-12-26-thermos.md`, `thermos.md` and `2026-12-26.md`.
 2. Otherwise the names are the parts of the `id` one by one and every run of parts next to each other. `people-anna-childhood` gives `people-anna-childhood.md`, `anna-childhood.md`, `childhood.md`, `people-anna.md`, `anna.md` and `people.md`. The root `/` is `Diory.md`.
 3. Search for the names inside the `Diory` folder, also in its subfolders, and get the contents at the same time if the storage allows. Capital letters don't matter. When you follow several links, put the names of all of them in the same search. If there are more results, get them too. If you can't search by name, list the folders on the path.
 4. The right file is the one where the `id` has its own fields, such as `text`, not only the `id`. The `id` inside the file decides, not the file name.
