@@ -19,7 +19,7 @@ form{display:flex;gap:8px;margin-bottom:16px}
 input{flex:1;font-size:16px;height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--card)}
 input::placeholder{color:var(--soft);opacity:1}
 .go{border-radius:24px;padding:0 20px;height:48px;background:var(--ink);color:var(--card);font-weight:600}
-#nav{display:flex;gap:8px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 8px 0 0}
+#nav{display:flex;gap:8px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 8px 0 0}#nav #update{margin-inline-start:auto;padding:0 0 0 8px}#update:disabled{opacity:.55;cursor:default}
 .card,.row{background:var(--card);border-radius:14px;overflow:hidden}
 .pic{display:block;width:100%;height:auto;max-height:75vh;object-fit:cover}
 .pic.small{width:auto;height:150px;max-width:calc(100% - 48px);margin:24px 24px 0;object-fit:contain;border-radius:8px}
@@ -55,7 +55,7 @@ details[open]{padding-bottom:6px}.note{color:var(--soft);font-size:15px}.orig{di
 @media(prefers-reduced-motion:reduce){.busy::before{animation:none}}
 [hidden]{display:none!important}
 </style></head><body><main>
-<nav id="nav" hidden><button id="back" type="button">← Back</button><button id="home" type="button">Start</button></nav>
+<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="update" type="button" title="Get the newest memories from Drive">↻ Update</button></nav>
 <h1 id="title">Diory</h1>
 <form id="form" role="search"><input id="q" type="search" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="search"><button class="go">Search</button></form>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
@@ -319,16 +319,26 @@ const freshNames=()=>document.querySelectorAll('[data-id]').forEach(s=>s.textCon
 // ---- Views: {} start, {q} words, {id} one diory and what links to it
 const views=[{}];let at=0;
 function open(v){v.from=at;views.push(v);location.hash='v'+(views.length-1)}
-function route(){const n=+(location.hash.match(/^#v(\d+)$/)||[])[1]||0;at=views[n]?n:0;show(views[at])}
+function route(){const n=+(location.hash.match(/^#v(\d+)$/)||[])[1]||0;at=views[n]?n:0;return show(views[at])}
 addEventListener('hashchange',route);
 $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
 $('home').onclick=()=>{location.hash='start'};
+// Update: forget everything read so far and read this view again, so that also changed and deleted memories are right
+$('update').onclick=async()=>{
+  const b=$('update');b.disabled=true;
+  try{
+    if(!mcp||!FOLDER)return await start();
+    known.clear();files.clear();gone.clear();titles=null;
+    const me=turn+1;await show(views[at]);
+    if(me===turn&&!$('msg').textContent)say('Updated at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+  }finally{b.disabled=false}
+};
 $('form').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();$('q').blur();if(q)open({q})};
 
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
-  scrollTo(0,0);$('nav').hidden=at===0;$('title').hidden=!!v.id;$('title').textContent=v.q?`${'Search'}: ${v.q}`:'Diory';$('q').value=v.q||'';
+  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!v.id;$('title').textContent=v.q?`${'Search'}: ${v.q}`:'Diory';$('q').value=v.q||'';
   $('out').textContent='';
   let draw=()=>{};
   try{
@@ -389,7 +399,7 @@ async function start(){
     }
   }catch(e){return fail(e)}
   if(!FOLDER)return say('No Diory folder was found in your Drive. Set up Diory in Claude first.');
-  route();
+  await route();
 }
 start();
 }
