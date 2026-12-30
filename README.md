@@ -6,8 +6,6 @@ Your own digital memory. You tell your AI things by simply talking, and it remem
 - **It is a network.** Memories link to people, places and other memories, like in your own head.
 - **It works with any AI** that can open web addresses and save files in your cloud storage. It is made with Claude and Google Drive.
 
-![Three views of the Diory browser: the memories saved last, one memory, and a project](browser.png)
-
 ## Getting started
 
 Copy this whole message to Claude:
@@ -34,7 +32,7 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, the page in the picture above. It works in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. It works in Claude with Google Drive. |
 
 ## Your data
 
