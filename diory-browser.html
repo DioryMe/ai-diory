@@ -281,13 +281,13 @@ function card(d){
   const a=el('article','card'),full=/^data:image\/svg/.test(d.image||'')&&/<path d="M0 0h/.test(d.image);
   const p=img(d,'pic'+(full?'':' small'));if(p)a.append(p);
   const b=el('div','in'),[,rest]=split(d.text);b.append(el('h1','',head(d)));
-  const w=when(d);if(w&&!isDate(d.id)&&d.date!==dayOf(d.id))b.append(el('div','date',w));
+  const w=when(d);if(w&&!isDate(d.id))b.append(el('div','date',w));
   if(rest)b.append(el('p','',rest));
   if(d.body)b.append(prose(d.body));
   const data=(Array.isArray(d.data)?d.data:[]).filter(x=>x&&fileId(x.contentUrl)),isPic=x=>/^image\/(png|jpe?g|webp|gif)$/.test(x.encodingFormat);
   data.filter(isPic).forEach(x=>{const q=picture(x);if(q.dataset.ok)a.querySelector('.pic.small')?.remove();b.append(q)});
   const docs=data.filter(x=>!isPic(x)&&!/^(image|audio|video)\/|zip|octet-stream/.test(x.encodingFormat));
-  const l=[dayOf(d.id),...others(d)].filter(Boolean);if(l.length)b.append(chips(l));
+  const l=others(d);if(l.length)b.append(chips(l));
   docs.forEach(x=>b.append(part(x,titles?.get(fileId(x.contentUrl))||(docs.length===1&&/\.\w{2,4}$/.test(d.text)?d.text:''),docs.length===1)));
   // the md file itself, as it is; only the long picture data is cut short
   if(d.src){const key='md:'+d.url;let m=parts.get(key);
@@ -301,8 +301,6 @@ function card(d){
   if(s.children.length)b.append(s);
   a.append(b);return a;
 }
-// An event is written in its day's md, so its day is shown as a label like the people and places
-const dayOf=id=>(id.match(/^\d{4}-\d\d-\d\d(?=-)/)||[])[0];
 // The path comes from the id: years, months and days always, other upper diories when they exist
 function above(id){
   if(id==='/')return[];
@@ -395,8 +393,7 @@ async function show(v){
         const all=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),time=d?all(timed(d)):[];
         const own=d?all(inside(d)):[];
         const ids=new Set([...own,...time].map(x=>x.id));
-        const from=['Linked from',linked(id).filter(x=>!ids.has(x.id)&&x.id!==dayOf(id))];
-        o.append(fold([['In this',own],['Memories and stories',time],from]));
+        o.append(fold([['In this',own],['Memories and stories',time],['Linked from',linked(id).filter(x=>!ids.has(x.id))]]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
