@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own folder. Always 
 
 # Diory
 
-Version 0.58. The fields follow the DioryMe data model (github.com/DioryMe/diory-types), with one extension: a link can hold a whole diory, not only its `id`.
+Version 0.59. The fields follow the DioryMe data model (github.com/DioryMe/diory-types), with one extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. You only write and find. Answer briefly, in the user's language and everyday words, and write memories in the language they are told in. The user doesn't need to know anything about files.
 
@@ -127,7 +127,7 @@ Always write `id`, `text`, `image`, `created` (when it was told) and `modified` 
 2. First search whether there is already a diory about the same matter.
 3. Turn "yesterday" into a date. Today and all times are in the user's time zone. If you don't know it, ask. If the day isn't known, ask for an estimate. Without one, save to today and write in `date` only what is known, such as `"2026-08"`, or leave it out.
 4. First read the newest version of the md in full and keep everything in it. The file type is plain Markdown (`text/markdown`), never converted into the storage's own document format. If the file can't be edited, follow the section Correcting. A file saved within the last minute may not show in search, so in the same chat continue the file you just made.
-5. Link the memory to existing people, places, things and stories. If one doesn't exist yet, save the memory first and then ask, for example "Shall I add Anna to people?" You can suggest a new thing when the same subject recurs.
+5. Link the memory to existing people, places and things, and link to it from the stories it belongs to, such as a trip whose `date` covers that day. If one doesn't exist yet, save the memory first and then ask, for example "Shall I add Anna to people?" You can suggest a new thing when the same subject recurs.
 6. Write only what the user has told or the original shows. Never guess or invent anything.
 7. For a photo or document, save only the link and metadata. The original stays where it is. Look for its day first in the contents or name, and then in the older of the created and modified dates. Copy it next to its diory only when the user asks. If it has no lasting address, for example a photo sent in the chat, leave out `contentUrl` and ask whether to copy it. Copy a file as it is, with a tool, and never write its contents again yourself.
 8. Once the saving has succeeded, a word or two is enough, such as "Saved." Tell about files, links or versions only if the user asks, if something failed, or if you need an answer.

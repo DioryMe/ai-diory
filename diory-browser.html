@@ -431,10 +431,8 @@ async function show(v){
       const id=v.id;gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
-        const all=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),time=d?all(timed(d)):[];
-        const own=d?all(inside(d)):[];
-        const ids=new Set([...own,...time].map(x=>x.id));
-        o.append(fold([['In this',own],['Memories and stories',time],['Linked from',linked(id).filter(x=>!ids.has(x.id))]]));
+        const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
+        o.append(fold([['Memories',to],['Stories',linked(id)]]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
