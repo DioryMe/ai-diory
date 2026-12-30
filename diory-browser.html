@@ -294,8 +294,10 @@ const head=d=>split(d.text||guess(d.id))[0].replace(/([^.])\.$/,'$1');
 const guess=id=>{if(id==='/')return'Diory';const s=id.replace(/^(people|places)-/,'').replace(/^\d{4}-\d\d(-\d\d)?-/,'').replace(/-/g,' ');return s[0].toUpperCase()+s.slice(1)};
 const isDate=id=>/^\d{4}(-\d\d){0,2}$/.test(id);
 const nameOf=id=>known.has(id)?head(known.get(id)):isDate(id)?day(id):guess(id);
+const LINE='';   // color for line drawings, for example 'darkseagreen'; empty = the color they were saved in
 function img(d,cls){
-  const s=String(d.image||'');if(!/^data:image\//.test(s))return null;
+  let s=String(d.image||'');if(!/^data:image\//.test(s))return null;
+  if(LINE&&new Set(s.match(/(?:stroke|fill)="(?!none")[^"]*"/g)).size===1)s=s.replace(/stroke="[^"]*"/g,`stroke="${LINE}"`);
   const e=el('img',cls);e.alt='';e.src=/^data:image\/svg\+xml[,;]/.test(s)&&!/;base64/.test(s)?s.replace(/#/g,'%23'):s;
   e.onerror=()=>e.remove();return e;
 }
