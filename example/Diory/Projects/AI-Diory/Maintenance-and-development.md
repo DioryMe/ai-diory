@@ -1,8 +1,8 @@
 ---
-id: "projects-ai diory-maintenance and development"
+id: "projects-ai-diory-maintenance-and-development"
 text: "9. Maintenance and development"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Follow how it works, fix faults and develop from feedback.

@@ -1,12 +1,12 @@
 ---
-id: "projects-ai diory-release to others"
+id: "projects-ai-diory-release-to-others"
 text: "8. Release to others"
 links:
   - id: "2026-12-26-two-skills"
   - id: "2026-12-29-sharing"
   - id: "2026-12-30-repository"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Make instructions and try first with a small group.

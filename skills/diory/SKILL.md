@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own cloud storage. 
 
 # Diory
 
-Version 0.51.1. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.2. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -114,7 +114,7 @@ The text after the fields is the diory's content. Its form is free: a story, not
 
 Always write `id`, `text`, `created` (when it was told) and `modified` (when it was last changed). Never write comments (`#`) in a diory. Leave out any other field you don't know. Don't add fields of your own, nor a type, category or path.
 
-- `id`: always lowercase. Otherwise write the name of a thing, person or place as it is. The name of a memory, story or document is short: hyphens between words, no accents or dots on letters. Before making a new one, check whether the `id` exists. If it is the same matter, continue that diory. If it is a different matter, give a more descriptive name. The `id` stays even if the diory moves or its name or time becomes more exact.
+- `id`: always lowercase. Always put hyphens between words, never spaces, also in the file or folder name: `AI-Diory.md` is `projects-ai-diory`. Otherwise write the name of a thing, person or place as it is. The name of a memory, story or document is short, with no accents or dots on letters. Before making a new one, check whether the `id` exists. If it is the same matter, continue that diory. If it is a different matter, give a more descriptive name. The `id` stays even if the diory moves or its name or time becomes more exact.
 - CID only for what never changes: a photo, audio or video. The name is its last 8 characters, and the full CID is the `identifier` in `data`. Compute it with code from the original file (CIDv1, SHA-256, base32). Never guess it, and don't publish the file to the IPFS network. If you can't compute it, use a short name.
 - `text`: for a memory the memory itself, otherwise a visible name in plain language. If the diory points to a file or document that has a name, `text` is exactly that name. Don't shorten, translate or explain it. If the original's name changes, change it in the diory too. An automatic photo name such as `IMG_1234.jpg` is not a name.
 - `date`: when it happened, as exactly as is known. ISO 8601 in quotes: `"2026"`, `"2026-12"`, `"2026-12-26"`, a range `"2026-12-24/2026-12-27"`. For a photo to the millisecond, if the camera has recorded it.

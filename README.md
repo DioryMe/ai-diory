@@ -24,7 +24,7 @@ You need an AI that can read web addresses and read and write files in your clou
 - `AGENTS.md`: the guide the AI follows. A copy goes into your Diory folder.
 - `skills/diory/SKILL.md`: the same guide as a skill.
 - `diory-browser.html`: a page for browsing your memories. It only reads your Drive, and holds no memories itself.
-- `example/Diory/`: a small example memory. It tells how AI Diory itself was made, phase by phase. Start from [AI Diory](example/Diory/Projects/AI%20Diory/AI%20Diory.md). It is only for looking at and is not copied into your own memory.
+- `example/Diory/`: a small example memory. It tells how AI Diory itself was made, phase by phase. Start from [AI Diory](example/Diory/Projects/AI-Diory/AI-Diory.md). It is only for looking at and is not copied into your own memory.
 
 ## Your data
 

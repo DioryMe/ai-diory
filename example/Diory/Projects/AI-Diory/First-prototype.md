@@ -1,12 +1,12 @@
 ---
-id: "projects-ai diory-first prototype"
+id: "projects-ai-diory-first-prototype"
 text: "5. First prototype"
 links:
   - id: "2026-12-25-cloud-folder"
   - id: "2026-12-27-faster-finding"
   - id: "2026-12-29-browser"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Build conversation, saving and remembering.

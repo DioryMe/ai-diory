@@ -1,10 +1,10 @@
 ---
-id: "projects-ai diory-requirements"
+id: "projects-ai-diory-requirements"
 text: "2. Requirements"
 links:
   - id: "2026-12-25-memories-as-diories"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Decide what the memory must do, and the rules for saving and privacy.

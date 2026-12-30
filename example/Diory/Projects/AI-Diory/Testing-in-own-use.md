@@ -1,12 +1,12 @@
 ---
-id: "projects-ai diory-testing in own use"
+id: "projects-ai-diory-testing-in-own-use"
 text: "6. Testing in own use"
 links:
   - id: "2026-12-27-clear-names"
   - id: "2026-12-27-faster-finding"
   - id: "2026-12-30-contents-and-path"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Use the prototype in everyday life and fix what is found.

@@ -1,13 +1,13 @@
 ---
-id: "projects-ai diory-architecture"
+id: "projects-ai-diory-architecture"
 text: "4. Architecture"
 links:
   - id: "2026-12-25-memories-as-diories"
   - id: "2026-12-25-cloud-folder"
   - id: "2026-12-26-one-graph"
   - id: "2026-12-27-clear-names"
-created: "2026-12-30T10:40:21+02:00"
-modified: "2026-12-30T10:40:21+02:00"
+created: "2026-12-30T10:42:43+02:00"
+modified: "2026-12-30T10:42:43+02:00"
 ---
 
 **What is done:** Decide where the memory is, what form it has and how the AI uses it.
