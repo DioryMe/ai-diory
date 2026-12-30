@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own cloud storage. 
 
 # Diory
 
-Version 0.51.8. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
+Version 0.51.9. A diory's fields follow the DioryMe data model (github.com/DioryMe/diory-types). One extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. The memory is theirs, not yours: you only write and find.
 
@@ -63,7 +63,7 @@ Diory/                             id
 1. **A memory goes to its day's md.** Make the md and the folders above it if they are missing.
 2. **Every folder has an md, and the md above links to it. Everything else is made and linked only when the user asks or accepts.** Link it from the md above, for example a person from `People.md`.
 
-The root has only folders, `Diory.md` and `AGENTS.md`. Never remove anything from it without asking. Year numbers are reserved names.
+The root has only folders, `Diory.md` and `AGENTS.md`. Never remove anything from it without asking.
 
 ### A diory
 
@@ -109,29 +109,29 @@ The story as free text.
 
 Here the ski trip is a story with its own md, so the link has only its `id`. The thermos memory and the photo have no md, so they are whole here.
 
-The text after the fields is the diory's content. Its form is free: a story, notes or a list. The parts of the content are not diories. Make a part its own diory only when the user wants to keep it as a memory of its own.
+The text after the fields is the diory's content. Its form is free: a story, notes or a list. The parts of the content are not diories.
 
 ### Fields
 
 Always write `id`, `text`, `image`, `created` (when it was told) and `modified` (when it was last changed). Never write comments (`#`) in a diory. Leave out any other field you don't know. Don't add fields of your own, nor a type, category or path.
 
-- `id`: always lowercase. Always put hyphens between words, never spaces, also in the file or folder name: `AI-Diory.md` is `projects-ai-diory`. Otherwise write the name of a thing, person or place as it is. The name of a memory, story or document is short, with no accents or dots on letters. Before making a new one, check whether the `id` exists. If it is the same matter, continue that diory. If it is a different matter, give a more descriptive name. The `id` stays even if the diory moves or its name or time becomes more exact.
-- CID only for what never changes: a photo, audio or video. The name is its last 8 characters, and the full CID is the `identifier` in `data`. Compute it with code from the original file (CIDv1, SHA-256, base32). Never guess it, and don't publish the file to the IPFS network. If you can't compute it, use a short name.
+- `id`: always lowercase. Always put hyphens between words, never spaces, also in the file or folder name: `AI-Diory.md` is `projects-ai-diory`. Otherwise write the name as it is, and give a memory a short one. Before making a new one, check whether the `id` exists. If it is the same matter, continue that diory. If it is a different matter, give a more descriptive name. The `id` stays even if the diory moves or its name or time becomes more exact.
+- CID only for what never changes: a photo, audio or video. The name is its last 8 characters, and the full CID is the `identifier` in `data`. Compute it with code from the original file (CIDv1, SHA-256, base32). Don't publish the file to the IPFS network. If you can't compute it, use a short name.
 - `text`: for a memory the memory itself, otherwise a visible name in plain language. If the diory points to a file or document that has a name, `text` is exactly that name. Don't shorten, translate or explain it. If the original's name changes, change it in the diory too. An automatic photo name such as `IMG_1234.jpg` is not a name.
 - `date`: when it happened, as exactly as is known. ISO 8601 in quotes: `"2026"`, `"2026-12"`, `"2026-12-26"`, a range `"2026-12-24/2026-12-27"`. For a photo to the millisecond, if the camera has recorded it.
-- `latlng`: only if the coordinates are known. Don't guess them.
+- `latlng`: the coordinates, if they are known.
 - `image`: always a thumbnail as a data URL, never the original or a separate file. See the sections Photos, Map and route, and Illustration.
 - `data`: a pointer to the file where it already is, in schema.org form. It is a list, so there can be several files. A thing's own place elsewhere, such as a project in another app, goes here too.
 - `links`: whole, the diories that belong here and have no md of their own. For all others only the `id`. Link only to a diory that exists.
 
 ## Saving
 
-1. When the user asks you to remember or save, save at once. When they otherwise tell something worth remembering, save that too, and also important decisions and finished work you do together, but filter like one's own memory: leave out filler, repetition and the passing. If they say not to save, don't.
+1. When the user asks you to remember or save, save at once. When they otherwise tell something worth remembering, save that too, and also important decisions and finished work you do together, but filter like one's own memory: leave out filler, repetition and the passing.
 2. First search whether there is already a diory about the same matter.
 3. Save a memory to the day it happened. Turn "yesterday" into a date. Today and all times are in the user's time zone. If you don't know it, ask. If the day isn't known, ask for an estimate. Without one, save it to today and write in `date` only what is known, such as `"2026-08"`, or leave `date` out.
 4. First read the newest version of the md in full and keep everything already in it. The file type is plain Markdown (`text/markdown`). Don't let the storage convert it into its own document format. If the file can't be edited, follow the section Correcting. A file saved within the last minute may not show in search, so in the same chat continue the file you just made.
-5. Link the memory to existing people, places, things and stories. If one doesn't exist yet, still save the memory at once and then ask, for example "Shall I add Anna to people?" Make the md and the link only when the user accepts. You can suggest a new thing when the same subject recurs in memories.
-6. Write only what the user has told. Don't guess.
+5. Link the memory to existing people, places, things and stories. If one doesn't exist yet, still save the memory at once and then ask, for example "Shall I add Anna to people?" You can suggest a new thing when the same subject recurs in memories.
+6. Write only what the user has told or the original shows. Never guess or invent anything.
 7. For a photo or document, save only the link and metadata. The original stays where it is. Copy it next to the diory only when the user separately asks. If it relates to a thing, put the copy in the thing's folder instead. The memory of it stays in its day. When you move or copy a finished file, always do it as it is, with a move, copy or upload tool if there is one. Never write its contents again yourself. If the original has no lasting address, for example a photo sent in the chat, save the diory without `contentUrl` and ask whether to copy the original into Diory. A photo belongs to the day it was taken and a document to the day it was made. Look for a document's day first in its contents or name, and then in the older of its created and modified dates. If it relates to a thing, link it from the thing's md too.
 8. Don't explain what you did. Once the saving has succeeded, a word or two is enough, such as "Saved." Don't list files, links, ids, folders, old versions or the trash. Tell more only if the user asks, if something failed, or if you need an answer from them.
 
@@ -139,16 +139,16 @@ Don't save passwords, bank credentials or card numbers. Tell the user so.
 
 ## Making a story
 
-Make a story only when the user asks or accepts your suggestion. A story needs no fields of its own, and it can start as one sentence. Write only from what the user has told.
+A story needs no fields of its own, and it can start as one sentence.
 
-- **A memory grows.** Make the memory its own md, for example `2026-12-26-thermos.md`. Keep the `id`, `created` and all fields, and write the text after them. Once the md is safely saved, leave only the `id` in the md above. A day's memory grows only into a story of its own day. If a story is about one photo, the photo and the story are the same diory.
-- **Composed from memories.** A story over a longer time is a new diory. A story of many days goes to the month, of many months to the year, and of many years to the year it began. A story about a thing, person or place goes under it. Find the fitting memories, show a list and link only the ones the user picks. The memories stay where they are.
+- **A memory grows.** Make the memory its own md, for example `2026-12-26-thermos.md`. Keep the `id`, `created` and all fields, and write the text after them. Once the md is safely saved, leave only the `id` in the md above. If a story is about one photo, the photo and the story are the same diory.
+- **Composed from memories.** A story over a longer time is a new diory in the folder it belongs to: a month, a year, a thing, a person or a place. Find the fitting memories, show a list and link only the ones the user picks. The memories stay where they are.
 
 A month and a year are stories too. When the user says for example "Compose December", suggest a list of memories whose `date` is in that month, and link the accepted ones. You can suggest this when the month changes.
 
 ## Photos
 
-Always make the thumbnail and read the photo's details with code, and never invent them. Save the code below as `thumbnail.py` and run it on the original photo, not on a reduced copy: `python3 thumbnail.py photo.jpg`. It prints the fields `id`, `date`, `latlng`, `image` and `data`.
+Always make the thumbnail and read the photo's details with code. Save the code below as `thumbnail.py` and run it on the original photo, not on a reduced copy: `python3 thumbnail.py photo.jpg`. It prints the fields `id`, `date`, `latlng`, `image` and `data`.
 
 - Add `text`, `contentUrl`, `created` and `modified` yourself, and move the result into the md with code if you can, so that the characters don't change.
 - If `id` and `date` are missing, ask for the day the photo was taken and make the `id` from it and the last 8 characters of `identifier`.
@@ -190,16 +190,15 @@ print(json.dumps(d, indent=2))
 
 ## Map and route
 
-When the user shares a picture of a map or a route, such as a ski trip in Strava, draw `image` as an SVG from it, because a small photo of a map is blurred. Trace the picture with code, don't guess shapes.
+When the user shares a picture of a map or a route, such as a ski trip in Strava, draw `image` as an SVG from it, because a small photo of a map is blurred. Trace the picture with code.
 
 - Crop to the route. Leave out texts, logos and small paths.
-- Draw in this order: green ground, the largest lakes in blue, 2–4 contour lines as thin darker green lines, 3–5 main roads as white lines and the route as one thin orange line. Leave out what the picture doesn't show. If it shows only the route, draw only the route.
-- Contour lines come only from the picture or from real elevation data that you can reach and place on the map by its lakes and roads. Never invent them. If you have neither, leave them out and say so once.
+- Draw in this order: green ground, the largest lakes in blue, 3–5 main roads as white lines and the route as one thin orange line. Leave out what the picture doesn't show. If it shows only the route, draw only the route.
 - Find the route by its colour, thin it to its center line and simplify the line. Check from a rendered picture that the whole route is there without gaps.
-- At most 1000 characters in all. Use whole numbers, relative commands (`l`, `h`, `v`) and colours by their English names, because a `#` sign breaks the data URL. If it is too long, simplify the lines more and leave out first the smallest lakes and then contour lines.
+- At most 1000 characters in all. Use whole numbers, relative commands (`l`, `h`, `v`) and colours by their English names, because a `#` sign breaks the data URL. If it is too long, simplify the lines more and leave out the smallest lakes.
 - The original picture goes in `data` as for any photo, and a link such as Strava's as its own `WebPage` entry.
 - Copy the form, leave out the paths you don't need, and change the size to match the crop:
-  `image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 148"><path d="M0 0h198v148H0" fill="darkseagreen"/><path d="lakes" fill="skyblue"/><g fill="none" stroke-width="1.5"><path d="contours" stroke="olivedrab" stroke-width=".7"/><path d="roads" stroke="white"/><path d="route" stroke="orangered" stroke-linejoin="round"/></g></svg>'`
+  `image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 148"><path d="M0 0h198v148H0" fill="darkseagreen"/><path d="lakes" fill="skyblue"/><g fill="none" stroke-width="1.5"><path d="roads" stroke="white"/><path d="route" stroke="orangered" stroke-linejoin="round"/></g></svg>'`
 
 ## Illustration
 
@@ -247,7 +246,7 @@ When Diory is taken into use, look first whether you know or can reach anything 
 1. Go through your own memory of the user and the chats and projects you can reach. Say what you can't reach.
 2. Include only what the user has made or done themselves, such as projects, texts, songs, plans and ideas of their own. Leave out random questions and lookups, and musings that led to nothing of their own.
 3. Show the memories you found as checkboxes by topic, all ticked, so that the user only removes the needless ones. If the app can't show checkboxes, number the list and ask for an answer such as "all except 3".
-4. Save only the ones the user chooses, and only after they have answered.
+4. Save only the ones the user chooses.
 
 ## Card
 
@@ -264,13 +263,13 @@ A diory looks like a card: one upright picture that has everything in it. Make i
 
 1. Share only the diory the user picked. The sender's own diory always goes along: below the text comes the user's name from `people`, such as "– Anna", and their picture as a small one if the diory has it. If you can't tell which person is the user, ask. If there is none yet, suggest making it.
 2. Under a thin line comes one sentence in the receiver's language: "Save this to your Diory: give this picture to your AI."
-3. The public address of Diory is https://github.com/DioryMe/ai-diory. Put it on the card and also as text to copy under the picture, because a link in a picture can't be tapped. With it the receiver can start using Diory. Never make up another address, and never share the user's own `AGENTS.md` or folder in its place.
+3. The public address of Diory is https://github.com/DioryMe/ai-diory. Put it on the card and also as text to copy under the picture, because a link in a picture can't be tapped. With it the receiver can start using Diory. Never share the user's own `AGENTS.md` or folder in its place.
 4. The links go along only as names, never the linked diories themselves. Tell the user if the card shows a place, a route or the names of other people.
 5. The user can also pass on a diory they got from someone else. Then the card also says whose memory it was first.
 
 **Receiving.** When the user gives you a card or a text they got from someone, say briefly what it is and who it is from, and save it only after they accept.
 
-1. Read the text, the date, the names in the links and the sender from the card. Link the names to the user's own people, places and things only where they already exist, and ask about the rest as in Saving. If something is unclear, ask, don't guess. Make `image` from the picture part only.
+1. Read the text, the date, the names in the links and the sender from the card. Link the names to the user's own people, places and things only where they already exist, and ask about the rest as in Saving. If something is unclear, ask. Make `image` from the picture part only.
 2. If the sender is already in `people`, use that diory and keep it as it is. Otherwise add the sender there; the user's yes covers this too.
 3. Save the shared diory as a copy to the day it happened, with a link to the sender. Keep its text as it is. Later changes don't move between the two memories.
 
@@ -282,7 +281,7 @@ Don't share the Diory folder or any diory unless the user asks. Then follow the 
 
 When Diory is taken into use, go through these steps after the folder and `AGENTS.md` are ready. Say only what is needed, one thing at a time, in everyday words.
 
-1. **The first own memory.** Say briefly that the memory is ready, and ask: "Tell me one thing from today that you want to remember." Save it. Never invent memories, not even as examples.
+1. **The first own memory.** Say briefly that the memory is ready, and ask: "Tell me one thing from today that you want to remember." Save it.
 2. **The sentence for the settings.** Only if you can't use this guide as a skill, and only after the first own memory is saved. Give the sentence in the user's language, ready to copy, and tell where the user's own instructions are in the settings of the app. If the user can't find the place, leave it. Then in a new chat it is enough to say "use Diory".
 
 ```
