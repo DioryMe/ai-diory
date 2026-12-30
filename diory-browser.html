@@ -265,7 +265,12 @@ function chips(ids){
   for(const id of ids){const b=el('button','chip');b.type='button';const s=el('span','',nameOf(id));s.dataset.id=id;b.append(s);b.onclick=()=>open({id});c.append(b)}
   return c;
 }
-const rowIds=d=>d.links.filter(i=>/^\d{4}-/.test(i)||d.inner.includes(i));
+// A diory's links in three groups: under its own path, others on the timeline (the id starts with a year), and the rest
+const under=(id,i)=>id==='/'||i.startsWith(id+'-');
+const inside=d=>d.links.filter(i=>under(d.id,i));
+const timed=d=>d.links.filter(i=>!under(d.id,i)&&/^\d{4}(-|$)/.test(i)).sort();
+const others=d=>d.links.filter(i=>!under(d.id,i)&&!/^\d{4}(-|$)/.test(i));
+const rowIds=d=>[...inside(d),...timed(d)];
 function card(d){
   const a=el('article','card'),full=/^data:image\/svg/.test(d.image||'')&&/<path d="M0 0h/.test(d.image);
   const p=img(d,'pic'+(full?'':' small'));if(p)a.append(p);
@@ -276,7 +281,7 @@ function card(d){
   const data=(Array.isArray(d.data)?d.data:[]).filter(x=>x&&fileId(x.contentUrl)),isPic=x=>/^image\/(png|jpe?g|webp|gif)$/.test(x.encodingFormat);
   data.filter(isPic).forEach(x=>{const q=picture(x);if(q.dataset.ok)a.querySelector('.pic.small')?.remove();b.append(q)});
   const docs=data.filter(x=>!isPic(x)&&!/^(image|audio|video)\/|zip|octet-stream/.test(x.encodingFormat));
-  const l=d.links.filter(i=>!rowIds(d).includes(i));if(l.length)b.append(chips(l));
+  const l=others(d);if(l.length)b.append(chips(l));
   docs.forEach(x=>b.append(part(x,titles?.get(fileId(x.contentUrl))||(docs.length===1&&/\.\w{2,4}$/.test(d.text)?d.text:''),docs.length===1)));
   // the md file itself, as it is; only the long picture data is cut short
   if(d.src){const key='md:'+d.url;let m=parts.get(key);
@@ -346,8 +351,10 @@ async function show(v){
       const id=v.id,month=/^\d{4}-\d\d$/.test(id);gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
-        const own=d?rowIds(d).map(i=>known.get(i)).filter(Boolean):[],ids=new Set(own.map(x=>x.id)),days=month?[...known.values()].filter(x=>x.id.startsWith(id+'-')&&isDate(x.id)):[];
-        o.append(rows('Memories and stories',own),rows('Days',days),rows('Linked from',linked(id).filter(x=>!ids.has(x.id))));
+        const all=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),time=d?all(timed(d)):[];
+        const own=all([...(d?inside(d):[]),...(month?[...known.keys()].filter(i=>i.startsWith(id+'-')&&isDate(i)).sort():[])]); // a month doesn't link to its days, but they are under it
+        const ids=new Set([...own,...time].map(x=>x.id));
+        o.append(rows('In this',own),rows('Memories and stories',time),rows('Linked from',linked(id).filter(x=>!ids.has(x.id))));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...(month?[`title contains ${quote(id)}`]:[]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
