@@ -301,9 +301,6 @@ function card(d){
   if(s.children.length)b.append(s);
   a.append(b);return a;
 }
-// A month has two lists: the stories composed into it, and the days that are in its folder. The days are found by name, not from links
-const isMonth=id=>/^\d{4}-\d\d$/.test(id);
-const daysIn=id=>[...known.values()].filter(d=>isDate(d.id)&&d.id.startsWith(id+'-'));
 // An event is written in its day's md, so its day is shown as a label like the people and places
 const dayOf=id=>(id.match(/^\d{4}-\d\d-\d\d(?=-)/)||[])[0];
 // The path comes from the id: years, months and days always, other upper diories when they exist
@@ -399,10 +396,10 @@ async function show(v){
         const own=d?all(inside(d)):[];
         const ids=new Set([...own,...time].map(x=>x.id));
         const from=['Linked from',linked(id).filter(x=>!ids.has(x.id)&&x.id!==dayOf(id))];
-        o.append(fold(isMonth(id)?[['Stories',[...own,...time].filter(x=>!isDate(x.id))],['Days',daysIn(id)],from]:[['In this',own],['Memories and stories',time],from]));
+        o.append(fold([['In this',own],['Memories and stories',time],from]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
-      const fresh=await find([...(isMonth(id)?[`title contains ${quote(id)}`]:[]),...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
+      const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
       const miss=await loadAll(fresh,draw);draw();
       const d=known.get(id);await resolve([...above(id).filter(i=>i!=='/'&&!isDate(i)),...(d?rowIds(d):[])],draw);
