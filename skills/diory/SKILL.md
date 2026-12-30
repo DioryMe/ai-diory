@@ -1,6 +1,6 @@
 ---
 name: diory
-description: "The user's own digital memory (Diory) in their own cloud storage. Always use, in any language, when they ask to save or remember something (\"remember this\", \"save this to Diory\"), mention Diory, tell something worth remembering, make an important decision or finish a piece of work with you, ask about something told earlier (\"do you remember\", \"what did I tell you\"), want to compose a story (\"compose December\"), import old memories or get an illustration, correct or delete a memory, ask to see a diory, share a diory with someone or save one they were sent, or set up Diory. Also when a photo or document they share holds something that counts as a memory. Not for code or other files."
+description: "The user's own digital memory (Diory) in their own folder. Always use, in any language, when they ask to save or remember something (\"remember this\", \"save this to Diory\"), mention Diory, tell something worth remembering, make an important decision or finish a piece of work with you, ask about something told earlier (\"do you remember\", \"what did I tell you\"), want to compose a story (\"compose December\"), import old memories or get an illustration, correct or delete a memory, ask to see a diory, share a diory with someone or save one they were sent, or set up Diory. Also when a photo or document they share holds something that counts as a memory. Not for code or other files."
 ---
 
 # Diory

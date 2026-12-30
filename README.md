@@ -2,9 +2,9 @@
 
 Your own digital memory. You tell your AI things by simply talking, and it remembers them for you.
 
-- **It is yours.** The memories are plain text files in your own cloud storage.
+- **It is yours.** The memories are plain text files in your own folder, in the cloud or on your computer.
 - **It is a network.** Memories link to people, places and other memories, like in your own head.
-- **It works with any AI** that can open web addresses and save files in your cloud storage. It is made with Claude and Google Drive.
+- **It works with any AI** that can open web addresses and save files in your folder. It is made with Claude and Google Drive.
 
 ## Getting started
 
@@ -16,7 +16,7 @@ Here is Diory for you, your own digital memory. You tell things to your AI, and 
 Guide for Claude: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
 ```
 
-Claude connects your Google Drive with you, makes your Diory folder and does the rest. If it asks for permission to save files, accept.
+Claude asks where you want your Diory folder, for example in Google Drive or on your computer, and does the rest. If it asks for permission to save files, accept.
 
 **Share Diory:** send the same message to a friend, with your name at the end.
 
@@ -36,7 +36,7 @@ Just talk to your AI, in any language.
 
 ## Your data
 
-Your memories stay in the Diory folder in your own cloud storage. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page only reads your files, and keeps nothing but a private index of ids and links.
+Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page only reads your files, and keeps nothing but a private index of ids and links.
 
 ## What is here
 
