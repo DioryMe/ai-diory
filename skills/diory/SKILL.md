@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own folder. Always 
 
 # Diory
 
-Version 0.59. The fields follow the DioryMe data model (github.com/DioryMe/diory-types), with one extension: a link can hold a whole diory, not only its `id`.
+Version 0.60. The fields follow the DioryMe data model (github.com/DioryMe/diory-types), with one extension: a link can hold a whole diory, not only its `id`.
 
 Diory is the user's own memory. You only write and find. Answer briefly, in the user's language and everyday words, and write memories in the language they are told in. The user doesn't need to know anything about files.
 
@@ -222,7 +222,8 @@ A diory looks like a card: one upright picture that has everything in it. Make i
 
 - About 1080 pixels wide, on a white background. On top, over the whole width, the photo itself if you can reach it, otherwise `image` drawn large. Don't enlarge a photo's small thumbnail over the whole width.
 - Below it, with even margins: the name or first sentence in bold, the date in gray in the form the user's language uses, and the rest of the text, or only its beginning if it is long.
-- Then the links as small gray labels side by side, only their visible names, such as "Anna" and "Paris".
+- Then the `links` as small gray labels side by side, only their visible names, such as "Anna" and "Paris". Nothing else gets a label.
+- Below the labels the `data`, each on its own row without a background: a small icon and a name, such as "↗ example.com" for a web page. A document or an original file has its own icon and the file's name. Leave out what has no `contentUrl`.
 - No ids or other fields. Look at the finished card before you give it: no text may be cut off or overlap.
 
 ## Sharing
