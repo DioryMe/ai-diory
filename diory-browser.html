@@ -68,52 +68,12 @@ details[open]{padding-bottom:6px}.note{color:var(--soft);font-size:15px}.orig{di
 // The page only reads. Drive is searched on every press; a file is downloaded again only if it has changed.
 const DRIVE='Google Drive';
 let FOLDER='';   // the viewer's own folder named Diory, looked up at start
-// Finnish for Finnish browsers, English for the rest
-const FI=/^fi/i.test(navigator.language||''), EN={
-"Tiedostossa ei ole luettavaa tekstiä.": "The file has no readable text.",
-"Tiedosto on liian suuri näytettäväksi tässä.": "The file is too large to show here.",
-"Sisältöä ei saatu haettua.": "The contents could not be fetched.",
-"Haen sisältöä…": "Getting the contents…",
-"Alkuperäinen Drivessa": "Original in Drive",
-"Tiedosto Drivessa": "File in Drive",
-"Tässä": "In this",
-"Päivät": "Days",
-"Liittyy tähän": "Linked to this",
-"Löytyi": "Found",
-"Viimeksi tallennettua": "Saved last",
-"Haen Diorystä…": "Searching Diory…",
-"Tätä ei löytynyt Diorystä.": "This was not found in Diory.",
-"Tähän ei liity vielä muita muistoja.": "No other memories are linked to this yet.",
-"Ei löytynyt. Kokeile lyhyempää sanaa tai sanan alkua.": "Nothing found. Try a shorter word or the start of a word.",
-"Haen uusimmat muistot…": "Getting the newest memories…",
-"Diorystä ei löytynyt muistoja.": "No memories found in Diory.",
-"Google Drive pitää yhdistää uudelleen: Clauden asetukset → Connectors.": "Reconnect Google Drive: Claude's settings → Connectors.",
-"Google Drive ei ole yhdistetty. Yhdistä se: Clauden asetukset → Connectors.": "Google Drive isn't connected. Connect it: Claude's settings → Connectors.",
-"Sinulla on useampi Google Drive -yhteys. Valitse, mitä sivu käyttää, ja yritä uudelleen.": "You have more than one Google Drive connection. Choose which one this page uses, and try again.",
-"Sivu tarvitsee luvan lukea Drivea. Paina ja salli.": "The page needs your permission to read Drive. Press and allow.",
-"Tällä sivulla ei ole lupaa lukea Drivea.": "This page is not allowed to read Drive.",
-"Drive-haku ei ole käytettävissä tällä sivulla.": "Drive search is not available on this page.",
-"Avaa sivu Claudessa, niin se voi lukea Drivea.": "Open the page in Claude so that it can read Drive.",
-"Hakuja tuli liian monta peräkkäin. Odota hetki.": "Too many searches in a row. Wait a moment.",
-"Haku ei onnistunut: ": "The search failed: ",
-"Yritä uudelleen": "Try again",
-"Yhdistän Driveen…": "Connecting to Drive…",
-"Drivestasi ei löytynyt Diory-kansiota. Ota Diory ensin käyttöön Claudessa.": "No Diory folder was found in your Drive. Set up Diory in Claude first.",
-"Teksti": "Text",
-"Koodi": "Code",
-"Asiakirja": "Document",
-"Polku": "Path",
-"Haku": "Search",
-"tiedostoa ei saatu luettua.": "files could not be read."
-};
-const L=s=>FI?s:EN[s]||s;
 const $=i=>document.getElementById(i);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const known=new Map();   // id -> the whole diory
 const files=new Map();   // Drive file id -> {stamp, list}
 const gone=new Set();    // ids looked for and not found
 let mcp, turn=0;
-if(FI){document.documentElement.lang='fi';$('back').textContent='← Takaisin';$('home').textContent='Alkuun';$('q').placeholder=$('q').ariaLabel='Hae Diorystä';document.querySelector('.go').textContent='Hae'}
 
 // ---- Drive
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -249,17 +209,17 @@ async function contents(id,type){
     }catch(e){if(FATAL[e&&e.code]&&e.code!=='blocked_by_policy')throw e}
   }
   const t=String(json(await call('read_file_content',{fileId:id})).fileContent||'').trim();
-  if(!t)return el('div','note',L('Tiedostossa ei ole luettavaa tekstiä.'));
+  if(!t)return el('div','note','The file has no readable text.');
   if(type==='application/pdf')return el('div','text plain',plain(t));
   return prose(t);
 }
-const why=e=>FATAL[e&&e.code]||(e&&e.code==='response_too_large'?L('Tiedosto on liian suuri näytettäväksi tässä.'):L('Sisältöä ei saatu haettua.'));
-const kind=t=>({'application/pdf':'PDF','text/markdown':L('Teksti')})[t]||(/^text\/x-/.test(t)?L('Koodi'):L('Asiakirja'));
+const why=e=>FATAL[e&&e.code]||(e&&e.code==='response_too_large'?'The file is too large to show here.':'The contents could not be fetched.');
+const kind=t=>({'application/pdf':'PDF','text/markdown':'Text'})[t]||(/^text\/x-/.test(t)?'Code':'Document');
 function part(x,name,alone){
   const id=fileId(x.contentUrl);if(parts.has(id))return parts.get(id);
   const type=String(x.encodingFormat||''),d=el('details'),h=el('summary','',name||kind(type)),box=el('div');h.dataset.file=id;d.append(h,box);parts.set(id,d);
   if(type==='application/pdf'&&name&&!/pdf$/i.test(name))h.append(' (PDF)');
-  const get=async()=>{box.replaceChildren(el('div','note busy',L('Haen sisältöä…')));
+  const get=async()=>{box.replaceChildren(el('div','note busy','Getting the contents…'));
     try{box.replaceChildren(await contents(id,type))}catch(e){d.dataset.got='';box.replaceChildren(el('div','note',why(e)))}};
   d.ontoggle=()=>{if(d.open&&!d.dataset.got){d.dataset.got=1;get()}};
   d.open=alone;return d;
@@ -285,9 +245,9 @@ async function nameFiles(){
 }
 
 // ---- What is shown
-const months=(FI?'tammikuu helmikuu maaliskuu huhtikuu toukokuu kesäkuu heinäkuu elokuu syyskuu lokakuu marraskuu joulukuu':'January February March April May June July August September October November December').split(' ');
+const months='January February March April May June July August September October November December'.split(' ');
 const day=s=>{const m=String(s).match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?(?:T(\d\d):(\d\d))?/);if(!m)return String(s);
-  return m[3]?(FI?`${+m[3]}.${+m[2]}.${m[1]}${m[4]?` klo ${+m[4]}.${m[5]}`:''}`:`${+m[3]} ${months[m[2]-1]} ${m[1]}${m[4]?`, ${m[4]}:${m[5]}`:''}`):m[2]?`${months[m[2]-1]} ${m[1]}`:m[1]};
+  return m[3]?`${+m[3]} ${months[m[2]-1]} ${m[1]}${m[4]?`, ${m[4]}:${m[5]}`:''}`:m[2]?`${months[m[2]-1]} ${m[1]}`:m[1]};
 const when=d=>d.date?String(d.date).split('/').map(day).join(' – '):'';
 const sortKey=d=>String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}/)||[''])[0]).split('/').pop();
 const split=t=>{const m=t.match(/^([\s\S]*?[^\d\s][.!?])\s+(?=[A-ZÅÄÖ0-9"”])([\s\S]*)$/);return m?[m[1],m[2]]:[t,'']};
@@ -325,8 +285,8 @@ function card(d){
   const s=el('div','src'),link=(u,t)=>{if(!/^https:\/\//.test(u||''))return;const x=el('a','',t);x.href=u;x.target='_blank';x.rel='noopener';s.append(x)};
   const seen=new Set();
   (Array.isArray(d.data)?d.data:[]).forEach(x=>{if(!x||seen.has(x.contentUrl))return;seen.add(x.contentUrl);let h='';try{h=new URL(x.contentUrl).hostname.replace(/^www\./,'')}catch{return}
-    link(x.contentUrl,({'strava.com':'Strava','flow.polar.com':'Polar','drive.google.com':L('Alkuperäinen Drivessa'),'claude.ai':'Claude'})[h]||h)});
-  if(!s.children.length)link(d.url,L('Tiedosto Drivessa'));
+    link(x.contentUrl,({'strava.com':'Strava','flow.polar.com':'Polar','drive.google.com':'Original in Drive','claude.ai':'Claude'})[h]||h)});
+  if(!s.children.length)link(d.url,'File in Drive');
   if(s.children.length)b.append(s);
   a.append(b);return a;
 }
@@ -339,8 +299,8 @@ function above(id){
   return['/',...up.filter(i=>i!==id)];
 }
 function path(id){
-  const n=el('nav','path');n.setAttribute('aria-label',L('Polku'));
-  const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/);const t=i.match(/^\d{4}-(\d\d)-(\d\d)$/);return m?months[m[1]-1]:t?(FI?`${+t[2]}.${+t[1]}.`:`${+t[2]} ${months[t[1]-1].slice(0,3)}`):i==='/'?'Diory':nameOf(i)};
+  const n=el('nav','path');n.setAttribute('aria-label','Path');
+  const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/);const t=i.match(/^\d{4}-(\d\d)-(\d\d)$/);return m?months[m[1]-1]:t?`${+t[2]} ${months[t[1]-1].slice(0,3)}`:i==='/'?'Diory':nameOf(i)};
   for(const i of above(id)){if(i!=='/'&&!isDate(i)&&!known.has(i))continue;
     const b=el('button','',short(i));b.type='button';b.onclick=()=>open({id:i});const sep=el('i','','›');sep.ariaHidden='true';n.append(b,sep)}
   const c=el('span','',short(id));c.setAttribute('aria-current','page');n.append(c);return n;
@@ -368,7 +328,7 @@ $('form').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();$('q').blu
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
-  scrollTo(0,0);$('nav').hidden=at===0;$('title').hidden=!!v.id;$('title').textContent=v.q?`${L('Haku')}: ${v.q}`:'Diory';$('q').value=v.q||'';
+  scrollTo(0,0);$('nav').hidden=at===0;$('title').hidden=!!v.id;$('title').textContent=v.q?`${'Search'}: ${v.q}`:'Diory';$('q').value=v.q||'';
   $('out').textContent='';
   let draw=()=>{};
   try{
@@ -377,48 +337,48 @@ async function show(v){
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const own=d?rowIds(d).map(i=>known.get(i)).filter(Boolean):[],ids=new Set(own.map(x=>x.id)),days=month?[...known.values()].filter(x=>x.id.startsWith(id+'-')&&isDate(x.id)):[];
-        o.append(rows(L('Tässä'),own),rows(L('Päivät'),days),rows(L('Liittyy tähän'),linked(id).filter(x=>!ids.has(x.id))));
+        o.append(rows('In this',own),rows('Days',days),rows('Linked to this',linked(id).filter(x=>!ids.has(x.id))));
         $('out').replaceChildren(o)};
-      draw();say(L('Haen Diorystä…'),true);
+      draw();say('Searching Diory…',true);
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...(month?[`title contains ${quote(id)}`]:[]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
       const miss=await loadAll(fresh,draw);draw();
       const d=known.get(id);await resolve([...above(id).filter(i=>i!=='/'&&!isDate(i)),...(d?rowIds(d):[])],draw);
       draw();if(!live())return;
-      if(!$('out').querySelector('.card,.row'))say(L('Tätä ei löytynyt Diorystä.'));
-      else say(miss?`${miss} ${L('tiedostoa ei saatu luettua.')}`:$('out').querySelector('.row')||id==='/'?'':L('Tähän ei liity vielä muita muistoja.'));
+      if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
+      else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other memories are linked to this yet.');
     }else if(v.q){
       const words=v.q.toLowerCase().split(/\s+/).filter(Boolean);let got=[];
       const hit=d=>{const t=[d.text,d.body,when(d),d.id,...d.links.filter(i=>!d.inner.includes(i)).map(nameOf)].join(' ').toLowerCase();return words.every(w=>t.includes(w))};
-      draw=()=>{if(live())$('out').replaceChildren(rows(L('Löytyi'),got.flatMap(f=>files.get(f.id)?.list||[]).filter(d=>known.get(d.id)===d&&hit(d))))};
-      say(L('Haen Diorystä…'),true);
+      draw=()=>{if(live())$('out').replaceChildren(rows('Found',got.flatMap(f=>files.get(f.id)?.list||[]).filter(d=>known.get(d.id)===d&&hit(d))))};
+      say('Searching Diory…',true);
       got=await find(words.map(w=>`fullText contains ${quote(w)}`).join(' and '));if(!live())return;
       const miss=await loadAll(got,draw);draw();if(!live())return;
-      say(miss?`${miss} ${L('tiedostoa ei saatu luettua.')}`:$('out').children.length?'':L('Ei löytynyt. Kokeile lyhyempää sanaa tai sanan alkua.'));
+      say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
-      say(L('Haen uusimmat muistot…'),true);let got=[];
-      draw=()=>{if(live())$('out').replaceChildren(rows(L('Viimeksi tallennettua'),got.flatMap(f=>files.get(f.id)?.list||[])
+      say('Getting the newest memories…',true);let got=[];
+      draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',got.flatMap(f=>files.get(f.id)?.list||[])
         .filter(d=>known.get(d.id)===d&&/^\d{4}-\d\d-\d\d-/.test(d.id)).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
       got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
-      await loadAll(got,draw);draw();if(live())say($('out').children.length?'':L('Diorystä ei löytynyt muistoja.'));
+      await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No memories found in Diory.');
     }
     const need=[...new Set([...document.querySelectorAll('[data-id]')].map(s=>s.dataset.id))];
     resolve(need).then(()=>live()&&freshNames()).catch(()=>{});nameFiles().catch(()=>{});
   }catch(e){if(live())fail(e,v)}
 }
 const FATAL={
-  needs_reauth:L('Google Drive pitää yhdistää uudelleen: Clauden asetukset → Connectors.'),
-  server_not_connected:L('Google Drive ei ole yhdistetty. Yhdistä se: Clauden asetukset → Connectors.'),
-  selection_required:L('Sinulla on useampi Google Drive -yhteys. Valitse, mitä sivu käyttää, ja yritä uudelleen.'),
-  approval_required:L('Sivu tarvitsee luvan lukea Drivea. Paina ja salli.'),consent_required:L('Sivu tarvitsee luvan lukea Drivea. Paina ja salli.'),
-  not_in_manifest:L('Tällä sivulla ei ole lupaa lukea Drivea.'),blocked_by_policy:L('Drive-haku ei ole käytettävissä tällä sivulla.'),
-  not_granted:L('Avaa sivu Claudessa, niin se voi lukea Drivea.'),capability_disabled:L('Avaa sivu Claudessa, niin se voi lukea Drivea.'),held_export:L('Avaa sivu Claudessa, niin se voi lukea Drivea.')};
+  needs_reauth:'Reconnect Google Drive: Claude\'s settings → Connectors.',
+  server_not_connected:'Google Drive isn\'t connected. Connect it: Claude\'s settings → Connectors.',
+  selection_required:'You have more than one Google Drive connection. Choose which one this page uses, and try again.',
+  approval_required:'The page needs your permission to read Drive. Press and allow.',consent_required:'The page needs your permission to read Drive. Press and allow.',
+  not_in_manifest:'This page is not allowed to read Drive.',blocked_by_policy:'Drive search is not available on this page.',
+  not_granted:'Open the page in Claude so that it can read Drive.',capability_disabled:'Open the page in Claude so that it can read Drive.',held_export:'Open the page in Claude so that it can read Drive.'};
 function fail(e,v){
-  say(FATAL[e&&e.code]||(e&&e.code==='rate_limited'?L('Hakuja tuli liian monta peräkkäin. Odota hetki.'):L('Haku ei onnistunut: ')+(e&&e.message||e)));
-  const b=el('button','',L('Yritä uudelleen'));b.type='button';b.onclick=()=>mcp&&FOLDER?show(v):start();$('msg').append(b);
+  say(FATAL[e&&e.code]||(e&&e.code==='rate_limited'?'Too many searches in a row. Wait a moment.':'The search failed: '+(e&&e.message||e)));
+  const b=el('button','','Try again');b.type='button';b.onclick=()=>mcp&&FOLDER?show(v):start();$('msg').append(b);
 }
 async function start(){
-  say(L('Yhdistän Driveen…'),true);
+  say('Connecting to Drive…',true);
   mcp=window.claude&&await window.claude.use('mcp');
   if(!mcp)return fail({code:'not_granted'});
   try{
@@ -428,7 +388,7 @@ async function start(){
       if(f.length){FOLDER=f[0].id;break}
     }
   }catch(e){return fail(e)}
-  if(!FOLDER)return say(L('Drivestasi ei löytynyt Diory-kansiota. Ota Diory ensin käyttöön Claudessa.'));
+  if(!FOLDER)return say('No Diory folder was found in your Drive. Set up Diory in Claude first.');
   route();
 }
 start();

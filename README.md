@@ -17,17 +17,6 @@ You need an AI that can open web addresses and save files in your cloud storage,
 
 Then try it. Say "Remember this: the neighbour Lisa has the key to the cabin", and ask later "Who has the cabin key?"
 
-### Suomeksi
-
-1. **Yhdistä pilvitallennustilasi tekoälyysi.** Claudessa avaa [Connectors](https://claude.ai/customize/connectors) ja yhdistä Google Drive.
-2. **Avaa uusi keskustelu ja lähetä tämä viesti:**
-
-   ```
-   Ota minulle käyttöön Diory. Lue https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md ja toimi sen mukaan vaihe kerrallaan. Puhu minulle suomea.
-   ```
-
-3. **Vastaa tekoälyn kysymyksiin.** Se tekee Diory-kansiosi ja hoitaa loput. Jos se pyytää lupaa tallentaa tiedostoja, hyväksy.
-
 ## What you can say
 
 - "Remember this: …" saves a memory.
