@@ -40,7 +40,9 @@ input::placeholder{color:var(--soft);opacity:1}
 .text pre{overflow-x:auto;background:var(--chip);border-radius:8px;padding:12px;font-size:13px;line-height:1.45}.text blockquote{margin:0 0 10px;padding-inline-start:14px;color:var(--soft)}
 .text pre.md{white-space:pre-wrap;overflow-wrap:anywhere}.text.plain{white-space:pre-wrap}.text img{max-width:100%}
 details{border-top:1px solid var(--line);margin-top:14px}summary{cursor:pointer;font-weight:600;padding:11px 0;min-height:44px;overflow-wrap:anywhere}
-details[open]{padding-bottom:6px}.note{color:var(--soft);font-size:15px}.orig{display:block;max-width:100%;height:auto;border-radius:8px;margin-top:14px}
+details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padding:0}.fold>summary{display:flex;align-items:center;gap:10px;color:var(--on);list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.fold[open]>summary::before{transform:rotate(45deg)}
+.fold h2{margin:0}.fold small{font-size:15px;font-weight:400}.note{color:var(--soft);font-size:15px}.orig{display:block;max-width:100%;height:auto;border-radius:8px;margin-top:14px}
 .row i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:15px;line-height:1.4;overflow-wrap:anywhere;margin-top:2px}
 .src{border-top:1px solid var(--line);margin-top:14px;padding-top:8px;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}
 .src a{color:var(--soft);padding:10px 0}
@@ -319,6 +321,16 @@ function row(d){
 const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.length)return s;s.append(el('h2','',title));
   list.sort((a,b)=>sortKey(b).localeCompare(sortKey(a))).forEach(d=>s.append(row(d)));return s};
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
+// Lists that open and close: the first is open, and what the person has opened or closed stays so
+const folds=new Map();
+function fold(lists){
+  const s=document.createDocumentFragment();
+  lists.filter(([,l])=>l.length).forEach(([title,l],n)=>{
+    const d=el('details','fold'),h=el('summary'),r=rows(title,l),t=r.querySelector('h2');
+    h.append(t,el('small','',r.querySelectorAll('.row').length));h.onclick=()=>folds.set(title,!d.open);
+    d.open=folds.get(title)??n===0;d.append(h,r);s.append(d)});
+  return s;
+}
 const freshNames=()=>document.querySelectorAll('[data-id]').forEach(s=>s.textContent=nameOf(s.dataset.id));
 
 // ---- Views: {} start, {q} words, {id} one diory and what links to it
@@ -354,7 +366,7 @@ async function show(v){
         const all=l=>[...new Set(l)].map(i=>known.get(i)).filter(Boolean),time=d?all(timed(d)):[];
         const own=all([...(d?inside(d):[]),...(month?[...known.keys()].filter(i=>i.startsWith(id+'-')&&isDate(i)).sort():[])]); // a month doesn't link to its days, but they are under it
         const ids=new Set([...own,...time].map(x=>x.id));
-        o.append(rows('In this',own),rows('Memories and stories',time),rows('Linked from',linked(id).filter(x=>!ids.has(x.id))));
+        o.append(fold([['In this',own],['Memories and stories',time],['Linked from',linked(id).filter(x=>!ids.has(x.id))]]));
         $('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...(month?[`title contains ${quote(id)}`]:[]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
