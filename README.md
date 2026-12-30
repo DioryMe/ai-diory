@@ -2,9 +2,9 @@
 
 Diory is your own digital memory. You tell your AI things by simply talking, and it saves memories of them. When you ask later, it finds the answer in your memories.
 
-## Start
+## Start or share
 
-Copy this whole message to Claude. You can also send it to a friend, with your name at the end.
+The same message does both. To start, copy all of it to Claude. To share Diory, send it to a friend with your name at the end.
 
 ```
 Here is Diory for you, your own digital memory. You tell things to your AI, and it remembers them for you. Copy this whole message to Claude, and it sets up Diory with you.
