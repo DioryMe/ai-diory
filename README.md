@@ -4,12 +4,12 @@ Diory is your own digital memory. You tell your AI things by simply talking, and
 
 ## Start
 
-**[Start Diory in Claude](https://claude.ai/new?q=Set%20up%20Diory%20for%20me.%20Read%20https%3A%2F%2Fraw.githubusercontent.com%2FDioryMe%2Fai-diory%2Fmain%2FSTART.md%20and%20follow%20it%20one%20step%20at%20a%20time.%20Talk%20to%20me%20in%20my%20own%20language.)** and press send. The message is ready. Claude connects your Google Drive with you, makes your Diory folder and does the rest. If it asks for permission to save files, accept.
+**[Start Diory in Claude](https://claude.ai/new?q=Set%20up%20Diory%20for%20me%20with%20this%20guide:%20https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md)** and press send. The message is ready. Claude connects your Google Drive with you, makes your Diory folder and does the rest. If it asks for permission to save files, accept.
 
 If the message is empty, or you use another AI that can open web addresses and save files in your cloud storage, send this yourself:
 
 ```
-Set up Diory for me. Read https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md and follow it one step at a time. Talk to me in my own language.
+Set up Diory for me with this guide: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
 ```
 
 Then try it. Say "Remember this: the neighbour Lisa has the key to the cabin", and ask later "Who has the cabin key?"
