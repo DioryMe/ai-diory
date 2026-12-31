@@ -36,11 +36,11 @@ Just talk to your AI, in any language.
 
 ## Your data
 
-Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you press Save, and keeps nothing but a private index of ids and links and your options.
+Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you press Save, and keeps nothing but a private index of ids and links, and the color and style of the drawings.
 
 ## What is here
 
 - [START.md](START.md): the setup steps for the AI.
-- [skills/diory/SKILL.md](skills/diory/SKILL.md): the skill the AI follows. At setup it fills in the part "My Diory" for you.
+- [skills/diory/SKILL.md](skills/diory/SKILL.md): the skill the AI follows. It is the same for everyone. Your own choices are in `Options.md` in your Diory folder.
 - [diory-browser.html](diory-browser.html): the page for browsing your memories.
 - [example/Diory](example/Diory): a small example memory. It tells how AI Diory itself was made. Start from [AI Diory](example/Diory/Projects/AI-Diory/AI-Diory.md).

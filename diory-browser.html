@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="1">
+<meta name="diory-version" content="2">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -62,7 +62,7 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 @media(prefers-reduced-motion:reduce){.busy::before{animation:none}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
 #form{align-items:end}#form .go{flex:none}#state{margin:0 0 16px}
-.compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do+.note{margin-top:8px}
+.compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 </style></head><body><main>
@@ -127,7 +127,7 @@ async function load(f){
   const stamp=stampOf(f),old=files.get(f.id);
   if(old&&old.stamp===stamp)return old.list;
   let list=[];
-  if(+f.fileSize<300000&&!/^agents\.md$/i.test(f.title)){
+  if(+f.fileSize<300000&&!/^(agents|options)\.md$/i.test(f.title)){
     let t=null,err;
     try{t=textOf(await call('download_file_content',{fileId:f.id}))}catch(e){err=e}
     if(t==null){ // plain-text reading as the second way
@@ -505,10 +505,10 @@ async function start(){
   if(!mcp)return fail({code:'not_granted'});
   recalled=recall().catch(()=>{});
   await Promise.race([recallPrefs().catch(()=>{}),wait(2500)]);
-  FOLDER=prefs.found?.folder||'';const looked=lookup();   // the folder found last time is used at once, and checked behind
+  FOLDER=prefs.folder||'';const looked=lookup();   // the folder found last time is used at once, and checked behind
   if(!FOLDER)try{FOLDER=await looked}catch(e){return fail(e)}
   if(!FOLDER)return say('No Diory folder was found in your Drive. Set up Diory in Claude first.');
-  looked.then(async f=>{if(f&&f!==prefs.found?.folder){prefs.found={...prefs.found,folder:f};keepPrefs();if(f!==FOLDER){FOLDER=f;await route()}}}).catch(()=>{}).then(learn).catch(()=>{});
+  looked.then(async f=>{if(f)found({folder:f});if(f&&f!==FOLDER){FOLDER=f;await route()}}).catch(()=>{}).then(learn).catch(()=>{});
   talk().catch(()=>{});
   await route();
 }
@@ -518,7 +518,7 @@ const two=n=>String(n).padStart(2,'0');
 const now=()=>{const d=new Date(),o=-d.getTimezoneOffset(),a=Math.abs(o);return`${today(d)}T${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}${o<0?'-':'+'}${two(a/60|0)}:${two(a%60)}`};
 const today=(d=new Date())=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`;
 const slug=(s,ascii)=>(ascii?s.normalize('NFD').replace(/[\u0300-\u036f]/g,''):s.normalize('NFC')).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'');
-let guide='';   // parts of the person's own skill, AGENTS.md in the Diory folder
+let guide='';   // what Diory is: the first part of the skill, AGENTS.md in the Diory folder
 const svg=(p,style='thin',c=opt('color')||'royalblue')=>`data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="${p}" ${style==='filled'?`fill="${c}"`:`fill="none" stroke="${c}" stroke-width="${style==='bold'?7:3}"`}/></svg>`;
 const DIGIT=[[36,'36a9 18 0 1 0 1 0'],[32,'42l8-6v36'],[28,'43q9-14 17 0 2 8-17 29h18'],[28,'36h17l-10 14q14 2 9 15-6 10-16 4'],[40,'72v-36l-12 24h18'],[42,'36h-14v14q15-4 15 9t-15 13'],[41,'36q-14 10-13 26a8 9 0 1 0 1-4'],[27,'36h17l-10 36'],[36,'36a7 8 0 1 0 1 0m0 16a9 10 0 1 0 1 0'],[43,'45a8 8 0 1 0-1 4q0 12-6 23']];
 const number=(n,frame)=>svg(frame+[...String(+n)].map((c,i,l)=>`M${DIGIT[c][0]+(l.length>1?i*26:13)} ${DIGIT[c][1]}`).join(''));
@@ -610,34 +610,52 @@ async function save(d){ // returns what did not succeed after the diory itself w
   gone.delete(d.id);maps=null;keep().catch(()=>{});return bad;
 }
 
-// ---- Options: the color of drawings and the style of new ones. Until the person chooses, they follow the pictures in their own skill
+// ---- Options: the color and style of drawings. They are in the person's own file Options.md, so every chat uses the same ones
 const COLORS={seagreen:'Green',royalblue:'Blue',tomato:'Red',goldenrod:'Yellow',mediumorchid:'Purple',slategray:'Gray'},STYLES={thin:'Thin lines',bold:'Bold lines',filled:'Filled shapes'};
-let prefs={},prefsAt=null;
-function opt(k){return prefs[k]??prefs.found?.[k]??''}
-const keepPrefs=()=>prefsAt?.set({v:1,...prefs}).catch(()=>{});
+const WORDS={thin:'thin line drawings',bold:'bold line drawings',filled:'filled shapes'};
+let prefs={},prefsAt=null,mine='';   // prefs: what was found last time, so that the page starts at once; mine: the person's choices as text
+function opt(k){return prefs[k]||''}
 async function recallPrefs(){
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),me=db&&user&&await user.id();if(!me)return;
-  const at=db.doc('data/users/'+me+'/options'),x=await at.get();if(x.exists&&x.data().v===1){const {v,...o}=x.data();prefs={...o,...prefs}}prefsAt=at;repaint();
+  prefsAt=db.doc('data/users/'+me+'/options');const x=await prefsAt.get();if(x.exists&&x.data().v===2){const {v,...o}=x.data();prefs={...o,...prefs};repaint()}
 }
-async function learn(){ // what the person's own skill says about their Diory and its pictures
-  const f=(json(await call('search_files',{query:`title = 'AGENTS.md' and parentId = '${FOLDER}'`,excludeContentSnippets:true})).files||[])[0];if(!f)return;
-  const b=bytes(await call('download_file_content',{fileId:f.id})),t=b?new TextDecoder().decode(b):'',sec=n=>(t.match(new RegExp(`(?:^|\\n)## ${n}\\n[\\s\\S]*?(?=\\n## |$)`))||[''])[0].trim();
-  guide=cut([sec('My Diory'),sec('Saving')].join('\n\n').trim(),9000);
-  const p=(/^- Pictures:(.*)$/m.exec(t)||[,''])[1].toLowerCase(),color=p.match(/[a-z]+/g)?.reverse().find(w=>CSS.supports('color',w)&&!/^(none|transparent|inherit|initial|unset|revert|currentcolor)$/.test(w))||'';
-  const found={color,style:/fill|area|shape|solid/.test(p)?'filled':/bold|thick/.test(p)?'bold':'thin'};
-  if(JSON.stringify(prefs.found)!==JSON.stringify({...prefs.found,...found})){prefs.found={...prefs.found,...found};repaint();keepPrefs()}
+function found(o){const n={...prefs,...o};if(JSON.stringify(n)===JSON.stringify(prefs))return;prefs=n;repaint();prefsAt?.set({v:2,...prefs}).catch(()=>{})}
+async function rootFiles(){ // the newest Options.md and AGENTS.md in the root
+  const l=[...(json(await call('search_files',{query:`parentId = '${FOLDER}' and (title = 'Options.md' or title = 'AGENTS.md')`,excludeContentSnippets:true})).files||[]),...[...own.values()].map(x=>x.f)].filter(f=>!dead.has(f.id));
+  const of=t=>l.filter(f=>f.title===t).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))[0];return[of('Options.md'),of('AGENTS.md')];
+}
+const lines=t=>(t.match(/^- (Storage|My own diory|Pictures|Browser):.*\S.*$/gm)||[]).join('\n');
+const pictures=t=>(/^- Pictures:(.*)$/m.exec(t)||[,''])[1].trim();
+const colorIn=p=>p.toLowerCase().match(/[a-z]+/g)?.reverse().find(w=>CSS.supports('color',w)&&!/^(none|transparent|inherit|initial|unset|revert|currentcolor)$/.test(w))||'';
+async function learn(){
+  const [o,a]=await rootFiles(),[x,t]=await Promise.all([o,a].map(f=>f?raw(f.id):''));
+  guide=cut((t.replace(/^---\n[\s\S]*?\n---\n/,'').split(/^# /m)[1]||'').trim(),16000);   // up to the second main heading
+  mine=x||lines(t);   // before Options.md the choices were in the skill
+  const p=pictures(mine).toLowerCase();found({color:colorIn(p),style:/fill|area|shape|solid/.test(p)?'filled':/bold|thick/.test(p)?'bold':'thin'});
+}
+async function savePictures(color,style){
+  const [o,a]=await rootFiles(),old=o?await raw(o.id):`# Options\n\n${a?lines(await raw(a.id)):''}\n`,was=pictures(old),c=colorIn(was);
+  let p=style===opt('style')&&was?was:WORDS[style]+(c?', '+c:'');
+  if(color&&color!==c)p=c?p.replace(new RegExp('\\b'+c+'\\b','i'),color):p+', '+color;
+  const text=/^- Pictures:/m.test(old)?old.replace(/^- Pictures:.*$/m,()=>'- Pictures: '+p):old.replace(/\s*$/,`\n- Pictures: ${p}\n`);
+  if(!o||text!==old){await create('Options.md',FOLDER,text);if(o)await trash(o).catch(()=>{})}
+  mine=text;found({color,style});
 }
 const repaint=()=>document.querySelectorAll('img[data-src]').forEach(paint);
-function options(){
-  const a=el('article','card'),b=el('div','in'),sample='M18 48L50 20L82 48V82H18Z';
+function options(pick={color:opt('color'),style:opt('style')||'thin'}){
+  const a=el('article','card'),b=el('div','in'),house='M18 48L50 20L82 48V82H18Z',c=pick.color||'royalblue';
   const group=(title,k,list)=>{b.append(el('h2','',title));const g=el('div','picks');g.setAttribute('role','group');g.setAttribute('aria-label',title);
-    for(const [v,name,src] of list){const x=el('button','pick');x.type='button';x.setAttribute('aria-pressed',String(opt(k)===v));const i=el('img');i.alt='';i.src=src;x.append(i,name);
-      x.onclick=()=>{prefs[k]=v;keepPrefs();a.replaceWith(options());repaint()};g.append(x)}
+    for(const [v,name,src] of list){const x=el('button','pick');x.type='button';x.setAttribute('aria-pressed',String(pick[k]===v));const i=el('img');i.alt='';i.src=src;x.append(i,name);
+      x.onclick=()=>a.replaceWith(options({...pick,[k]:v}));g.append(x)}
     b.append(g)};
-  const mine=prefs.found?.color,colors=[...new Set([...(mine?[mine]:[]),...Object.keys(COLORS)])];
-  group('Color of drawings','color',[['','As saved',svg(sample,'thin','gray')],...colors.map(c=>[c,COLORS[c]||c[0].toUpperCase()+c.slice(1),svg(sample,'thin',c)])]);
-  group('Style of new drawings','style',Object.entries(STYLES).map(([v,n])=>[v,n,svg(sample,v)]));
-  b.append(el('div','note','These choices are for this page. In other chats the pictures follow your own Diory skill.'));a.append(b);return a;
+  const now=opt('color');
+  group('Color of drawings','color',[...new Set([...(now?[now]:[]),...Object.keys(COLORS)])].map(c=>[c,COLORS[c]||c[0].toUpperCase()+c.slice(1),svg(house,'thin',c)]));
+  group('Style of new drawings','style',Object.entries(STYLES).map(([v,n])=>[v,n,svg(house,v,c)]));
+  const w=el('div','do'),yes=el('button','go','Save'),m=el('div','note','Saved in Options.md in your Diory folder, so your AI draws the same way in every chat.');m.setAttribute('role','status');yes.type='button';
+  const same=()=>pick.color===opt('color')&&pick.style===(opt('style')||'thin');yes.disabled=same();
+  yes.onclick=()=>{yes.disabled=true;m.textContent='Saving…';queue=queue.then(async()=>{
+    try{await savePictures(pick.color,pick.style);m.textContent='Saved.'}catch(e){yes.disabled=false;m.textContent='Not saved. '+(FATAL[e&&e.code]||e&&e.message||'Drive did not answer.')}})};
+  w.append(yes);b.append(w,m);a.append(b);return a;
 }
 $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Options'})};
 
@@ -748,7 +766,7 @@ async function answerTo(q,said=q){
     if(mine.signal.aborted)return;
     state('Thinking…');turns.push({role:'user',content:said});
     const v=views[at],ids=[...graph().out.keys()].sort().reverse();
-    const all=`${RULES}\n\nFrom the person's own Diory guide:\n${guide||'(not found)'}\n\nNow: ${now()}, ${week()}. ${v.id?'The page shows the diory '+v.id:v.ids||v.q?'The page shows a list':v.draft?'The page shows what you last made, not saved':'The page shows the newest diories'}. On the page: ${page.join(', ')}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
+    const all=`${RULES}\n\nThe first part of the Diory skill tells what Diory is. Follow it as far as these tools can, and where it differs from what is said above, the above holds:\n${guide||'(not found)'}\n\nTheir own choices:\n${mine||'(not found)'}\n\nNow: ${now()}, ${week()}. ${v.id?'The page shows the diory '+v.id:v.ids||v.q?'The page shows a list':v.draft?'The page shows what you last made, not saved':'The page shows the newest diories'}. On the page: ${page.join(', ')}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
     const got=await sample([{role:'user',content:all},...turns.slice(-24)],{cache:false,signal:mine.signal,tools:tools(answer)});
     if(!done){turns.push({role:'assistant',content:'nothing'});state(/^\W*nothing\b/i.test(got?.text||'')?'Nothing in your Diory fits this.':'No diory came as an answer. Try to say it in other words.');return}
   }catch(e){
