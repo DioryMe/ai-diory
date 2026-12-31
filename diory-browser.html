@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="33">
+<meta name="diory-version" content="34">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -68,7 +68,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 #bar.talk{display:flex;flex-direction:column;max-height:min(var(--h,999px),calc(var(--vh,100vh)*.45));animation:up .25s ease-out;padding-top:0}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:40px;padding:0;background:none;touch-action:none}#grip::before{content:"";display:block;width:12px;height:12px;margin:-6px auto 0;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}#grip[aria-expanded=false]::before{margin-top:6px;transform:rotate(-135deg)}
 #ok{align-self:flex-end;flex:none;border-radius:22px;padding:0 22px;font-weight:600;background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
 .me,.they{max-width:85%;padding:8px 14px;border-radius:18px;flex:none;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:var(--chip)}.they{align-self:flex-start;background:var(--card)}
-.compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
+.card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 #nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav #home>svg{display:none}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -109,7 +109,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
-#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#nav #home{display:none}}
+#hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}#nav #home{display:none}}
 
 </style></head><body><main>
 <nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" aria-label="Start" title="Start" hidden><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Start</span></button><button id="all" class="onlystage" type="button">All</button><button id="out2" class="onlystage" type="button" aria-label="Zoom out">−</button><button id="in" class="onlystage" type="button" aria-label="Zoom in">+</button>
@@ -117,7 +117,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 <button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button id="update" type="button" aria-label="Update" title="Get the newest diories from Drive">↻</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
+<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
 <div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
@@ -518,10 +518,6 @@ async function showAt(k,d,to){ // from one diory to where it is in another view
   if(views[to].list&&(views[to].q||views[to].ids)){views[to].list=false;views[to].all=true}
   location.hash=to?'v'+to:'start';
 }
-function mapButton(d){
-  if(!d||!SCENES.map.at(d))return null;
-  const b=el('button','compose','Show on the map');b.type='button';b.onclick=()=>showAt('map',d,0);return b;
-}
 async function readAll(step){ // every file that has changed, the places first
   const all=await find('',{max:5000}),here=new Set(all.map(f=>f.id)),box=all.find(f=>f.title.toLowerCase()==='places.md')?.parentId;
   for(const [f,o] of [...files])if(!here.has(f)){for(const d of o.list)if(known.get(d.id)===d)known.delete(d.id);files.delete(f)}
@@ -541,7 +537,7 @@ async function onStage(v,scene,live){ // all diories, or only what was searched 
     v.shown=[...known.values()].filter(d=>{const t=[d.text,d.body,when(d),d.id,...d.links.filter(i=>!d.inner.includes(i)).map(nameOf)].join(' ').toLowerCase();return words.every(w=>t.includes(w))}).map(d=>d.id)}
   await scene.loaded;if(!live())return;
   const m=v.shown.length,n=scene.set(v.shown,!stay);(v.seen||={})[look]=true;
-  if(!m)return say('Nothing found. Try a shorter word or the start of a word.');
+  offer(v,m);if(!m)return say('Nothing found. Try a shorter word or the start of a word.');
   if(!n&&!v.all){v.list=true;v.title=v.title||`Search: ${v.q}`;return show(v)}   // none of them is here, so they are shown as a list
   say(`${cut(v.title||`“${v.q}”`,40)}: ${scene.one?n+' '+scene.one[+(n!==1)]:n<m?`${n} of ${m} ${scene.here}`:m}`);
 }
@@ -564,7 +560,7 @@ async function show(v){
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
         o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
-        o.querySelector('.card .in')?.append(mapButton(d)||'');$('out').replaceChildren(o)};
+        $('out').replaceChildren(o);offer(v,document.querySelectorAll('#out .row').length)};
       draw();say('Searching Diory…',true);
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
@@ -578,7 +574,7 @@ async function show(v){
     }else if(scene){await onStage(v,scene,live);
     }else if(v.ids){
       draw=()=>{if(live())$('out').replaceChildren(rows('',v.ids.map(i=>known.get(i)).filter(Boolean)))};
-      draw();await resolve(v.ids,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
+      draw();await resolve(v.ids,draw);draw();if(!live())return;offer(v,document.querySelectorAll('#out .row').length);
       say($('out').children.length?'':'These were not found in Diory.');
     }else if(v.q){
       const words=v.q.toLowerCase().split(/\s+/).filter(Boolean);let got=[];
@@ -586,7 +582,7 @@ async function show(v){
       draw=()=>{if(live())$('out').replaceChildren(rows('Found',got.flatMap(f=>files.get(f.id)?.list||[]).filter(d=>known.get(d.id)===d&&hit(d))))};
       say('Searching Diory…',true);
       got=await find(words.map(w=>`fullText contains ${quote(w)}`).join(' and '));if(!live())return;
-      const miss=await loadAll(got,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
+      const miss=await loadAll(got,draw);draw();if(!live())return;offer(v,document.querySelectorAll('#out .row').length);
       say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
       say('Getting the newest diories…',true);let got=[];
@@ -1034,7 +1030,7 @@ function drawBar(){
   b.replaceChildren(...(closed?[]:l));
   if(v.draft&&!v.busy&&!working&&!closed){const y=el('button','','Ok');y.id='ok';y.type='button';y.onclick=()=>accept(v,'Ok');b.append(y)}b.scrollTop=b.scrollHeight;
   $('grip').hidden=!log.length;$('grip').setAttribute('aria-label',closed?'Open the conversation':'Close the conversation');$('grip').setAttribute('aria-expanded',String(!closed));
-  $('bar').classList.toggle('talk',!!log.length);
+  $('bar').classList.toggle('talk',!!log.length);hint();
 }
 const accept=(v,q)=>{if(ctl||v.busy)return;unfold();log.push({me:q});turns.push({role:'user',content:q});keepIt(v)};
 // The arrow closes and opens the conversation, and it can also be dragged to the wanted height
@@ -1056,7 +1052,7 @@ const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabl
 const seen=v=>STAGE.on()?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
   const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);sendAs('Stop');
-  const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('')}};
+  const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('');hint()}};
   const answer=(v,told)=>{
     if(done||own.signal.aborted)return'Already answered.';done=true;
     if(v.save){end();own.abort();keepIt(v.save);return'Saving.'}
@@ -1083,9 +1079,16 @@ async function answerTo(q,said=q){
   }finally{if(!done)end()}
 }
 // A list that was found or chosen can be made into a story
-function storyButton(v){
-  if(!sample||document.querySelectorAll('#out .row').length<2&&!(v.ids?.length>1))return null;
-  const b=el('button','compose','Make a story of these');b.type='button';b.onclick=()=>{if(!ctl)answerTo('Make a story of these','[The person pressed "Make a story of these". Make a story of the diories on this list, in the language of those memories.]')};return b;
+// The conversation offers at most two things that fit what is shown. A story and a correction are drafts first, as always
+const offer=(v,n)=>{v.many=n>1;hint()};
+function hint(){
+  const v=views[at],id=v.id,d=known.get(id),free=id&&!isDate(id)&&!['/','people','places'].includes(id),l=[],ids=()=>[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].slice(0,60);
+  if(!v.draft&&!v.options&&!ctl&&!adding&&$('kinds').hidden){
+    if(sample&&v.many&&(!id||isDate(id)||free&&!/^\d{4}-/.test(id)))l.push(['Make a story of these',()=>answerTo('Make a story of these',`[The person pressed "Make a story of these". Make a story of the diories that are shown now, in the language of those memories.${id?` They are ${ids().join(', ')}`:''}]`)]);
+    if(d&&SCENES.map.at(d))l.push(['Show on the map',()=>showAt('map',d,0)]);
+    if(sample&&d&&free)l.push(['Add to this',()=>{setAdding({to:id});tell(`What do you want to add to “${cut(head(d),40)}”?`,true);$('q').focus()}]);
+  }
+  $('hint').hidden=!l.length;$('hint').replaceChildren(...l.slice(0,2).map(([t,go])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(!ctl)go()};return b}));
 }
 function sendAs(name){const b=$('send');b.setAttribute('aria-label',name);b.classList.toggle('busy',name==='Stop');b.classList.toggle('empty',name!=='Stop'&&!$('q').value.trim())} // an arrow, or a square that stops the answer
 $('q').oninput=()=>sendAs($('send').getAttribute('aria-label'));
@@ -1096,17 +1099,17 @@ const KINDS={
   Place:['Which place is it? Write the name, and more if you like.','Make it with remember, under places, or under the place it is in.'],
   Thing:['What is it? A project or a hobby, for example.','Make it with remember, under the diory where such things are, and ask if you cannot tell which.']};
 let adding=null;   // what was chosen, until the person has told it
-function kinds(on){$('kinds').hidden=!on;$('add').setAttribute('aria-expanded',String(on))}
-function setAdding(a){adding=a;$('q').placeholder=a?`New ${a.kind.toLowerCase()}`:'Ask, search or tell a memory'}
+function kinds(on){$('kinds').hidden=!on;$('add').setAttribute('aria-expanded',String(on));hint()}
+function setAdding(a){adding=a;hint();$('q').placeholder=a?.kind?`New ${a.kind.toLowerCase()}`:a?'What do you want to add?':'Ask, search or tell a memory'}
 $('add').onclick=()=>{setAdding(null);kinds($('kinds').hidden)};
 for(const k in KINDS){const b=el('button','',k);b.type='button';b.onclick=()=>{if(ctl)return;kinds(false);const d=known.get(views[at].id),x=d&&!isDate(d.id)&&!['/','people','places'].includes(d.id)?d:null;
   setAdding({kind:k,id:x?.id});tell(KINDS[k][0]+(x?` I will link it with “${cut(head(x),40)}”.`:''),true);$('q').focus()};$('kinds').append(b)}
-const added=(a,q)=>`[The person pressed + to add a new diory and chose "${a.kind}". The page asked: ${KINDS[a.kind][0]} ${KINDS[a.kind][1]}${a.id?` Link it with ${a.id}, as the page told them: ${a.kind==='Event'?'put that id in links if it is a person, a place or a thing, and in stories if it is a story':'put that id in stories'}. Leave the link out if they do not want it.`:''} If they ask for something else instead, do that.]\n${q}`;
+const added=(a,q)=>a.to?`[The person pressed "Add to this" while looking at ${a.to}. Add what they tell now to that diory with correct, and keep everything that is already in it. If they ask for something else instead, do that.]\n${q}`:`[The person pressed + to add a new diory and chose "${a.kind}". The page asked: ${KINDS[a.kind][0]} ${KINDS[a.kind][1]}${a.id?` Link it with ${a.id}, as the page told them: ${a.kind==='Event'?'put that id in links if it is a person, a place or a thing, and in stories if it is a story':'put that id in stories'}. Leave the link out if they do not want it.`:''} If they ask for something else instead, do that.]\n${q}`;
 function plainSearch(){$('add').hidden=true;kinds(false);$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');sendAs('Search')}
 async function talk(){
   if(sample)return;const s=await window.claude.use('sample');if(!s)return;
   const lim=await s.limits().catch(()=>null);if(!lim?.tools)return;
-  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');$('add').hidden=false;sendAs('Send');
+  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');$('add').hidden=false;sendAs('Send');hint();
 }
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
 const vv=window.visualViewport; // the field stays above the keyboard
