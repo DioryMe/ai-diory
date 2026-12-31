@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="4">
+<meta name="diory-version" content="5">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -62,15 +62,15 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.busy::before{animation:none}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
-#form{align-items:end}#form .go{flex:none}#state{margin:0 0 10px}
+#form{align-items:end}#form .go{flex:none}#log{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}.me,.they{max-width:85%;padding:10px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:var(--ink);color:var(--card);scroll-margin-top:12px}.they{align-self:flex-start;background:var(--card)}#log .card{margin:0}#log h2{margin:6px 0 0}
 .compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.card+.card{margin-top:12px}.changes b{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:10px}.card .changes .diff{margin:0}.diff del{color:var(--soft)}.diff ins{text-decoration:none;font-weight:600;background:var(--chip);border-radius:4px;padding:0 3px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest memories from Drive">↻ Update</button></nav>
+<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="chat" type="button" hidden>Chat</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest memories from Drive">↻ Update</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
-<div id="bar"><p id="state" class="msg busy" role="status" hidden></p><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form></div>
+<div id="bar"><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
@@ -416,7 +416,7 @@ function fold(lists){
 const freshNames=()=>document.querySelectorAll('[data-id]').forEach(s=>s.textContent=nameOf(s.dataset.id));
 
 // ---- Views: {} start, {q} words, {ids, title} a list the conversation chose, {id} one diory and what links to it
-const views=[{}];let at=0;
+const views=[{}],log=[];let at=0;   // log: the conversation, {me: what the person wrote}, {they: a short message} or {view: diories, or a proposal}
 function open(v){v.from=at;views.push(v);location.hash='v'+(views.length-1)}
 function route(){const n=+(location.hash.match(/^#v(\d+)$/)||[])[1]||0;at=views[n]?n:0;return show(views[at])}
 addEventListener('hashchange',route);
@@ -424,20 +424,20 @@ $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
 $('home').onclick=()=>{location.hash='start'};
 // Update: forget everything read so far and read this view again, so that also changed and deleted memories are right
 $('update').onclick=async()=>{
-  const b=$('update');b.disabled=true;
+  const b=$('update'),name=b.textContent;b.disabled=true;b.textContent='↻ Updating…';let ok=false;
   try{
     if(!mcp||!FOLDER)return await start();
     known.clear();files.clear();gone.clear();asked.clear();whole=false;titles=null;
-    const me=turn+1;await show(views[at]);
-    if(me===turn&&!$('msg').textContent)say('Updated at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
-  }finally{b.disabled=false}
+    await show(views[at]);
+    ok=!$('msg').querySelector('button');
+  }finally{b.textContent=ok?'✓ Updated':name;await wait(ok?2000:0);b.textContent=name;b.disabled=false}
 };
 
 let recalled=Promise.resolve();
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
-  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.draft);$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');$('q').value='';state('');
+  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.chat);$('chat').hidden=!log.length||!!v.chat;$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');if(!v.chat)$('q').value='';
   $('out').textContent='';
   let draw=()=>{};
   try{
@@ -458,10 +458,12 @@ async function show(v){
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
       else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other memories are linked to this yet.');
     }else if(v.options){$('out').replaceChildren(options());say('')
-    }else if(v.draft){draw=()=>{if(live())$('out').replaceChildren(draft(v))};draw();await resolve(v.draft.links,draw)
+    }else if(v.chat){
+      drawLog(true);say('');const ids=log.flatMap(e=>e.view?[e.view.id,...(e.view.ids||[]),...(e.view.draft?[e.view.draft.id,e.view.draft.attach?.id,...e.view.draft.links,...e.view.draft.stories]:[])]:[]).filter(i=>i&&!known.has(i));
+      if(ids.length){await resolve([...new Set(ids)]);if(!live())return;drawLog()}
     }else if(v.ids){
       draw=()=>{if(live())$('out').replaceChildren(rows('',v.ids.map(i=>known.get(i)).filter(Boolean)))};
-      draw();await resolve(v.ids,draw);draw();if(!live())return;storyButton();
+      draw();await resolve(v.ids,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
       say($('out').children.length?'':'These were not found in Diory.');
     }else if(v.q){
       const words=v.q.toLowerCase().split(/\s+/).filter(Boolean);let got=[];
@@ -469,7 +471,7 @@ async function show(v){
       draw=()=>{if(live())$('out').replaceChildren(rows('Found',got.flatMap(f=>files.get(f.id)?.list||[]).filter(d=>known.get(d.id)===d&&hit(d))))};
       say('Searching Diory…',true);
       got=await find(words.map(w=>`fullText contains ${quote(w)}`).join(' and '));if(!live())return;
-      const miss=await loadAll(got,draw);draw();if(!live())return;storyButton();
+      const miss=await loadAll(got,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
       say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
       say('Getting the newest memories…',true);let got=[];
@@ -529,7 +531,7 @@ async function create(title,parentId,text){
   const p=json(await call('create_file',input,false));if(!p||!p.id)throw Error('Drive did not tell whether the file was saved. Check the Diory folder before you try again.');
   const f={title,parentId,...p};own.set(f.id,{f,at:Date.now()});
   if(text!=null){
-    let same=false;try{same=await raw(f.id)===text;if(!same){await wait(1500);same=await raw(f.id)===text}}catch{}
+    let same=false;for(let n=0;n<3&&!same;n++){if(n)await wait(n*1500);same=await raw(f.id).then(x=>x===text,()=>false)}
     if(!same){await trash(f).catch(()=>{});throw Error('The saved file did not match, so nothing was changed.')}
   }
   return f;
@@ -537,7 +539,7 @@ async function create(title,parentId,text){
 async function trash(f){dead.add(f.id);own.delete(f.id);files.delete(f.id);index.delete(f.id);metas.delete(f.id);maps=null;dirty=true;
   for(const [i,d] of known)if(d.url===f.viewUrl)known.delete(i);
   await call('trash_file',{fileId:f.id},false)}
-async function replace(f,text){const n=await create(f.title,f.parentId,text);await trash(f).catch(()=>{});metas.set(n.id,n);await load(n);return n}
+async function replace(f,text){const n=await create(f.title,f.parentId,text);await trash(f).catch(()=>tell(`Saved, but the old version of ${f.title} could not be moved to the trash. Ask your AI to remove it.`));metas.set(n.id,n);await load(n);return n}
 async function locate(id){ // the md whose own id this is
   const got=await find(names(id).map(n=>'title = '+quote(n)).join(' or ')),hit=[];
   if(await loadAll(got))throw Error('Some files could not be read. Try again.');for(const f of got)if(files.get(f.id)?.list[0]?.id===id)hit.push(f);
@@ -738,20 +740,21 @@ $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Optio
 
 // ---- Answers: Claude answers only with diories: some that exist, a story made of them, or a draft of a new memory
 let sample,turns=[],ctl=null,queue=Promise.resolve();
-const RULES=`You are the memory of a person: this page is their Diory, their own digital memory. They ask, search or tell something, and you answer only with diories. Nothing you write outside the tools is shown to them.
+const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is always shown as diories, with the tools. What you write is shown as your message in the conversation, so write only a short question or a short remark, in their language, one or two sentences.
 
-First find what you need: pick the ids that may fit from the list below, also by meaning, and call read. Use search when the ids don't tell enough. Then answer with exactly one of these, and stop:
+First find what you need: pick the ids that may fit from the list below, also by meaning, and call read. Use search when the ids don't tell enough. Then answer with exactly one of these, without writing anything beside it:
 
 - show: diories that exist. Use it when they want to find, see or browse something. One id opens that diory, several make a list to choose from.
 - story: a new story made of their memories. Use it when the answer needs words: a question, a summary, a comparison, "tell me about". The title is short, and the first sentence of the text answers the question. Then tell the rest briefly, in their language and everyday words, speaking as they would of their own life.
 - attach: an existing story or other diory put under another one, such as a story into the trip it belongs to. To attach a story that is not saved yet, make the story again with "attachTo".
 - correct: an existing diory with something put right or added, when they say what is wrong or missing: "it was Tuesday", "Anna was not there", "add that it snowed". Without a name they mean the diory on the page. Change only what they say, and keep the rest word for word. When one fact is in several places, such as a name both in the text and in the links, change them all. To go on with a correction that is not saved yet, make it again with all the changes.
-- ask: one short question, only when you can't correct or save without the answer.
-- remember: a draft of a new memory, person, place or thing, when they tell something to remember. Write only what they told. If the day is not told, use today or what is known. To change a draft or a story, make it again with the changes.
+- remember: a draft of a new memory, person, place or thing, when they tell something to remember. Write only what they told. If the day is not told, use today or what is known.
+
+When they want to change a proposal that is not saved yet, make the same proposal again with all the changes, and set "replaces". Its id does not exist before it is saved, so never use correct for it.
 
 A request often joins a subject and a time: "this week's skiing" is a list of the skiing memories of this week. When they ask for a story of what they found, make it of the diories on the page.
 
-If nothing fits, answer with the single word: nothing.
+If you can't correct or save without knowing more, ask. Ask one thing at a time, and never ask for what you can find or what they can see and correct in the proposal. If nothing fits, say so.
 
 - Facts come only from their Diory and from what they say here. Never guess or invent anything.
 - A new question can continue the earlier one: "and those with Anna" narrows what you showed last.
@@ -767,7 +770,6 @@ const list=x=>[...new Set((Array.isArray(x)?x:x?[x]:[]).map(String))];
 const exists=async ids=>{await resolve(ids.filter(i=>!known.has(i)));return ids.filter(i=>!known.has(i))};
 const holds=(d,w)=>{const t=[d.text,d.body,when(d),d.id].join(' ').toLowerCase();return w.every(x=>t.includes(x))};
 async function byWords(w){const got=await find(w.map(x=>`fullText contains ${quote(x)}`).join(' and '));await loadAll(got);return[...known.values()].filter(d=>holds(d,w))}
-const state=(t,busy)=>{$('state').textContent=t||'';$('state').hidden=!t;$('state').classList.toggle('busy',!!busy)};
 const drawing=i=>{const p=String(i.drawing||'').trim();if(!/^[Mm][MmLlHhVvCcSsQqTtAaZz\d\s,.-]{5,160}$/.test(p))throw Error('The drawing is not a valid short SVG path.');return svg(p,opt('style')||'thin')};
 const title=n=>{n=String(n||'').trim().replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'-');return n&&n[0].toUpperCase()+n.slice(1)};
 function tools(answer){
@@ -775,14 +777,14 @@ function tools(answer){
   const draw={type:'string',description:(opt('style')==='filled'?'A simple picture of it in 1-4 closed shapes, filled with one color: an SVG path d':'A simple line drawing of it: an SVG path d of 1-5 lines')+', at most 80 characters, whole numbers 0-99.'},language={type:'string',description:'Language code of the text, such as fi or en.'};
   return[
     {name:'read',description:'Read whole diories by id, at most 25 at a time. Returns text, date, links, linkedFrom and body. A long one is whole only when read alone.',inputSchema:S({ids},['ids']),
-      execute:async i=>{state('Remembering…',true);const l=list(i.ids).slice(0,25),no=await exists(l);return{found:small(l.map(x=>known.get(x)).filter(Boolean).map(d=>brief(d,l.length===1?20000:3000))),notFound:no}}},
+      execute:async i=>{state('Remembering…');const l=list(i.ids).slice(0,25),no=await exists(l);return{found:small(l.map(x=>known.get(x)).filter(Boolean).map(d=>brief(d,l.length===1?20000:3000))),notFound:no}}},
     {name:'search',description:'Find diories that contain all the given words. Use word stems, one to three words. Returns at most 30.',inputSchema:S({words:str},['words']),
-      execute:async i=>{const w=String(i.words||'').toLowerCase().split(/\s+/).filter(Boolean).slice(0,5);if(!w.length)throw Error('Give a word.');state(`Searching “${w.join(' ')}”…`,true);
+      execute:async i=>{const w=String(i.words||'').toLowerCase().split(/\s+/).filter(Boolean).slice(0,5);if(!w.length)throw Error('Give a word.');state(`Searching “${w.join(' ')}”…`);
         return small((await byWords(w)).slice(0,30).map(d=>brief(d,300)))}},
     {name:'show',description:'Answer with diories that exist. Several ids make a list with a short title in the language of the person.',inputSchema:S({ids,title:str},['ids']),
       execute:async i=>{const l=list(i.ids).slice(0,60);await exists(l);const ok=l.filter(x=>known.has(x));if(!ok.length)throw Error('None of these ids exist.');
         return answer(ok.length===1?{id:ok[0]}:{ids:ok,title:cut(String(i.title||'Diory'),80)},'You showed: '+ok.join(', '))}},
-    {name:'story',description:'Answer with a new story made of memories. It is shown as a diory with its memories under it, and saved only if the person presses Save.',inputSchema:S({
+    {name:'story',description:'Answer with a new story made of memories. It is shown as a diory with its memories under it, and saved only if the person presses Save.',inputSchema:S({replaces:{type:'boolean',description:'true when this is your earlier proposal, not saved yet, with changes.'},
         title:{type:'string',description:'One to five words.'},text:{type:'string',description:'The story as Markdown, usually two to eight sentences.'},
         ids:{...ids,description:'Ids of the memories the story is made of, and of the people, places and things in it.'},attachTo:{...ids,description:'Ids of the diories this story is put under, such as a trip, when the person asks for it or it clearly belongs there. It always goes to its day, month or year too, so leave those out.'},drawing:draw,language},['title','text','ids','drawing','language']),
       execute:async i=>{
@@ -793,14 +795,12 @@ function tools(answer){
         await exists([up,up.slice(0,7),up.slice(0,4)]);while(!owns(up)&&up.length>4)up=up.slice(0,-3);if(!owns(up))throw Error(`The year ${up} is not in Diory yet, so a story has no place.`);
         let id=up+'-'+n;
         for(let k=2;!(await exists([id])).length;k++)id=`${up}-${n}-${k}`;
-        const d={id,text:String(i.title).trim(),date:at.length?a===z?a:a+'/'+z:'',up,links,stories:stories.filter(x=>x!==up),image,body,file:up.length===10?id:title(id.slice(up.length+1)),language:String(i.language||'en').slice(0,12)};
+        const d={id,replaces:i.replaces===true,text:String(i.title).trim(),date:at.length?a===z?a:a+'/'+z:'',up,links,stories:stories.filter(x=>x!==up),image,body,file:up.length===10?id:title(id.slice(up.length+1)),language:String(i.language||'en').slice(0,12)};
         return answer({draft:d},`You showed this story, not saved: ${JSON.stringify({title:d.text,text:body,ids:links,attachTo:stories})}`)}},
     {name:'attach',description:'Answer with an existing diory put under another existing one. It is saved only if the person presses Save.',inputSchema:S({id:{...str,description:'The diory to attach.'},to:{...str,description:'The diory it goes under.'}},['id','to']),
       execute:async i=>{const id=String(i.id||''),[to]=await targets([i.to],id);if(!to)throw Error('A diory cannot be attached to itself.');if((await exists([id])).length)throw Error('There is no diory '+id+'.');
         if(known.get(to).links.includes(id))throw Error('It is already there. Show '+to+' instead.');
         return answer({draft:{attach:{id,to},id:to,links:[id],stories:[]}},`You showed ${id} attached to ${to}, not saved.`)}},
-    {name:'ask',description:'Ask the person one short question in their language.',inputSchema:S({question:str},['question']),
-      execute:async i=>{const q=cut(String(i.question||'').trim(),200);if(!q)throw Error('The question is missing.');return answer(null,'You asked: '+q,q)}},
     {name:'correct',description:'Answer with an existing diory corrected. The person sees what changes, and it is saved only if they press Save. Give only the fields that change.',inputSchema:S({id:str,
         text:{type:'string',description:'The whole new text field: for a memory the memory itself, otherwise the name.'},
         date:{type:'string',description:'The right time, such as 2026-12-29 or 2026-12-29T14:00.'},
@@ -826,7 +826,7 @@ function tools(answer){
         const home=[...files.values()].find(f=>f.list?.some(x=>x.id===id))?.list[0].id,to=c.date&&isDay(c.date.slice(0,10))&&!c.date.includes('/')?c.date.slice(0,10):'',from=to&&(isDay(home)&&home!==id?home:[...graph().into.get(id)||[]].find(isDay));
         const d={id,was,change:c,language:String(i.language||'en').slice(0,12),links:[...o.links.filter(x=>!remove.includes(x)),...add],stories:[],...(from&&from!==to?{move:{from,to}}:{})};
         return answer({draft:d},`You showed ${id} corrected, not saved: ${JSON.stringify({text:c.text,date:c.date,body:ch.length?ch:undefined,add:c.add,remove:c.remove})}`)}},
-    {name:'remember',description:'Answer with a draft of one new diory. It is saved only if the person presses Save.',inputSchema:S({
+    {name:'remember',description:'Answer with a draft of one new diory. It is saved only if the person presses Save.',inputSchema:S({replaces:{type:'boolean',description:'true when this is your earlier proposal, not saved yet, with changes.'},
         name:{type:'string',description:'Short name of one to four words. For a person, place or thing, its name as it is.'},
         text:{type:'string',description:'The memory itself in the words of the person. For a person, place or thing, only its name.'},
         date:{type:'string',description:'When it happened: 2026-12-26, or only what is known, such as 2026-08. Leave out for a person, place or thing.'},
@@ -843,7 +843,7 @@ function tools(answer){
         const n=slug(String(i.name||''),!under),file=title(i.name);if(!n||!file)throw Error('The name is missing.');
         if(under==='/')throw Error('The top level can be changed only in an ordinary chat.');
         const id=(under||at)+'-'+n;if(!(await exists([id])).length)throw Error('A diory with this name exists already. If it is the same matter, show it. Otherwise give a more exact name.');
-        const d={id,text,date,day:at,under,links,stories,language:String(i.language||'en').slice(0,12),image,body:under?String(i.body||'').trim():'',file};
+        const d={id,replaces:i.replaces===true,text,date,day:at,under,links,stories,language:String(i.language||'en').slice(0,12),image,body:under?String(i.body||'').trim():'',file};
         return answer({draft:d},`You showed this draft, not saved: ${JSON.stringify({name:i.name,text,date,under,links,stories})}`)}}];
 }
 // What a correction changes, word by word
@@ -868,45 +868,74 @@ function changes(d){
 }
 // A story or a memory that is not saved yet: it looks like any diory, with Save and Discard
 function draft(v){
-  const d=v.draft,to=d.attach&&known.get(d.attach.to),links=to?[...inside(to),...d.links]:d.links,from=[d.up||d.under||d.day,...d.stories].filter(Boolean),only=i=>known.get(i);
+  const d=v.draft;if((d.change||d.attach)&&!known.has(d.id))return el('div','they','Getting the memory…');
+  const to=d.attach&&known.get(d.attach.to),links=to?[...inside(to),...d.links]:d.links,from=[d.up||d.under||d.day,...d.stories].filter(Boolean),only=i=>known.get(i);
   const o=document.createDocumentFragment(),old=d.change&&known.get(d.id),a=card(to?{...to,links:[...to.links,...d.links]}:old?{...old,...Object.fromEntries(['text','date','image','body'].filter(k=>d.change[k]!=null).map(k=>[k,d.change[k]])),links:d.links}:{...d,body:d.body||''}),w=el('div','do'),yes=el('button','go','Save'),no=el('button','','Discard'),m=el('div','note');
-  m.setAttribute('role','status');m.textContent='Not saved yet. '+(to?`“${nameOf(d.attach.id)}” will be attached here.`:from.length?`Will be attached to: ${from.map(nameOf).join(', ')}.`:'');yes.type=no.type='button';w.append(yes,no);
+  m.setAttribute('role','status');m.textContent=v.note||'Not saved yet. '+(to?`“${nameOf(d.attach.id)}” will be attached here.`:from.length?`Will be attached to: ${from.map(nameOf).join(', ')}.`:'');yes.type=no.type='button';yes.disabled=no.disabled=!!v.busy;w.append(yes,no);
   const b=a.querySelector('.in');b.querySelector('.src')?.remove();if(old){b.querySelectorAll('details').forEach(x=>x.remove());const c=el('article','card'),n=el('div','in');n.append(el('h2','','What changes'),changes(d),w,m);c.append(n);o.append(c,a)}else{b.append(w,m);o.append(a)}
   o.append(fold([['Memories',[...new Set(links)].filter(i=>to||/^\d{4}(-|$)/.test(i)).map(only).filter(Boolean)]]));
-  no.onclick=()=>{turns.push({role:'user',content:'[The person discarded it.]'});$('back').click()};
-  yes.onclick=()=>{yes.disabled=no.disabled=true;m.textContent='Saving…';
+  no.onclick=()=>{log.splice(log.findIndex(e=>e.view===v),1);turns.push({role:'user',content:'[The person discarded it.]'});tell('Discarded.')};
+  yes.onclick=()=>{ // the state is in v, so that drawing the page again does not lose it
+    if(v.busy)return;v.busy=true;v.note='Saving…';drawLog();
     queue=queue.then(async()=>{
-      try{const bad=await save(d);delete v.draft;v.id=d.id;turns.push({role:'user',content:`[The person pressed Save. ${to?'It is now attached.':old?'The correction is saved.':'It is now the diory '+d.id+'.'}]`});
-        if(views[at]===v)await route();if(bad.length)state((old?'Saved, but not everything: ':'Saved, but a link is missing: ')+bad.join(' '))}
-      catch(e){yes.disabled=no.disabled=false;m.textContent='Not saved. '+(FATAL[e&&e.code]||e&&e.message||'Drive did not answer.')}})};
+      try{
+        const bad=await save(d);delete v.draft;v.id=d.id;v.note='Saved.';
+        turns.push({role:'user',content:`[The person pressed Save. ${to?'It is now attached.':old?'The correction is saved.':'It is now the diory '+d.id+'.'}]`});
+        if(bad.length)tell((old?'Saved, but not everything: ':'Saved, but a link is missing: ')+bad.join(' '));
+      }catch(e){v.note='Not saved. '+(FATAL[e&&e.code]||e&&e.message||'Drive did not answer.')}
+      v.busy=false;drawLog()})};
   return o;
+}
+// ---- The conversation: what the person writes, short messages from Claude, and diories as cards
+let working='';
+const state=t=>{working=t||'';const w=$('working');if(w){w.textContent=working;w.hidden=!working}};
+function tell(t){log.push({they:t});drawLog(true)}
+function drawLog(down){
+  if(!views[at].chat)return;
+  const o=el('div');o.id='log';o.setAttribute('role','log');
+  log.forEach((e,n)=>{
+    if(e.me)return o.append(el('div','me',e.me));if(e.they)return o.append(el('div','they',e.they));
+    const v=e.view;if(v.draft)return o.append(draft(v));
+    if(v.id){const d=known.get(v.id);if(!d)return;const c=card(d);if(v.note)c.querySelector('.in').append(el('div','note',v.note));o.append(c,fold([['Memories',[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean)]]))}
+    else o.append(rows(v.title,v.ids.map(i=>known.get(i)).filter(Boolean)),(n===log.length-1&&storyButton(v))||'')});
+  const w=el('div','they busy',working);w.id='working';w.hidden=!working;o.append(w);$('out').replaceChildren(o);
+  if(down)[...o.querySelectorAll('.me')].pop()?.scrollIntoView({block:'start'});
 }
 const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try again later.',session_expired:'Sign in to Claude again.',refused:'Claude could not answer this. Try other words.',prompt_too_large:'There is too much to remember at once. Open the page again.'};
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
+const seen=v=>v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
-  const page=[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60),mine=ctl=new AbortController();let done=false;$('send').textContent='Stop';state('Searching Diory…',true);
-  const answer=(v,told,question)=>{if(done||mine.signal.aborted)return'Already answered.';done=true;ctl=null;$('send').textContent='Send';turns.push({role:'assistant',content:`[${told}]`});if(v)open(v);else{state(question);$('q').value='';$('q').focus()}mine.abort();return'Shown.'};
+  const from=views[at],on=from.chat?'':seen(from),own=ctl=new AbortController();let done=false,text='',mark=0;$('send').textContent='Stop';
+  const end=()=>{if(ctl===own){ctl=null;$('send').textContent=sample?'Send':'Search'}state('')};
+  const answer=(v,told)=>{
+    if(done||own.signal.aborted)return'Already answered.';done=true;
+    if(v.draft){const k=log.findLastIndex(e=>e.view?.draft&&!e.view.busy&&(v.draft.replaces||(v.draft.change&&e.view.draft.change&&e.view.draft.id===v.draft.id)));if(k>=0)log.splice(k,1)} // a changed proposal takes the place of the old one
+    turns.push({role:'assistant',content:`[${told}]`});log.push({view:v});end();drawLog(true);own.abort();return'Shown.'};
   try{
-    const w=q.toLowerCase().split(/\s+/).filter(Boolean); // one word that is found needs no thinking
-    if(w.length===1&&said===q&&!/^\[You asked/.test(turns[turns.length-1]?.content||'')&&(await byWords(w)).length){if(!mine.signal.aborted)open({q});return}
-    if(mine.signal.aborted)return;
-    state('Thinking…',true);turns.push({role:'user',content:said});
-    const v=views[at],ids=[...graph().out.keys()].sort().reverse();
-    const all=`${RULES}\n\nThe first part of the Diory skill tells what Diory is. Follow it as far as these tools can, and where it differs from what is said above, the above holds:\n${guide||'(not found)'}\n\nTheir own choices:\n${choices||'(not found)'}\n\nNow: ${now()}, ${week()}. ${v.id?'The page shows the diory '+v.id:v.ids||v.q?'The page shows a list':v.draft?'The page shows what you last made, not saved':'The page shows the newest diories'}. On the page: ${page.join(', ')}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
-    const got=await sample([{role:'user',content:all},...turns.slice(-24)],{cache:false,signal:mine.signal,tools:tools(answer)});
-    if(!done){turns.push({role:'assistant',content:'nothing'});state(/^\W*nothing\b/i.test(got?.text||'')?'Nothing in your Diory fits this.':'No diory came as an answer. Try to say it in other words.');return}
+    const w=q.toLowerCase().split(/\s+/).filter(Boolean); // one word that is found needs no thinking, except in the middle of a conversation
+    if(w.length===1&&said===q&&!from.chat&&(await byWords(w)).length){if(!own.signal.aborted)open({q});return}
+    if(own.signal.aborted)return;
+    if(q)log.push({me:q});working='Thinking…';if(from.chat)drawLog(true);else open({chat:true});
+    turns.push({role:'user',content:(on?`[The person is looking at ${on}]\n`:'')+said});
+    const ids=[...graph().out.keys()].sort().reverse();
+    const all=`${RULES}\n\nThe first part of the Diory skill tells what Diory is. Follow it as far as these tools can, and where it differs from what is said above, the above holds:\n${guide||'(not found)'}\n\nTheir own choices:\n${choices||'(not found)'}\n\nNow: ${now()}, ${week()}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
+    const tool=tools(answer).map(t=>({...t,execute:async i=>{mark=text.length;return t.execute(i||{})}}));
+    const got=await sample([{role:'user',content:all},...turns.slice(-24)],{cache:false,signal:own.signal,tools:tool,onText:x=>{text=x.text}});
+    if(!done){const t=(got.text.slice(mark).trim()||got.text.trim());turns.push({role:'assistant',content:t});state('');tell(t)}
   }catch(e){
     const c=e&&e.code;
-    if(!done){
-      if(NEVER.includes(c)){sample=null;plainSearch();state('Answers need your permission to use Claude. Open the page again to allow it. Word search works without it.')}
-      else state(c==='cancelled'||mine.signal.aborted?'':SAMPLE[c]||FATAL[c]||'The answer was interrupted. Try again.');return}
-  }finally{if(ctl===mine){ctl=null;$('send').textContent=sample?'Send':'Search'}}
+    if(!done&&c!=='cancelled'&&!own.signal.aborted){
+      state('');
+      if(NEVER.includes(c)){sample=null;plainSearch();tell('Answers need your permission to use Claude. Open the page again to allow it. Word search works without it.')}
+      else tell(SAMPLE[c]||FATAL[c]||`The answer was interrupted. Try again. (${c||e&&e.message||e})`)}
+  }finally{if(!done)end()}
 }
 // A list that was found or chosen can be made into a story
-function storyButton(){
-  if(!sample||document.querySelectorAll('#out .row').length<2)return;
-  const b=el('button','compose','Make a story of these');b.type='button';b.onclick=()=>{if(!ctl)answerTo('','[The person pressed "Make a story of these". Make a story of the diories on the page, in the language of those memories.]')};$('out').append(b);
+function storyButton(v){
+  if(!sample||document.querySelectorAll('#out .row').length<2&&!(v.ids?.length>1))return null;
+  const b=el('button','compose','Make a story of these');b.type='button';b.onclick=()=>{if(!ctl)answerTo('Make a story of these','[The person pressed "Make a story of these". Make a story of the diories on this list, in the language of those memories.]')};return b;
 }
+$('chat').onclick=()=>open({chat:true});
 function plainSearch(){$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');$('send').textContent='Search'}
 async function talk(){
   if(sample)return;const s=await window.claude.use('sample');if(!s)return;
@@ -916,7 +945,7 @@ async function talk(){
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
 const vv=window.visualViewport; // the field stays above the keyboard
 if(vv)vv.onresize=vv.onscroll=()=>{$('bar').style.bottom=vv.scale>1.01?'':Math.max(0,Math.round(document.documentElement.clientHeight-vv.height-vv.offsetTop))+'px'};
-$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').blur();if(sample)answerTo(q);else open({q})};
+$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();if(sample)answerTo(q);else open({q})};
 start();
 }
 </script></body></html>

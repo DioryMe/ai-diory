@@ -32,7 +32,7 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. It answers with your memories, or with a new story made of them. Say what is wrong in a memory, and it shows the correction before you save it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. It answers with your memories, or with a new story made of them. Say what is wrong in a memory, and it asks if it needs to and shows the correction. You can change a proposal by talking until you save it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
 
 ## Your data
 
