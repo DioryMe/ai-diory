@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="15">
+<meta name="diory-version" content="16">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar or graph of links. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -104,13 +104,16 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 @media(max-width:420px){#nav{gap:4px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:40px}#look button{min-width:38px}}@media(max-width:375px){#look button{min-width:35px}#nav #all{font-size:12.5px;padding:0 3px}}@media(max-width:350px){.onstage #nav>button{min-width:34px;padding:0 2px}#look button{min-width:34px}}
 /* The graph */
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.near{width:var(--near,180px);height:40px;padding:4px 10px 4px 5px}.d.near img{width:30px;height:30px}.d.near b{overflow:hidden;text-overflow:ellipsis}.d.near small{margin-inline-start:auto}.d.near .arrow{display:none}.d.chosen{outline:2px solid var(--hot)}
+/* The button that adds a diory, and what can be added */
+#add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
+#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#nav #home{display:none}}
 </style></head><body><main>
 <nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" hidden>Start</button><button id="all" class="onlystage" type="button">All</button><button id="out2" class="onlystage" type="button" aria-label="Zoom out">−</button><button id="in" class="onlystage" type="button" aria-label="Zoom in">+</button>
 <div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button></div>
 <button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button id="update" type="button" aria-label="Update" title="Get the newest diories from Drive">↻</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
+<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
 <div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
@@ -760,6 +763,11 @@ async function intoDay(D,id,lines1,d,t){ // puts a memory, or only its id, in th
   }
   return bad;
 }
+async function linkFrom(i,d,t){ // a memory has no file of its own, so its link is written where the memory is
+  if(owns(i))return link(i,d.id,t);
+  const o=known.get(i);if(!o)throw Error('There is no diory '+i+'.');
+  const bad=await correct({id:i,was:{text:o.text,date:String(o.date||''),body:''},change:{add:[d.id]},links:[...o.links,d.id],stories:[],language:d.language});if(bad?.length)throw Error(bad.join(' '));
+}
 async function save(d){ // returns what did not succeed after the diory itself was safe
   const t=now(),bad=[],then=async f=>{try{await f()}catch(e){bad.push(e&&e.message||String(e))}};
   if(d.change)return correct(d);
@@ -777,7 +785,7 @@ async function save(d){ // returns what did not succeed after the diory itself w
   }else{
     bad.push(...await intoDay(d.day,d.id,fields(d,t),d,t));
   }
-  for(const i of d.stories)await then(()=>link(i,d.id,t));
+  for(const i of d.stories)await then(()=>linkFrom(i,d,t));
   gone.delete(d.id);maps=null;keep().catch(()=>{});return bad;
 }
 
@@ -928,9 +936,9 @@ function tools(answer,wait1){ // wait1: the view of a proposal that was shown be
         under:{type:'string',description:'Only for a new person, place or thing: the id it goes under, such as people or places. Leave out for a memory.'},
         body:{type:'string',description:'Only with under: longer text, if they told it.'},
         links:{...ids,description:'Ids of the people, places and things in it. Only ids that exist.'},
-        stories:{...ids,description:'Ids of the stories a memory belongs to, such as a trip whose date covers that day. Only if it clearly belongs.'},drawing:draw,language},['name','text','drawing','language']),
+        stories:{...ids,description:'Ids of the diories that get a link to the new one. For a memory, the stories it belongs to, such as a trip whose date covers that day. For a person, place or thing, the memories and stories it is part of. Only if it clearly belongs.'},drawing:draw,language},['name','text','drawing','language']),
       execute:async i=>{
-        const text=String(i.text||'').trim(),under=String(i.under||''),links=list(i.links),stories=under?[]:list(i.stories),image=drawing(i);
+        const text=String(i.text||'').trim(),under=String(i.under||''),links=list(i.links),stories=list(i.stories).filter(x=>x!==under&&x!=='/'),image=drawing(i);
         const no=await exists([...links,...stories,...(under?[under]:[])]);if(no.length)throw Error('These ids do not exist: '+no.join(', ')+'. Leave them out.');
         if(!text)throw Error('The text is missing.');
         const date=String(i.date||'').trim();if(date&&!/^\d{4}(-\d\d(-\d\d(T\d\d:\d\d(:\d\d)?([+-]\d\d:\d\d)?)?)?)?$/.test(date))throw Error('The date must be like 2026-12-26.');
@@ -1058,16 +1066,29 @@ function storyButton(v){
 }
 function sendAs(name){const b=$('send');b.setAttribute('aria-label',name);b.classList.toggle('busy',name==='Stop');b.classList.toggle('empty',name!=='Stop'&&!$('q').value.trim())} // an arrow, or a square that stops the answer
 $('q').oninput=()=>sendAs($('send').getAttribute('aria-label'));
-function plainSearch(){$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');sendAs('Search')}
+// The + button: the person chooses what to add, and tells the rest in the conversation. The diory that is open gets linked to the new one
+const KINDS={
+  Event:['What happened, and when?','Make it with remember, as a memory on its day, without "under". When they give no day and are looking at one day in the calendar, it is that day.'],
+  Person:['Who is it? Write the name, and more if you like.','Make it with remember, under people.'],
+  Place:['Which place is it? Write the name, and more if you like.','Make it with remember, under places, or under the place it is in.'],
+  Thing:['What is it? A project or a hobby, for example.','Make it with remember, under the diory where such things are, and ask if you cannot tell which.']};
+let adding=null;   // what was chosen, until the person has told it
+function kinds(on){$('kinds').hidden=!on;$('add').setAttribute('aria-expanded',String(on))}
+function setAdding(a){adding=a;$('q').placeholder=a?`New ${a.kind.toLowerCase()}`:'Ask, search or tell a memory'}
+$('add').onclick=()=>{setAdding(null);kinds($('kinds').hidden)};
+for(const k in KINDS){const b=el('button','',k);b.type='button';b.onclick=()=>{if(ctl)return;kinds(false);const d=known.get(views[at].id),x=d&&!isDate(d.id)&&!['/','people','places'].includes(d.id)?d:null;
+  setAdding({kind:k,id:x?.id});tell(KINDS[k][0]+(x?` I will link it with “${cut(head(x),40)}”.`:''),true);$('q').focus()};$('kinds').append(b)}
+const added=(a,q)=>`[The person pressed + to add a new diory and chose "${a.kind}". The page asked: ${KINDS[a.kind][0]} ${KINDS[a.kind][1]}${a.id?` Link it with ${a.id}, as the page told them: ${a.kind==='Event'?'put that id in links if it is a person, a place or a thing, and in stories if it is a story':'put that id in stories'}. Leave the link out if they do not want it.`:''} If they ask for something else instead, do that.]\n${q}`;
+function plainSearch(){$('add').hidden=true;kinds(false);$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');sendAs('Search')}
 async function talk(){
   if(sample)return;const s=await window.claude.use('sample');if(!s)return;
   const lim=await s.limits().catch(()=>null);if(!lim?.tools)return;
-  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');sendAs('Send');
+  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');$('add').hidden=false;sendAs('Send');
 }
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
 const vv=window.visualViewport; // the field stays above the keyboard
 if(vv)vv.onresize=vv.onscroll=()=>{if(vv.scale<1.01)$('bar').style.setProperty('--vh',Math.round(vv.height)+'px');$('bar').style.bottom=vv.scale>1.01?'':Math.max(0,Math.round(document.documentElement.clientHeight-vv.height-vv.offsetTop))+'px'};
-$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();$('q').oninput();if(sample)answerTo(q);else open({q})};
+$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();$('q').oninput();kinds(false);const a=adding;if(a)setAdding(null);if(sample)a?answerTo(q,added(a,q)):answerTo(q);else open({q})};
 // ---- The stage: a full-screen view with a camera, a drawing under and small cards over it. A scene, such as the map, tells what is there
 const {STAGE,SCENES}=(()=>{
 const stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d');
