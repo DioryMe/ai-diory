@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="22">
+<meta name="diory-version" content="23">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links or network of people. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -279,6 +279,16 @@ async function resolve(ids,step){
 const parts=new Map();   // Drive file id -> its element, for one view
 const pics=new Map();    // Drive file id -> object URL of the original picture
 let titles;              // Drive file id -> name, for the files in the Diory folder
+let listing=null;
+// Nothing outside the Diory folder is read. A diory may point to such a file, and then there is only the link that the person opens in Drive
+const inFolder=()=>titles?Promise.resolve(titles):listing||=(async folder=>{
+  const m=new Map();let token,n=0;
+  do{const i={query:`'${folder}' in ancestors`,excludeContentSnippets:true,pageSize:100};if(token)i.pageToken=token;
+    const p=json(await call('search_files',i));(p.files||[]).forEach(f=>m.set(f.id,f.title));token=p.nextPageToken}while(token&&++n<40);
+  if(folder!==FOLDER){listing=null;return inFolder()}
+  return titles=m;
+})(FOLDER).finally(()=>{listing=null});
+const mine=async id=>{if(!(await inFolder()).has(id))throw Error('outside')};
 const fileId=u=>{const m=/^https:\/\/(?:drive|docs)\.google\.com\/\S*?\/d\/([\w-]+)/.exec(u||'')||/^https:\/\/drive\.google\.com\/\S*[?&]id=([\w-]+)/.exec(u||'');return m&&m[1]};
 const plain=s=>s.replace(/\\([\\`*_{}\[\]()#+\-.!<>|~])/g,'$1');
 function bytes(r){
@@ -296,6 +306,7 @@ function prose(src,no=[]){ // Markdown as safe HTML, or as it is if a library is
   return e;
 }
 async function contents(id,type){
+  await mine(id);
   if(/^text\//.test(type)&&type!=='text/html'){
     try{const b=bytes(await call('download_file_content',{fileId:id}));
       if(b){const t=new TextDecoder().decode(b).replace(/\r/g,'');
@@ -317,26 +328,20 @@ function part(x,name,alone){
   const get=async()=>{box.replaceChildren(el('div','note busy','Getting the contents…'));
     try{box.replaceChildren(await contents(id,type))}catch(e){d.dataset.got='';box.replaceChildren(el('div','note',why(e)))}};
   d.ontoggle=()=>{if(d.open&&!d.dataset.got){d.dataset.got=1;get()}};
-  d.open=alone;return d;
+  inFolder().then(m=>{if(!m.has(id))d.hidden=true}).catch(()=>{});d.open=alone;return d;
 }
 function picture(x){ // the original picture, in full size
   const id=fileId(x.contentUrl);if(parts.has(id))return parts.get(id);
   const box=el('div');parts.set(id,box);
   (async()=>{
-    if(!pics.has(id)){const b=bytes(await call('download_file_content',{fileId:id}));if(!b)throw 0;pics.set(id,URL.createObjectURL(new Blob([b],{type:x.encodingFormat})))}
+    await mine(id);if(!pics.has(id)){const b=bytes(await call('download_file_content',{fileId:id}));if(!b)throw 0;pics.set(id,URL.createObjectURL(new Blob([b],{type:x.encodingFormat})))}
     const i=el('img','orig');i.alt='';i.onload=()=>{box.closest('.card')?.querySelector('.pic.small')?.remove();box.dataset.ok=1};i.onerror=()=>i.remove();i.src=pics.get(id);box.append(i);
   })().catch(()=>{}); // the thumbnail stays
   return box;
 }
 async function nameFiles(){
   if(!document.querySelector('summary[data-file]'))return;
-  if(!titles){
-    const m=new Map();let token,n=0;
-    do{const i={query:`'${FOLDER}' in ancestors`,excludeContentSnippets:true,pageSize:100};if(token)i.pageToken=token;
-      const p=json(await call('search_files',i));(p.files||[]).forEach(f=>m.set(f.id,f.title));token=p.nextPageToken}while(token&&++n<8);
-    titles=m;
-  }
-  document.querySelectorAll('summary[data-file]').forEach(s=>{const t=titles.get(s.dataset.file);if(t)s.textContent=t});
+  const m=await inFolder();document.querySelectorAll('summary[data-file]').forEach(s=>{const t=m.get(s.dataset.file);if(t)s.textContent=t});
 }
 
 // ---- What is shown
@@ -606,7 +611,7 @@ async function start(){
   FOLDER=prefs.folder||'';const looked=lookup();   // the folder found last time is used at once, and checked behind
   if(!FOLDER)try{FOLDER=await looked}catch(e){return fail(e)}
   if(!FOLDER)return say('No Diory folder was found in your Drive. Set up Diory in Claude first.');
-  looked.then(async f=>{if(f)found({folder:f});if(f&&f!==FOLDER){FOLDER=f;await route()}}).catch(()=>{}).then(learn).catch(()=>{});
+  looked.then(async f=>{if(f)found({folder:f});if(f&&f!==FOLDER){FOLDER=f;titles=null;pics.clear();parts.clear();await route()}}).catch(()=>{}).then(learn).catch(()=>{});
   talk().catch(()=>{});
   await route();
 }
