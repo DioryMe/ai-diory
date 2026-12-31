@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="2">
+<meta name="diory-version" content="3">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#8fbc8f,#12241a);--card:light-dark(#fff,#1d2f25);--ink:light-dark(#1b2a24,#eef4ef);--soft:light-dark(#52635b,#a9bab0);--chip:light-dark(#e6eeea,#30463a);--line:light-dark(#d5ddd8,#3a4f43);--hot:light-dark(#c43400,#ff8a5c);--on:light-dark(#10251a,#dcebe0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:640px;margin:auto;padding:16px 16px 56px}
+main{max-width:640px;margin:auto;padding:16px 16px 0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main>*{flex:none}
 h1{font-size:32px;line-height:1.05;margin:6px 0 14px;color:var(--on);letter-spacing:-.02em}
 h2{font-size:18px;margin:26px 0 10px;color:var(--on)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;min-height:44px}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-form{display:flex;gap:8px;margin-bottom:16px}
+form{display:flex;gap:8px}
+#bar{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:var(--bg)}#bar::before{content:"";position:absolute;inset:-20px 0 100%;height:20px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 input{flex:1;font-size:16px;height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--card)}
 input::placeholder{color:var(--soft);opacity:1}
 .go{border-radius:24px;padding:0 20px;height:48px;background:var(--ink);color:var(--card);font-weight:600}
@@ -61,15 +62,15 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.busy::before{animation:none}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
-#form{align-items:end}#form .go{flex:none}#state{margin:0 0 16px}
+#form{align-items:end}#form .go{flex:none}#state{margin:0 0 10px}
 .compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 </style></head><body><main>
 <nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest memories from Drive">↻ Update</button></nav>
 <h1 id="title">Diory</h1>
-<form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form><p id="state" class="msg busy" role="status" hidden></p>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
+<div id="bar"><p id="state" class="msg busy" role="status" hidden></p><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
@@ -436,7 +437,7 @@ let recalled=Promise.resolve();
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
-  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.draft);$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');$('q').value=v.asked||v.q||'';state('');
+  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.draft);$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');$('q').value='';state('');
   $('out').textContent='';
   let draw=()=>{};
   try{
@@ -759,7 +760,7 @@ const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try agai
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
 async function answerTo(q,said=q){
   const page=[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60),mine=ctl=new AbortController();let done=false;$('send').textContent='Stop';state('Searching Diory…');
-  const answer=(v,told)=>{if(done||mine.signal.aborted)return'Already answered.';done=true;ctl=null;$('send').textContent='Send';turns.push({role:'assistant',content:`[${told}]`});open({...v,asked:q});mine.abort();return'Shown.'};
+  const answer=(v,told)=>{if(done||mine.signal.aborted)return'Already answered.';done=true;ctl=null;$('send').textContent='Send';turns.push({role:'assistant',content:`[${told}]`});open({...v});mine.abort();return'Shown.'};
   try{
     const w=q.toLowerCase().split(/\s+/).filter(Boolean); // one word that is found needs no thinking
     if(w.length===1&&said===q&&(await byWords(w)).length){if(!mine.signal.aborted)open({q});return}
@@ -788,7 +789,8 @@ async function talk(){
   sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');$('send').textContent='Send';
 }
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
-$('q').onfocus=()=>$('q').select();
+const vv=window.visualViewport; // the field stays above the keyboard
+if(vv)vv.onresize=vv.onscroll=()=>{$('bar').style.bottom=vv.scale>1.01?'':Math.max(0,Math.round(document.documentElement.clientHeight-vv.height-vv.offsetTop))+'px'};
 $('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').blur();if(sample)answerTo(q);else open({q})};
 start();
 }
