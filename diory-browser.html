@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="11">
-<meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all places on a full-screen map. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
+<meta name="diory-version" content="12">
+<meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map or calendar. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
@@ -94,9 +94,17 @@ body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{displa
 #scale{position:absolute;right:12px;bottom:calc(var(--low,72px) + 6px);font-size:12px;line-height:1.35;font-weight:600;text-align:center;border-bottom:2px solid;pointer-events:none}
 .onstage #bar::after{content:"";height:9px;margin-top:8px;display:block;flex:none}.onstage #bar:has(#credit:not([hidden]))::after{display:none}
 body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;margin:8px 0 0;text-align:center;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg)}#credit a{color:inherit;text-decoration:none}
+/* The calendar */
+.d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny .arrow,.d.cell .arrow{display:none!important}
+.d.pill:disabled{opacity:1;cursor:default;background:none;box-shadow:none;color:var(--on)}.d.pill:disabled .arrow{display:none}
+.d.wide{width:calc(var(--day,360px)*.92)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
+.d.cell{width:calc(var(--u)*.92);height:calc(var(--u)*1.2);margin:calc(var(--u)*.04);border-radius:calc(var(--u)*.16);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.03);padding:calc(var(--u)*.07) 0 0;font-size:calc(var(--u)*.27);line-height:1.15;background:light-dark(#fff,#365342)}
+.d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
+.d.pill img{flex:none}
+@media(max-width:420px){#nav{gap:4px}.onstage #nav>button{min-width:40px}#look button{min-width:38px}}@media(max-width:350px){.onstage #nav>button{min-width:36px;padding:0 3px}#look button{min-width:36px}}
 </style></head><body><main>
 <nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" hidden>Start</button><button id="all" class="onlystage" type="button">All</button><button id="out2" class="onlystage" type="button" aria-label="Zoom out">−</button><button id="in" class="onlystage" type="button" aria-label="Zoom in">+</button>
-<div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></div>
+<div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button></div>
 <button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button id="update" type="button" aria-label="Update" title="Get the newest diories from Drive">↻</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
@@ -478,7 +486,9 @@ document.querySelectorAll('#look button').forEach(b=>b.onclick=()=>{
   const f=views[v.from||0];showAt(k,known.get(v.id),f.q||f.ids?v.from:0);
 });
 async function showAt(k,d,to){ // from one diory to where it is in another view
-  const s=SCENES[k];setLook(k);s.load?.();await s.loaded;const go=d&&s.at(d);if(go){go();(views[to].seen||={})[k]=true}location.hash=to?'v'+to:'start';
+  const s=SCENES[k];setLook(k);s.load?.();await s.loaded;const go=d&&s.at(d);if(go){go();(views[to].seen||={})[k]=true}
+  if(views[to].list&&(views[to].q||views[to].ids)){views[to].list=false;views[to].all=true}
+  location.hash=to?'v'+to:'start';
 }
 function mapButton(d){
   if(!d||!SCENES.map.at(d))return null;
@@ -820,7 +830,7 @@ $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Optio
 
 // ---- Answers: diories that exist, a story made of them, a correction or a draft of a new memory, with a few words in the conversation
 let sample,turns=[],ctl=null,queue=Promise.resolve();
-const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. The page has these ways to look at the same diories: cards, and a map that shows the places of their Diory. A list in show is shown the way they are looking now. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
+const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. The page has these ways to look at the same diories: cards, a map that shows the places of their Diory, and a calendar that shows every diory on its own day. A list in show is shown the way they are looking now. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
 
 First find what you need: pick the ids that may fit from the list below, also by meaning, and call read. Use search when the ids don't tell enough. Then answer with exactly one of these. Its "say" is your message in the conversation: speak as people do, in one or two short sentences. With a proposal, end by asking if it is ok, and never say that it is saved already:
 
@@ -863,7 +873,7 @@ function tools(answer,wait1){ // wait1: the view of a proposal that was shown be
     {name:'search',description:'Find diories that contain all the given words. Use word stems, one to three words. Returns at most 30.',inputSchema:S({words:str},['words']),
       execute:async i=>{const w=String(i.words||'').toLowerCase().split(/\s+/).filter(Boolean).slice(0,5);if(!w.length)throw Error('Give a word.');state(`Searching “${w.join(' ')}”…`);
         return small((await byWords(w)).slice(0,30).map(d=>brief(d,300)))}},
-    {name:'show',description:'Answer with diories that exist. Several ids make a list with a short title in the language of the person.',inputSchema:S({ids,title:str,view:{type:'string',enum:['cards',...Object.keys(SCENES)],description:'Only when they ask to see it in another way, such as on the map.'}},['ids']),
+    {name:'show',description:'Answer with diories that exist. Several ids make a list with a short title in the language of the person.',inputSchema:S({ids,title:str,view:{type:'string',enum:['cards',...Object.keys(SCENES)],description:'Only when they ask to see it in another way, such as on the map or in the calendar.'}},['ids']),
       execute:async i=>{const l=list(i.ids).slice(0,60);await exists(l);const ok=l.filter(x=>known.has(x));if(!ok.length)throw Error('None of these ids exist.');
         if(i.view==='cards'||SCENES[i.view])setLook(i.view);
         return answer(ok.length===1&&(!i.view||i.view==='cards')?{id:ok[0]}:{ids:ok,title:cut(String(i.title||'Diory'),80)},'You showed: '+ok.join(', '))}},
@@ -1201,7 +1211,89 @@ const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',
   }});
 return me;
 })();
-return{STAGE:{use,on:()=>document.body.classList.contains('onstage')?S:null},SCENES:{map}};
+// ---- The calendar. One day is one unit wide. A month is a grid of weeks, a year is a grid of months. Every diory is on its own day
+const calendar=(()=>{
+const DAY={ground:'#8fbc8f',cell:'#a9cda6',full:'#ffffff',ink:'#1b2a24',soft:'#3f5a4a',line:'#c43400'};
+const NIGHT={ground:'#12241a',cell:'#1a2f23',full:'#5f8a70',ink:'#eef4ef',soft:'#a9bab0',line:'#ff8a5c'};
+const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,YW=3*MW+2,YH=4*MH+5;   // a day's height, the room for a month's name, a month, a year
+let rev0=-1,days,loose,yrs,made=new Map();   // days: day -> its diories, loose: month or year -> diories without a day, yrs: the years, made: the small cards that are ready
+const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,len=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(y,m)=>(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;   // months are 1 to 12, weeks start on Monday
+const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
+function read(){
+  if(rev0===rev)return;rev0=rev;days=new Map();loose=new Map();made.clear();const y=new Set([today().slice(0,4)]),was=yrs&&me.v?middle(me.v)[0]:0,old=was&&yearAt(was);
+  for(const i of graph().out.keys())if(/^\d{4}(-|$)/.test(i))y.add(i.slice(0,4));
+  for(const d of known.values()){if(isDate(d.id)||d.id==='/')continue;const s=dates(d);if(!s)continue;y.add(s[0].slice(0,4));if(only&&!only.has(d.id))continue;
+    const k=s[0],to=k.length===10?days:loose;if(k.length===10&&+k.slice(8)>len(+k.slice(0,4),+k.slice(5,7)))continue;to.has(k)?to.get(k).push(d):to.set(k,[d])}
+  for(const l of days.values())l.sort((a,b)=>String(a.date||a.id).localeCompare(String(b.date||b.id)));
+  yrs=[...y].map(Number).sort((a,b)=>a-b);
+  if(was&&yrs.includes(was)){const n=yearAt(was);me.v.x+=n[0]-old[0];me.v.y+=n[1]-old[1]}   // a new year moves the others, and the view goes along
+}
+const cols=()=>Math.ceil(Math.sqrt(yrs.length/2));
+const yearAt=y=>{const i=yrs.indexOf(+y);return[i%cols()*YW,Math.floor(i/cols())*YH]};
+const monthAt=(y,m)=>{const [x,t]=yearAt(y);return[x+(m-1)%3*MW,t+3+Math.floor((m-1)/3)*MH]};
+const dayAt=k=>{const [y,m,d]=k.split('-').map(Number),[x,t]=monthAt(y,m),i=lead(y,m)+d-1;return[x+i%7,t+HEAD+Math.floor(i/7)*CH]};
+const inMonth=k=>[...days.keys()].filter(d=>d.startsWith(k)).sort().flatMap(d=>days.get(d));
+const inYear=y=>[...(loose.get(String(y))||[]),...[1,2,3,4,5,6,7,8,9,10,11,12].flatMap(m=>[...(loose.get(iso(y,m,1).slice(0,7))||[]),...inMonth(iso(y,m,1).slice(0,7))])];
+// The views: a year, a month and a day. A day is as wide as the screen
+const box=(x,y,w,h,z0,k=.96)=>fit([[x,y],[x+w,y+h]],z0,k,.98);
+const years=()=>{const n=cols(),r=Math.ceil(yrs.length/n);return box(0,0,n*YW-2,r*YH-2,1/60)};
+const year=y=>{const [x,t]=yearAt(y);return box(x,t,3*MW-1,YH-2,1/60)};
+const month=(y,m)=>{const [x,t]=monthAt(y,m),v=box(x,t,7,HEAD+Math.ceil((lead(y,m)+len(y,m))/7)*CH,1/110);if(v.z>1/30){v.z=1/30;v.y=t+(H/2-TOP())/30}return v};
+const dayW=()=>Math.min(W*.94,440),dayview=k=>{const [x,t]=dayAt(k),z=1/dayW();return{x:x+.5,y:t+(H/2-TOP()-4)*z,z}};
+const level=()=>{const u=1/S.v.z;return u>=dayW()/1.5?'day':u>=26?'month':u>=7?'year':'years'};
+const middle=(v=S.v)=>{const {x,y}=v;let best=null,n=1e9;for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+MH/2-y+up()*v.z);if(d<n){n=d;best=[Y,m]}}return best};
+const nearDay=()=>[...days.keys()].find(k=>{const [x,t]=dayAt(k);return Math.abs(x+.5-S.v.x)<.5&&S.v.y>t&&S.v.y-(H/2-TOP()-60)*S.v.z<t+CH});
+const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
+const room=()=>Math.max(1,Math.floor((Math.min(dayW()*CH-8,H-TOP()-LOW)-54)/54));   // how many diories fit on a day
+function cards(){
+  read();const L=level(),z=S.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<S.v.x+w&&x+a>S.v.x-w&&y<S.v.y+h&&y+b>S.v.y-h;
+  const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:48,dy:0,...o})};
+  for(const y of yrs){const [x,t]=yearAt(y);if(L==='years'||L==='year'){const l=inYear(y),n=String(y);if(see(x,t,YW,3))put('y'+L+y,[x+11.5,t+(L==='years'?YH/2-3:0)],{name:n,to:()=>year(y),dy:L==='years'?-24:-14,h:40},()=>{
+      const e=mini({id:''},l.length||'',n,' low');if(!l.length)e.disabled=!known.has(n);e.onclick=()=>press(()=>year(y),[x+11.5,S.v.y],()=>list([n,...l.map(d=>d.id)],n))();return e})}
+    if(L==='years')continue;
+    for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MH))continue;const k=iso(y,m,1).slice(0,7),l=[...(loose.get(k)||[]),...inMonth(k)],n=day(k);
+      if(L==='year'?l.length:L==='month')put('m'+L+k,[a+3.5,b+(L==='year'?.9:HEAD)],{name:n,to:()=>month(y,m),dy:L==='year'?-15:-68,h:L==='year'?34:40},()=>{
+        const e=mini({id:''},l.length||'',L==='year'?months[m-1].slice(0,3):n,L==='year'?' tiny':' low');if(!l.length)e.disabled=!known.has(k);e.onclick=()=>press(()=>month(y,m),[a+3.5,S.v.y],()=>list([k,...l.map(d=>d.id)],n))();return e});
+      if(L!=='month'&&L!=='day')continue;
+      for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),l=days.get(k);if(!l&&L==='month')continue;const [cx0,cy]=dayAt(k);if(!see(cx0,cy,1,CH))continue;const n=day(k);
+        if(L==='month')put('c'+k,[cx0,cy],{name:n,to:()=>dayview(k),dx:.001},()=>{const e=el('button','d cell'+(k===today()?' now':''));e.type='button';e.setAttribute('aria-label',`${n}, ${l.length}`);e.append(el('b','',d));const p=l.map(d=>img(d)).find(Boolean);if(p){p.draggable=false;e.append(p)}e.append(el('small','',l.length>1?l.length:''));e.onclick=press(()=>dayview(k),[cx0+.5,cy+CH/2],()=>{});return e});
+        else{const go=()=>known.has(k)&&!only?open({id:k}):list((l||[]).map(d=>d.id),n),at=[cx0+.5,cy],wd=new Date(k+'T12:00:00Z').getUTCDay();
+          put('h'+k,at,{name:n,to:()=>dayview(k),dy:5,h:40},()=>{const e=mini({id:''},l?.length||'',`${WD[(wd+6)%7]} ${n}`,' low');e.disabled=!l&&!known.has(k);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],go)();return e});
+          const N=room(),s=(l||[]).slice(0,l&&l.length>N?N-1:N);s.forEach((d,i)=>put('d'+d.id,at,{name:head(d),to:()=>dayview(k),dy:54+i*54},()=>{const e=mini(d,'',head(d),' wide');e.querySelector('b').textContent=head(d);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],()=>open({id:d.id}))();return e}));
+          if(l&&s.length<l.length)put('r'+N+k,at,{name:n,to:()=>dayview(k),dy:54+s.length*54},()=>{const e=mini({id:''},'',`${l.length-s.length} more`);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],go)();return e})}}
+    }}
+  return out;
+}
+const WD='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
+function draw(c,z,dp){
+  read();const L=level(),u=1/z;$('pins').style.setProperty('--u',u+'px');$('pins').style.setProperty('--day',dayW()+'px');cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);cx.textAlign='center';cx.textBaseline='middle';
+  const now=today(),text=(t,x,y,size,col,w=600)=>{cx.font=`${w} ${size}px Inter,system-ui,sans-serif`;cx.fillStyle=col;cx.fillText(t,x,y)},rect=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()};
+  for(const y of yrs)for(let m=1;m<13;m++){const a=monthAt(y,m),[X,Y]=px(a);if(X>W||Y>H||X+7*u<0||Y+MH*u<0)continue;const k0=iso(y,m,1).slice(0,7);
+    if(L==='year'&&!pins.some(p=>p.name===day(k0)))text(months[m-1].slice(0,3),X+3.5*u,Y+1.05*u,Math.min(15,u*1.1),c.soft);
+    if(L==='month')WD.forEach((w,i)=>text(w,X+(i+.5)*u,Y+HEAD*u-11,Math.min(13,u*.3),c.soft));
+    for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),[x,t]=px(dayAt(k));if(x>W||t>H||x+u<0||t+CH*u<0)continue;const n=days.get(k),g=u*.04;
+      cx.fillStyle=n&&L!=='day'?c.full:c.cell;rect(x+g,t+g,u-2*g,u*(CH-.12)-2*g,Math.min(14,u*.16));
+      if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.min(17,u*.3),c.ink,k===now?700:500);
+      if(k===now&&u>9){cx.strokeStyle=c.line;cx.lineWidth=Math.min(3,u*.05+.8);cx.beginPath();cx.roundRect(x+g,t+g,u-2*g,u*(CH-.12)-2*g,Math.min(14,u*.16));cx.stroke()}}}
+  if(u>12&&L!=='day'){cx.fillStyle=c.soft;for(const l of days.values())for(const d of l){const [a,b]=dates(d);if(!b||b.length<10||b<=a||Date.parse(b)-Date.parse(a)>14*864e5)continue;   // a diory of many days, such as a trip: a thin line under its days
+    for(let t=Date.parse(a+'T12:00:00Z'),i=0;i<400;t+=864e5,i++){const k=new Date(t).toISOString().slice(0,10);if(k>b||!yrs.includes(+k.slice(0,4)))break;const [x,y]=px(dayAt(k));if(x<W&&x+u>0&&y<H&&y+CH*u>0)cx.fillRect(x+(k===a?u*.08:-1),y+u*(CH-.1),u*(k===a||k===b?.92:1)+(k===a?0:1),Math.max(1.5,Math.min(4,u*.05)))}}}
+}
+const newest=()=>{const l=[...days.keys()].sort();return l.filter(k=>k<=today()).pop()||l[0]||today()};
+const span=()=>{const m=new Set([...[...days.keys()].map(k=>k.slice(0,7)),...[...loose.keys()].map(k=>k.length>4?k:k+'-01')]);return[...m].map(k=>k.split('-').map(Number))};
+const goal=()=>{read();const m=span();if(!m.length)return;if(days.size===1&&!loose.size)return fly(dayview([...days.keys()][0]));if(m.length===1){const v=month(...m[0]),low=Math.max(...[...days.keys()].map(k=>dayAt(k)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;return fly(v)}
+  const y=new Set(m.map(a=>a[0]));fly(y.size===1?year(m[0][0]):years())};   // one day, one month, or more
+const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,night:NIGHT,draw,cards,goal,
+  all(){read();const one=yrs.length>1&&S===me&&me.v?middle()[0]:yrs[0],v=year(one);return yrs.length>1&&me.v&&Math.abs(me.v.z-v.z)<v.z*.1?years():v},   // the year, and then all years
+  start(){read();return month(...newest().split('-').slice(0,2).map(Number))},
+  key(){const L=level(),q=L==='day'?.5:L==='month'?3:12;return[L,Math.round(me.v.x/q),Math.round(me.v.y/q),L==='day'?room():0].join()},
+  limits(){read();const n=cols(),r=Math.ceil(yrs.length/n);return[1/dayW(),Math.max(years().z*1.1,1/12),-2,n*YW,-2,r*YH+2]},
+  count:ids=>{read();return ids?ids.filter(i=>{const d=known.get(i);return d&&!isDate(i)&&dates(d)}).length:days.size},
+  at:d=>{const s=isDate(d.id)?[d.id]:dates(d);if(!s||d.id==='/')return null;return()=>{read();const [y,m]=s[0].split('-').map(Number);if(!yrs.includes(y))return;goTo(me,()=>s[0].length===10?dayview(s[0]):m?month(y,m):year(y))}},
+  says(){read();const L=level(),ids=l=>l.map(d=>d.id).join(', ')||'no diories';if(L==='day'){const k=nearDay();if(k)return`the calendar on ${k}, with ${ids(days.get(k))}`}
+    const [y,m]=middle(),k=iso(y,m,1).slice(0,7);return L==='day'||L==='month'?`the calendar at ${k}, with ${ids([...(loose.get(k)||[]),...inMonth(k)])}`:`the calendar at the year ${y}`}});
+return me;
+})();
+return{STAGE:{use,on:()=>document.body.classList.contains('onstage')?S:null},SCENES:{map,calendar}};
 })();
 start();
 }
