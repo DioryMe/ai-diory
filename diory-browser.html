@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="9">
+<meta name="diory-version" content="10">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -62,7 +62,7 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.busy::before,#bar.talk{animation:none!important}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
-#form{align-items:end}#form .go{flex:none}#log{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}#log:not(:empty){margin-bottom:10px}#log>:first-child{margin-top:auto}
+#form{align-items:end;gap:0;border-radius:24px;background:var(--card)}#form:has(#q:focus){box-shadow:0 0 0 2px var(--ink)}#q{background:none;outline:0;padding-inline-end:4px}#send{flex:none;width:48px;height:48px;padding:6px;background:none}#send svg{display:block;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--card)}#send.empty svg{opacity:.35}#send .stop,#send.busy .up{display:none}#send.busy .stop{display:inline}#send.busy::before{content:none}#log{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}#log:not(:empty){margin-bottom:10px}#log>:first-child{margin-top:auto}
 #bar.talk{display:flex;flex-direction:column;max-height:min(var(--h,999px),calc(var(--vh,100vh)*.45));animation:up .25s ease-out;padding-top:0}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:40px;padding:0;background:none;touch-action:none}#grip::before{content:"";display:block;width:12px;height:12px;margin:-6px auto 0;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}#grip[aria-expanded=false]::before{margin-top:6px;transform:rotate(-135deg)}
 #ok{align-self:flex-end;flex:none;border-radius:22px;padding:0 22px;font-weight:600;background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}#log.closed{flex-direction:row;align-items:center}#log.closed>:first-child{margin:0}#log.closed .me,#log.closed #ok{margin-inline-start:auto}#log.closed #ok{align-self:center}
 #log .last{flex:0 1 auto;overflow:hidden;max-height:88px}
@@ -74,7 +74,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 <nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest diories from Drive">↻ Update</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form></div>
+<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
@@ -937,8 +937,8 @@ const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try agai
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
 const seen=v=>v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
-  const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);$('send').textContent='Stop';
-  const end=()=>{if(ctl===own){ctl=null;$('send').textContent=sample?'Send':'Search';state('')}};
+  const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);sendAs('Stop');
+  const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('')}};
   const answer=(v,told)=>{
     if(done||own.signal.aborted)return'Already answered.';done=true;
     if(v.save){end();own.abort();keepIt(v.save);return'Saving.'}
@@ -969,16 +969,18 @@ function storyButton(v){
   if(!sample||document.querySelectorAll('#out .row').length<2&&!(v.ids?.length>1))return null;
   const b=el('button','compose','Make a story of these');b.type='button';b.onclick=()=>{if(!ctl)answerTo('Make a story of these','[The person pressed "Make a story of these". Make a story of the diories on this list, in the language of those memories.]')};return b;
 }
-function plainSearch(){$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');$('send').textContent='Search'}
+function sendAs(name){const b=$('send');b.setAttribute('aria-label',name);b.classList.toggle('busy',name==='Stop');b.classList.toggle('empty',name!=='Stop'&&!$('q').value.trim())} // an arrow, or a square that stops the answer
+$('q').oninput=()=>sendAs($('send').getAttribute('aria-label'));
+function plainSearch(){$('q').placeholder='Search Diory';$('q').setAttribute('aria-label','Search Diory');sendAs('Search')}
 async function talk(){
   if(sample)return;const s=await window.claude.use('sample');if(!s)return;
   const lim=await s.limits().catch(()=>null);if(!lim?.tools)return;
-  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');$('send').textContent='Send';
+  sample=s;$('q').placeholder='Ask, search or tell a memory';$('q').setAttribute('aria-label','Ask, search or tell a memory');sendAs('Send');
 }
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
 const vv=window.visualViewport; // the field stays above the keyboard
 if(vv)vv.onresize=vv.onscroll=()=>{if(vv.scale<1.01)$('bar').style.setProperty('--vh',Math.round(vv.height)+'px');$('bar').style.bottom=vv.scale>1.01?'':Math.max(0,Math.round(document.documentElement.clientHeight-vv.height-vv.offsetTop))+'px'};
-$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();if(sample)answerTo(q);else open({q})};
+$('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();$('q').oninput();if(sample)answerTo(q);else open({q})};
 start();
 }
 </script></body></html>
