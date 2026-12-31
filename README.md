@@ -32,15 +32,16 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. It answers with your memories, or with a new story made of them. Say what is wrong in a memory, and it asks if it needs to and shows the correction. You can change a proposal by talking until you save it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. It answers with your memories, or with a new story made of them. Look at the same memories as cards or on a full-screen map of your places. Say what is wrong in a memory, and it asks if it needs to and shows the correction. You can change a proposal by talking until you accept it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
 
 ## Your data
 
-Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, and the color and style of the drawings.
+Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, the color and style of the drawings and the view you used last.
 
 ## What is here
 
 - [START.md](START.md): the setup steps for the AI.
 - [skills/diory/SKILL.md](skills/diory/SKILL.md): the skill the AI follows. It is the same for everyone. Your own choices are in `Options.md` in your Diory folder.
 - [diory-browser.html](diory-browser.html): the page for browsing your memories.
+- [map.json](map.json): an optional ground for the page's map, Finland for now. Made with Natural Earth, public domain. Without it the page draws a rough world map.
 - [example/Diory](example/Diory): a small example memory. It tells how AI Diory itself was made. Start from [AI Diory](example/Diory/Projects/AI-Diory/AI-Diory.md).

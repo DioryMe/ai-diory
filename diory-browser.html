@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="10">
-<meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
+<meta name="diory-version" content="11">
+<meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all places on a full-screen map. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
@@ -21,7 +21,7 @@ form{display:flex;gap:8px}
 input{flex:1;font-size:16px;height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--card)}
 input::placeholder{color:var(--soft);opacity:1}
 .go{border-radius:24px;padding:0 20px;height:48px;background:var(--ink);color:var(--card);font-weight:600}
-#nav{display:flex;gap:8px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 8px 0 0}#nav #options{margin-inline-start:auto}#nav #update{padding:0 0 0 8px}#update:disabled{opacity:.55;cursor:default}
+
 .card,.row{background:var(--card);border-radius:14px;overflow:hidden}
 .pic{display:block;width:100%;height:auto;max-height:75vh;object-fit:cover}
 .pic.small{width:auto;height:150px;max-width:calc(100% - 48px);margin:24px 24px 0;object-fit:contain;border-radius:8px}
@@ -70,12 +70,39 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 .compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
+#nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#look{display:flex;background:var(--card);border-radius:22px;margin-inline:auto}#look button{min-width:44px;border-radius:22px;color:var(--ink)}#look button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#nav #back,#nav #update{font-size:21px}#update:disabled{cursor:default}#update.turn{animation:s 1s linear infinite}@media(prefers-reduced-motion:reduce){#update.turn{animation:none;opacity:.5}}
+/* The stage: a full-screen view, such as the map. The controls float over it, and it gets the touches between them */
+main{position:relative;z-index:1}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{display:none}
+.onstage main{pointer-events:none;height:100vh;height:100dvh;padding-top:max(10px,env(safe-area-inset-top))}
+.onstage button,.onstage textarea{pointer-events:auto}
+.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>*{box-shadow:0 1px 4px #0004}.onstage #home{display:none}.onstage #nav #in,.onstage #nav #out2{font-size:20px}
+.onstage #bar{pointer-events:auto}.onstage #bar:not(.talk){background:none}.onstage #bar::before{display:none}.onstage #form:not(:focus-within){box-shadow:0 1px 4px #0004}.onstage #bar.talk{box-shadow:0 -2px 10px #0004}
+.onstage #bar{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 22px))}
+.onstage #msg{margin:8px auto 0;pointer-events:auto}.onstage #msg:not(:empty){background:var(--card);color:var(--ink);border-radius:20px;padding:8px 16px}.onstage .msg button{display:inline-block;margin:0 -8px 0 10px;background:var(--chip);min-height:36px;padding:0 14px}
+@media(hover:none),(max-width:560px){.onstage #in,.onstage #out2{display:none}}
+/* A diory on the stage: a small card */
+.d{position:absolute;left:0;top:0;padding:0;min-height:0;background:var(--card);border-radius:12px;box-shadow:0 2px 6px #0005;text-align:start;overflow:visible;will-change:transform}
+.d:hover b{color:var(--hot)}.d b{font-weight:600}.d small{color:var(--soft)}
+.d.place::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top:10px solid var(--card);border-bottom:0}
+.d.pill{display:flex;align-items:center;gap:9px;height:48px;padding:5px 12px 5px 5px;white-space:nowrap;font-size:15px}.d.pill img{width:38px;height:38px;object-fit:cover;border-radius:8px}.d.pill small{font-size:15px}.d.pill b:first-child{margin-inline-start:7px}
+.d .arrow{display:none;font:normal 600 22px/20px Inter,system-ui,sans-serif;color:var(--hot);margin:-3px 0 0 -1px}.d.there .arrow{display:block}
+#scale{position:absolute;right:12px;bottom:calc(var(--low,72px) + 6px);font-size:12px;line-height:1.35;font-weight:600;text-align:center;border-bottom:2px solid;pointer-events:none}
+.onstage #bar::after{content:"";height:9px;margin-top:8px;display:block;flex:none}.onstage #bar:has(#credit:not([hidden]))::after{display:none}
+body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;margin:8px 0 0;text-align:center;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg)}#credit a{color:inherit;text-decoration:none}
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest diories from Drive">↻ Update</button></nav>
+<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" hidden>Start</button><button id="all" class="onlystage" type="button">All</button><button id="out2" class="onlystage" type="button" aria-label="Zoom out">−</button><button id="in" class="onlystage" type="button" aria-label="Zoom in">+</button>
+<div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></div>
+<button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button id="update" type="button" aria-label="Update" title="Get the newest diories from Drive">↻</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form></div>
+<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
+<div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
@@ -378,6 +405,7 @@ const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.len
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
 // How many diories there are to browse behind a diory, other than this view and the diory's own path
 function behind(id){
+  if(/^places-/.test(id)&&allRead){const d=known.get(id);if(d&&SCENES.map.has(d))return SCENES.map.own(d).length}
   const old=new Set([id,views[at].id||views[at].draft?.id,...above(id)]),g=graph(),s=new Set([...g.out.get(id)||[],...g.into.get(id)||[]]);
   return [...s].filter(i=>!old.has(i)).length;
 }
@@ -386,7 +414,7 @@ let whole=false;         // the whole Diory has been read, so nothing needs to b
 const ask=id=>!whole&&!stored&&!asked.has(id);
 function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
   const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
-  if(n&&graph().out.has(id)&&!ask(id))e.dataset.n=n;else delete e.dataset.n;
+  if(n&&graph().out.has(id)&&!ask(id)&&(allRead||!/^places-/.test(id)))e.dataset.n=n;else delete e.dataset.n;
 }
 async function explore(live){
   const all=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>mark(b));
@@ -428,20 +456,62 @@ $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
 $('home').onclick=()=>{location.hash='start'};
 // Update: forget everything read so far and read this view again, so that also changed and deleted memories are right
 $('update').onclick=async()=>{
-  const b=$('update'),name=b.textContent;b.disabled=true;b.textContent='↻ Updating…';let ok=false;
+  const b=$('update');b.disabled=true;b.classList.add('turn');let ok=false;
   try{
     if(!mcp||!FOLDER)return await start();
-    known.clear();files.clear();gone.clear();asked.clear();whole=false;titles=null;
+    known.clear();files.clear();gone.clear();asked.clear();whole=allRead=false;titles=null;
     await show(views[at]);
     ok=!$('msg').querySelector('button');
-  }finally{b.textContent=ok?'✓ Updated':name;await wait(ok?2000:0);b.textContent=name;b.disabled=false}
+  }finally{b.classList.remove('turn');b.textContent=ok?'✓':'↻';await wait(ok?2000:0);b.textContent='↻';b.disabled=false}
 };
 
 let recalled=Promise.resolve();
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
+// ---- Ways to look at the same diories: cards, or a scene on the full-screen stage. The search and the conversation stay when it is changed
+let look='cards',allRead=false;
+const been=new Set();   // the scenes that have been shown whole
+function setLook(k){look=k;found({look:k})}
+document.querySelectorAll('#look button').forEach(b=>b.onclick=()=>{
+  const v=views[at],k=b.value,s=SCENES[k];setLook(k);
+  if(!s||!(v.id||v.draft||v.options||v.list)){if(s)v.all=true;return show(v)}
+  if(v.list&&(v.q||v.ids)){v.list=false;v.all=true;return show(v)}
+  const f=views[v.from||0];showAt(k,known.get(v.id),f.q||f.ids?v.from:0);
+});
+async function showAt(k,d,to){ // from one diory to where it is in another view
+  const s=SCENES[k];setLook(k);s.load?.();await s.loaded;const go=d&&s.at(d);if(go){go();(views[to].seen||={})[k]=true}location.hash=to?'v'+to:'start';
+}
+function mapButton(d){
+  if(!d||!SCENES.map.at(d))return null;
+  const b=el('button','compose','Show on the map');b.type='button';b.onclick=()=>showAt('map',d,0);return b;
+}
+async function readAll(step){ // every file that has changed, the places first
+  const all=await find('',{max:5000}),here=new Set(all.map(f=>f.id)),box=all.find(f=>f.title.toLowerCase()==='places.md')?.parentId;
+  for(const [f,o] of [...files])if(!here.has(f)){for(const d of o.list)if(known.get(d.id)===d)known.delete(d.id);files.delete(f)}
+  for(const f of [...index.keys()])if(!here.has(f)){index.delete(f);maps=null;dirty=true}
+  const miss=await loadAll([...all.filter(f=>f.parentId===box),...all.filter(f=>f.parentId!==box)],step);
+  if(!miss)whole=true;allRead=true;keep().catch(()=>{});return miss;
+}
+async function onStage(v,scene,live){ // all diories, or only what was searched or what Claude chose
+  let timer=0;const all=!v.ids&&!v.q,stay=v.shown&&v.seen?.[look],first=!been.has(look);
+  const draw=()=>{timer=0;if(live())scene.set(all?null:v.shown||[],false)},step=()=>{if(first&&all)timer||=setTimeout(draw,150)};
+  scene.load?.();if(v.shown||all&&(!first||allRead))draw();
+  say(all?(first&&!allRead?'Getting the newest diories…':''):v.shown?'':'Searching Diory…',!v.shown&&(first&&!allRead||!all));
+  let miss=0;if(all||!allRead)miss=await readAll(step);clearTimeout(timer);if(!live())return;
+  if(all){await scene.loaded;if(!live())return;been.add(look);scene.set(null,false);return say(miss?`${miss} files could not be read.`:scene.note())}
+  if(v.ids){await resolve(v.ids);v.shown=v.ids.filter(i=>known.has(i))}
+  else{const words=v.q.toLowerCase().split(/\s+/).filter(Boolean);
+    v.shown=[...known.values()].filter(d=>{const t=[d.text,d.body,when(d),d.id,...d.links.filter(i=>!d.inner.includes(i)).map(nameOf)].join(' ').toLowerCase();return words.every(w=>t.includes(w))}).map(d=>d.id)}
+  await scene.loaded;if(!live())return;
+  const m=v.shown.length,n=scene.set(v.shown,!stay);(v.seen||={})[look]=true;
+  if(!m)return say('Nothing found. Try a shorter word or the start of a word.');
+  if(!n&&!v.all){v.list=true;v.title=v.title||`Search: ${v.q}`;return show(v)}   // none of them is here, so they are shown as a list
+  say(`${cut(v.title||`“${v.q}”`,40)}: ${n<m?`${n} of ${m} ${scene.here}`:m}`);
+}
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
   scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.draft);drawBar();$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');
+  const scene=!v.id&&!v.draft&&!v.options&&!v.list&&SCENES[look];document.body.classList.toggle('onstage',!!scene);if(scene)$('title').hidden=true;STAGE.use(scene||null);
+  document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===look)));
   $('out').textContent='';
   let draw=()=>{};
   try{
@@ -455,18 +525,21 @@ async function show(v){
       draw=()=>{if(!live())return;const d=known.get(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
-        o.append(fold([['Memories',to],['Stories',linked(id)]]));
-        $('out').replaceChildren(o)};
+        const all=d&&allRead&&SCENES.map.has(d)&&SCENES.map.own(d),isPlace=x=>SCENES.map.has(x);   // a place shows what the map counts there
+        o.append(fold(all?[['Places',all.filter(isPlace)],['Memories',all.filter(x=>!isPlace(x)&&!owns(x.id))],['Stories',all.filter(x=>!isPlace(x)&&owns(x.id))]]:[['Memories',to],['Stories',linked(id)]]));
+        o.querySelector('.card .in')?.append(mapButton(d)||'');$('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
       const miss=await loadAll(fresh,draw);await near;draw();
-      const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[])],draw);
+      const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[]),...(d?.links.some(l=>/^places-/.test(l))?['places']:[])],draw);
+      if(/^places-/.test(id)&&!allRead&&live())await readAll();
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
       else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other diories are linked to this yet.');
     }else if(v.options){$('out').replaceChildren(options());say('')
+    }else if(scene){await onStage(v,scene,live);
     }else if(v.ids){
       draw=()=>{if(live())$('out').replaceChildren(rows('',v.ids.map(i=>known.get(i)).filter(Boolean)))};
       draw();await resolve(v.ids,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
@@ -514,6 +587,7 @@ async function start(){
   if(!mcp)return fail({code:'not_granted'});
   recalled=recall().catch(()=>{});
   await Promise.race([recallPrefs().catch(()=>{}),wait(2500)]);
+  if(SCENES[prefs.look])look=prefs.look;
   FOLDER=prefs.folder||'';const looked=lookup();   // the folder found last time is used at once, and checked behind
   if(!FOLDER)try{FOLDER=await looked}catch(e){return fail(e)}
   if(!FOLDER)return say('No Diory folder was found in your Drive. Set up Diory in Claude first.');
@@ -746,7 +820,7 @@ $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Optio
 
 // ---- Answers: diories that exist, a story made of them, a correction or a draft of a new memory, with a few words in the conversation
 let sample,turns=[],ctl=null,queue=Promise.resolve();
-const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
+const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. The page has these ways to look at the same diories: cards, and a map that shows the places of their Diory. A list in show is shown the way they are looking now. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
 
 First find what you need: pick the ids that may fit from the list below, also by meaning, and call read. Use search when the ids don't tell enough. Then answer with exactly one of these. Its "say" is your message in the conversation: speak as people do, in one or two short sentences. With a proposal, end by asking if it is ok, and never say that it is saved already:
 
@@ -789,9 +863,10 @@ function tools(answer,wait1){ // wait1: the view of a proposal that was shown be
     {name:'search',description:'Find diories that contain all the given words. Use word stems, one to three words. Returns at most 30.',inputSchema:S({words:str},['words']),
       execute:async i=>{const w=String(i.words||'').toLowerCase().split(/\s+/).filter(Boolean).slice(0,5);if(!w.length)throw Error('Give a word.');state(`Searching “${w.join(' ')}”…`);
         return small((await byWords(w)).slice(0,30).map(d=>brief(d,300)))}},
-    {name:'show',description:'Answer with diories that exist. Several ids make a list with a short title in the language of the person.',inputSchema:S({ids,title:str},['ids']),
+    {name:'show',description:'Answer with diories that exist. Several ids make a list with a short title in the language of the person.',inputSchema:S({ids,title:str,view:{type:'string',enum:['cards',...Object.keys(SCENES)],description:'Only when they ask to see it in another way, such as on the map.'}},['ids']),
       execute:async i=>{const l=list(i.ids).slice(0,60);await exists(l);const ok=l.filter(x=>known.has(x));if(!ok.length)throw Error('None of these ids exist.');
-        return answer(ok.length===1?{id:ok[0]}:{ids:ok,title:cut(String(i.title||'Diory'),80)},'You showed: '+ok.join(', '))}},
+        if(i.view==='cards'||SCENES[i.view])setLook(i.view);
+        return answer(ok.length===1&&(!i.view||i.view==='cards')?{id:ok[0]}:{ids:ok,title:cut(String(i.title||'Diory'),80)},'You showed: '+ok.join(', '))}},
     {name:'story',description:'Answer with a new story made of memories. It is shown as a diory with its memories under it, and saved only when the person accepts it.',inputSchema:S({replaces:{type:'boolean',description:'true when this is your earlier proposal, not saved yet, with changes.'},
         title:{type:'string',description:'One to five words.'},text:{type:'string',description:'The story as Markdown, usually two to eight sentences.'},
         ids:{...ids,description:'Ids of the memories the story is made of, and of the people, places and things in it.'},attachTo:{...ids,description:'Ids of the diories this story is put under, such as a trip, when the person asks for it or it clearly belongs there. It always goes to its day, month or year too, so leave those out.'},drawing:draw,language},['title','text','ids','drawing','language']),
@@ -935,7 +1010,7 @@ function reveal(v){ // Claude's answer above; a changed proposal takes the place
 }
 const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try again later.',session_expired:'Sign in to Claude again.',refused:'Claude could not answer this. Try other words.',prompt_too_large:'There is too much to remember at once. Open the page again.'};
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
-const seen=v=>v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
+const seen=v=>STAGE.on()?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
   const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);sendAs('Stop');
   const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('')}};
@@ -981,6 +1056,153 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventD
 const vv=window.visualViewport; // the field stays above the keyboard
 if(vv)vv.onresize=vv.onscroll=()=>{if(vv.scale<1.01)$('bar').style.setProperty('--vh',Math.round(vv.height)+'px');$('bar').style.bottom=vv.scale>1.01?'':Math.max(0,Math.round(document.documentElement.clientHeight-vv.height-vv.offsetTop))+'px'};
 $('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();$('q').oninput();if(sample)answerTo(q);else open({q})};
+// ---- The stage: a full-screen view with a camera, a drawing under and small cards over it. A scene, such as the map, tells what is there
+const {STAGE,SCENES}=(()=>{
+const stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d');
+let S=null,only=null,W=0,H=0,LOW=112,q=0,raf=0,pins=[],full=null,rev=0,moved=false,kept=false;   // only: the diories that are shown after a search
+const TOP=()=>only?118:66;   // room for the controls above, LOW below
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const px=p=>[(p[0]-S.v.x)/S.v.z+W/2,(p[1]-S.v.y)/S.v.z+H/2];
+const T=(o,u)=>{const s=u/S.v.z*cv.width/W,[x,y]=px(o),k=cv.width/W;cx.setTransform(s,0,0,s,x*k,y*k)};
+const seenBox=b=>{const w=W*S.v.z/2,h=H*S.v.z/2;return b[0]<S.v.x+w&&b[2]>S.v.x-w&&b[1]<S.v.y+h&&b[3]>S.v.y-h};
+function draw(){
+  q=0;if(!S||!S.v||!W)return;const dp=cv.width/W,c=dark()?S.night:S.day,z=S.v.z;
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle=c.ground;cx.fillRect(0,0,cv.width,cv.height);cx.lineJoin=cx.lineCap='round';cx.setLineDash([]);
+  const key=S.key()+'|'+rev;
+  if(full!==key){full=key;pins=S.cards();$('pins').replaceChildren(...pins.map(p=>p.el));for(const p of pins)p.w=p.el.offsetWidth}
+  for(const p of pins){const see=!p.see||p.see(z),on=!p.to||there(p.to(),p.at);if(on===p.on&&see===p.shown)continue;p.on=on;p.shown=see;p.el.style.display=see?'':'none';if(!see)continue;
+    p.el.classList.toggle('there',on);p.el.title=(on?'Open: ':'Show: ')+p.name;p.w=p.el.offsetWidth}
+  const used=pins.filter(p=>p.shown).map(p=>{let [x,y]=px(p.at);x+=p.dx||-p.w/2;y+=p.dy;p.el.style.transform=`translate(${x}px,${y}px)`;return[x-4,y-4,x+p.w+4,y+p.h+12]});
+  S.draw(c,z,dp,used);
+}
+const redraw=()=>{q||=requestAnimationFrame(draw)};
+function fly(t){cancelAnimationFrame(raf);S.still=false;if(!S.v){S.v=t;return redraw()}const a={...S.v},s=S,t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const go=n=>{if(S!==s)return;let k=calm?1:Math.max(0,Math.min(1,(n-t0)/1300));k=k<.5?2*k*k:1-2*(1-k)**2;const z=a.z*(t.z/a.z)**k,f=Math.abs(t.z-a.z)<1e-6*a.z?k:(z-a.z)/(t.z-a.z);S.v={x:a.x+(t.x-a.x)*f,y:a.y+(t.y-a.y)*f,z};draw();if(k<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+const clamp=()=>{const v=S.v,[z0,z1,x0,x1,y0,y1]=S.limits();v.z=Math.max(z0,Math.min(z1,v.z));v.x=Math.max(x0,Math.min(x1,v.x));v.y=Math.max(y0,Math.min(y1,v.y))};
+const zoom=(f,X=W/2,Y=H/2)=>{const v=S.v,z=v.z;S.still=false;v.z*=f;clamp();const d=z-v.z;v.x+=(X-W/2)*d;v.y+=(Y-H/2)*d;clamp();redraw()};
+// The view that shows all these points between the controls: `w` and `h` are the parts of the free room they may take
+const fit=(p,z0,w=.55,h=.8)=>{const x=p.map(a=>a[0]),y=p.map(a=>a[1]),X=Math.max(...x),x0=Math.min(...x),Y=Math.max(...y),y0=Math.min(...y),z=Math.max((X-x0)/(W*w),(Y-y0)/Math.max(80,(H-TOP()-LOW)*h),z0);return{x:(X+x0)/2,y:(Y+y0)/2-up()*z,z}};
+const up=()=>(TOP()+H-LOW)/2-H/2;   // the middle of the free room, from the middle of the screen
+const pt=new Map();let last=null,from=[0,0];
+const mid=()=>{const a=[...pt.values()],r=stage.getBoundingClientRect(),X=a.reduce((s,p)=>s+p.x,0)/a.length-r.left,Y=a.reduce((s,p)=>s+p.y,0)/a.length-r.top;return{X,Y,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
+// A drag can also start on a card, and then it is not a press
+stage.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+stage.addEventListener('pointerdown',e=>{if(!S?.v)return;cancelAnimationFrame(raf);if(!pt.size){moved=false;from=[e.clientX,e.clientY]}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});last=mid()});
+stage.addEventListener('pointermove',e=>{if(!S?.v||!pt.has(e.pointerId))return;if(!moved&&pt.size<2&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<7)return;if(!moved){moved=true;S.still=false;for(const i of pt.keys())stage.setPointerCapture(i)}
+  pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid(),v=S.v;v.x-=(m.X-last.X)*v.z;v.y-=(m.Y-last.Y)*v.z;if(m.d&&last.d)zoom(last.d/m.d,m.X,m.Y);clamp();last=m;redraw()});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{pt.delete(e.pointerId);if(pt.size)last=mid()});
+stage.addEventListener('wheel',e=>{e.preventDefault();if(!S?.v)return;cancelAnimationFrame(raf);zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.005),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('dblclick',e=>S?.v&&zoom(.5,e.clientX,e.clientY));
+$('in').onclick=()=>fly({...S.v,z:Math.max(S.limits()[0],S.v.z/2)});$('out2').onclick=()=>fly({...S.v,z:Math.min(S.limits()[1],S.v.z*2)});$('all').onclick=()=>{kept=true;fly(S.all())};
+new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||(w===W&&h===H))return;const d=Math.min(2,devicePixelRatio||1);W=w;H=h;cv.width=W*d;cv.height=H*d;use(S)}).observe(stage);
+new ResizeObserver(()=>{const h=$('bar').offsetHeight+30;document.body.style.setProperty('--low',h-30+'px');if(LOW===h)return;const by=h-LOW;LOW=h;full=null;if(!S?.v)return;if(S.still)S.v=S.start();else if(only&&!moved&&!kept)S.goal();else S.v.y+=by/2*S.v.z;redraw()}).observe($('bar'));
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);document.fonts?.ready.then(redraw);
+// The first press on a card goes near it. There an arrow shows on the card, and the next press opens it
+const there=(t,at)=>S.v.z<=t.z*1.5&&Math.abs(at[0]-S.v.x)<W/2*S.v.z&&Math.abs(at[1]-S.v.y)<H/2*S.v.z;
+const press=(to,at,go)=>()=>!there(to(),at)?(kept=true,fly(to())):go();
+const cutName=s=>s.length>26?s.slice(0,25)+'…':s;
+function mini(d,sub,name=head(d),cls=''){
+  const e=el('button','d pill'+cls),p=d&&img(d);e.type='button';if(p){p.draggable=false;e.append(p)}
+  e.append(el('b','',cutName(name)),el('small','',sub),el('i','arrow','›'));return e;
+}
+function use(s){ // S.still: the person has not moved the view, so it may still follow the diories that are being read
+  if(S!==s)cancelAnimationFrame(raf);S=s;full=null;if(!S)return;cv.setAttribute('aria-label',S.label);$('scale').hidden=!S.scale;$('credit').hidden=true;
+  if(!S.v&&W){S.v=S.start();S.still=true}redraw();
+}
+function set(ids,go){only=ids?new Set(ids):null;rev++;if(S.still&&W&&!only)S.v=S.start();const n=S.count(ids);if(go&&W&&ids){moved=kept=false;S.goal()}redraw();return n}
+const goTo=(s,v)=>{const was=S;S=s;s.v=v();s.still=false;S=was;full=null};
+const scene=o=>({v:null,still:true,set,start(){return this.all()},note:()=>'',...o});
+
+// ---- The map. Its ground comes from map.json beside this page. Without that file, or outside it, it is a rough map of the world from a public library.
+// No pictures are asked from a map service, and the places are told to no one.
+const map=(()=>{
+const DAY={ground:'#87ceeb',sea:'#87ceeb',ot:'#c9d8c4',fi:'#8fbc8f',water:'#87ceeb',field:'#b4d3a6',town:'#a8c9a4',road:'#fff',small:'#e9f3e6',rail:'#5f7566',ski:'#14603a',piste:'#3f74c9',ink:'#1b2a24',halo:'#d9ead6',wink:'#1c5a78',whalo:'#b9e2f3'};
+const NIGHT={ground:'#17384a',sea:'#17384a',ot:'#22332a',fi:'#2b4a38',water:'#1d485e',field:'#375a41',town:'#3a5a48',road:'#c3d4c8',small:'#6d8a78',rail:'#8ba394',ski:'#7fe0a8',piste:'#8fb8f5',ink:'#eef4ef',halo:'#1b3025',wink:'#a9dcf3',whalo:'#153342'};
+let D=null,base,world=null,LB=[];
+const merc=(lat,lng)=>[lng*111319.49079,-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*6378137];
+const F=(p,o,u,col)=>{T(o,u);cx.fillStyle=col;cx.fill(p,'evenodd')};
+const L=(p,o,u,col,w,dash)=>{T(o,u);cx.strokeStyle=col;const k=S.v.z/u;cx.lineWidth=w*k;cx.setLineDash(dash?dash.map(a=>a*k):[]);cx.stroke(p)};
+function draw(c,z,dp,used){
+  if(world)for(const w of world){F(w.p,w.o,w.u,D?c.ot:c.fi);if(z<30000)L(w.p,w.o,w.u,D?c.sea:c.halo,D?.5:1)}
+  if(D){const O=[0,0],rect=(b,col)=>{T(O,1);cx.fillStyle=col;cx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1])};
+    if(D.box)rect(D.box,c.sea);F(base.ot,O,100,c.ot);F(base.fi,O,100,c.fi);F(base.lakes,O,100,c.water);
+    for(const r of D.R){const l=r.lay,o=r.o,f=(k,col)=>F(l[k].p,o,l[k].u,col),s=(k,col,px,d)=>L(l[k].p,o,l[k].u,col,px,d);
+      if(z<450&&seenBox(r.wbox)){rect(r.wbox,c.fi);f('waterW',c.water);s('roadW',c.road,z<150?2:1.1);
+        if(z<60&&seenBox(r.box)){rect(r.box,c.fi);f('field',c.field);f('town',c.town);f('water',c.water);
+          const g=Math.max(1,Math.min(3.2,Math.sqrt(14/z)));
+          s('stream',c.water,1.2*g);if(z<26)s('small',c.small,Math.max(.8,1.2*g*(z<5?2:1)));s('mid',c.road,1.5*g*(z<5?1.6:1));s('main',c.road,2.4*g*(z<5?1.5:1));s('rail',c.rail,1.3,[6,4]);
+          if(z<40){s('piste',c.piste,1.8*g);s('ski',c.ski,1.3*g,[5*g,3*g])}}}}}
+  cx.setTransform(dp,0,0,dp,0,0);cx.textAlign='center';cx.textBaseline='middle';cx.setLineDash([]);
+ for(const [t,x,y,k,a,b] of LB){if(z<a||z>b)continue;const X=(x-S.v.x)/z+W/2,Y=(y-S.v.y)/z+H/2;if(X<30||Y<10||X>W-30||Y>H-30)continue;
+  const wa=k==='w',dot=k==='c'||k==='p'||k==='s';cx.font=(k==='r'?'400 12.5px':k==='c'||k==='s'?'600 14px':wa?'italic 400 13.5px':'400 13px')+' Inter,system-ui,sans-serif';
+  const w=cx.measureText(t).width/2+5,yy=dot?Y-13:Y,B=[X-w,yy-10,X+w,yy+(dot?17:10)];
+  if(used.some(u=>u[0]<B[2]&&u[2]>B[0]&&u[1]<B[3]&&u[3]>B[1]))continue;used.push(B);
+  if(dot){cx.fillStyle=c.ink;cx.beginPath();if(k==='p'){cx.moveTo(X-5,Y+4);cx.lineTo(X,Y-4);cx.lineTo(X+5,Y+4)}else cx.arc(X,Y,3.5,0,7);cx.fill()}
+  cx.lineWidth=3.5;cx.strokeStyle=wa?c.whalo:c.halo;cx.strokeText(t,X,yy);cx.fillStyle=wa?c.wink:c.ink;cx.fillText(t,X,yy)}
+  $('credit').hidden=!D?.R.length;$('key').hidden=!D?.R.some(r=>r.lay.ski.d&&z<40&&seenBox(r.box));
+  const real=z/Math.cosh(S.v.y/6378137);let m=1;for(const e of[1,2,3,4,5,6])for(const n of[1,2,5])if(n*10**e/real<110)m=Math.max(m,n*10**e);
+  const sc=$('scale');sc.style.width=m/real+'px';sc.textContent=m<1000?m+' m':m/1000+' km';
+}
+// All places. When they are all inside the area that map.json is about, the whole area
+function all(){
+  const p=places().map(where).filter(Boolean),a=D?.home;
+  if(a&&p.every(inside)){const up=Math.max(0,LOW-125),z=Math.max((a[2]-a[0])/(W*.92),(a[3]-a[1])/((H-up)*.94));return{x:(a[0]+a[2])/2,y:(a[1]+a[3])/2+up/2*z,z}}   // above the conversation when it is open
+  return p.length?fit(p,2000):fit([merc(-50,-120),merc(70,150)],100,1);
+}
+const inside=q=>{const a=D?.home;return!!a&&q[0]>a[0]&&q[0]<a[2]&&q[1]>a[1]&&q[1]<a[3]};
+const spot=(d,at)=>{const r=D&&D.R.find(r=>at[0]>r.box[0]&&at[0]<r.box[2]&&at[1]>r.box[1]&&at[1]<r.box[3]),k=inner(d).map(where),v=k.length?fit([at,...k],r?r.z:20,.42,.6):fit([at],r?r.z:inside(at)?D.R.length?90:300:3000);v.y-=29*v.z;return v};   // a place with others inside it is shown with them
+// ==== Places: a memory gets its place from its links. Its own coordinates are used only when it has them.
+const point=d=>{const m=/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(d&&d.latlng||'');return m?merc(+m[1],+m[2]):null};
+// Places can be inside each other, such as a street in a town. An inner place is one that an upper place links to and that has a spot on the map
+const kids=d=>d.links.filter(i=>/^places-/.test(i)&&i!==d.id).map(i=>known.get(i)).filter(k=>k&&where(k));
+function tree(){const l=[],s=new Set(),go=(d,up)=>{if(!d||s.has(d.id))return;s.add(d.id);l.push({d,up});for(const k of kids(d))go(k,d)};for(const i of known.get('places')?.links||[])go(known.get(i),null);return l}
+const places=()=>tree().map(p=>p.d);
+const inner=d=>tree().filter(p=>p.up===d).map(p=>p.d);
+const where=d=>point(d)||D?.guess?.[d.id]||null;
+// The place's own links, both ways, and those of the places inside it: what its number counts and what its card shows. A diory that is linked to a diory of the place, such as its story, is counted there and not again. What is linked only to a story is not counted
+function own(d){const all=tree(),up=new Set(all.map(p=>p.d.id)),ids=new Set(),add=d=>{const has=i=>d.links.some(k=>known.get(k)?.links.includes(i)||known.get(i)?.links.includes(k));for(const i of[...d.links,...linked(d.id).map(x=>x.id).filter(i=>!up.has(i)&&!has(i))])ids.add(i);for(const p of all)if(p.up===d)add(p.d)};
+  add(d);return[...ids].filter(i=>i!==d.id&&i!=='/'&&i!=='places'&&!isDate(i)&&known.has(i)).map(i=>known.get(i))}
+function belongs(id,deep=true){ // what links to the place, what is under it, the memories of the stories among them, and all this of the places inside it
+  const all=tree(),pl=new Set(all.map(p=>p.d.id)),s=new Set(),add=id=>{const d=known.get(id),n=[...linked(id).map(x=>x.id),...(d?rowIds(d):[])].filter(i=>i!=='/'&&i!=='places'&&!isDate(i)&&!pl.has(i));
+    for(const i of n){s.add(i);if(owns(i))for(const l of known.get(i)?.links||[])if(/^\d{4}-/.test(l)&&!isDate(l))s.add(l)}
+    if(deep)for(const p of all)if(p.up&&p.up.id===id)add(p.d.id)};
+  add(id);return[...s].filter(i=>i!==id&&known.has(i)).map(i=>known.get(i));
+}
+// The cards on the map: the places, and a memory only where it has coordinates of its own. The linked memories are seen when a place is opened.
+const inview=()=>places().filter(d=>!only||only.has(d.id)||shown(d.id).length);
+const shown=id=>belongs(id).filter(d=>!only||only.has(d.id));
+function cards(){
+  const l1=[],close=S.v.z<=100,add=(e,at,name)=>l1.push({el:e,at,name,dy:-58,h:48});
+  for(const d of inview()){const at=where(d),l=shown(d.id),far=belongs(d.id,false).filter(d=>!only||only.has(d.id)).filter(m=>{const a=point(m);return a&&(!at||Math.hypot(a[0]-at[0],a[1]-at[1])>500)});
+    if(at){const e=mini(d,(only?l:own(d)).length||'',head(d),' place'),to=()=>spot(d,at),up=tree().find(p=>p.d===d)?.up;
+      e.onclick=press(to,at,()=>open(!only||!l.length?{id:d.id}:l.length===1?{id:l[0].id}:{ids:l.map(m=>m.id),title:head(d),list:true}));add(e,at,head(d));
+      Object.assign(l1.at(-1),{to,see:up&&where(up)?z=>z<=spot(up,where(up)).z*1.5:null})}
+    if(close||!at)for(const m of far){const e=mini(m,'',head(m),' place');e.onclick=()=>open({id:m.id});add(e,point(m),head(m))}}
+  return l1;
+}
+const leaf=()=>inview().filter(where).filter(d=>only.has(d.id)||belongs(d.id,false).some(x=>only.has(x.id)));   // the innermost places of what is shown
+const goal=()=>{const l=leaf();if(l.length===1)fly(spot(l[0],where(l[0])));else if(l.length){const v=fit(l.map(where),110,.55,.7);v.y-=29*v.z;fly(v)}};   // one place: near it, many: all of them
+const home=d=>places().find(p=>p.id===d.id)||places().reverse().find(p=>where(p)&&belongs(p.id).some(x=>x.id===d.id));   // the place of a diory
+const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',day:DAY,night:NIGHT,draw,all,goal,cards,own,has:d=>places().includes(d),
+  key:()=>String(me.v.z<=100),
+  limits:()=>D?.home&&all().z<6000?[.8,20000,-2e7,2e7,-1.5e7,1e7]:[.8,120000,-2e7,2e7,-1.5e7,1e7],
+  count:ids=>{const l=inview().filter(where);return ids?ids.filter(i=>l.some(p=>p.id===i||shown(p.id).some(d=>d.id===i))).length:l.length},
+  at:d=>{const p=home(d),a=p?where(p):point(d);return a?()=>goTo(me,()=>p?spot(p,a):{x:a[0],y:a[1],z:16}):null},
+  note:()=>{const no=places().filter(d=>!where(d)).map(head);return!places().length?'No places found in Diory.':no.length?'Not on the map, no coordinates: '+no.join(', '):''},
+  says:()=>{const n=me.v.z<=100&&inview().map(d=>({d,at:where(d)})).filter(p=>p.at&&there(me.v,p.at)).sort((a,b)=>Math.hypot(a.at[0]-me.v.x,a.at[1]-me.v.y)-Math.hypot(b.at[0]-me.v.x,b.at[1]-me.v.y))[0];
+    return n?`the map near ${n.d.id}, with ${shown(n.d.id).map(d=>d.id).join(', ')||'no diories'}`:`the map with the places ${inview().map(d=>d.id).join(', ')}`},
+  load(){ // only when the map is opened for the first time
+    if(me.loaded)return;const P=s=>new Path2D(s),again=()=>{full=null;if(S===me&&me.still&&W)me.v=all();redraw()};
+    window.jsVectorMap={addMap:(n,m)=>{const b=m.insets[0].bbox,k=6378137/6381372,u=(b[1].x-b[0].x)/m.width*k,o=[b[0].x*k+m.projection.centralMeridian*111319.49079,b[0].y*k];world=Object.values(m.paths).map(p=>({p:P(p.path),o,u}));again()}};
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsvectormap@1.7.1/dist/maps/world-merc.js';document.head.append(s);
+    me.loaded=fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{base={fi:P(d.base.fi),ot:P(d.base.ot),lakes:P(d.base.lakes)};d.R||=[];for(const r of d.R)for(const k in r.lay)r.lay[k].p=P(r.lay[k].d);
+      const rank={c:0,s:1,w:2,p:3,r:4};LB=(d.lab||[]).sort((a,b)=>rank[a[3]]-rank[b[3]]);d.home||=[2.15e6,-11.13e6,3.52e6,-8.33e6];d.box||=[4*111319.49,merc(72,0)[1],45*111319.49,merc(53,0)[1]];D=d;again()}).catch(()=>{});
+  }});
+return me;
+})();
+return{STAGE:{use,on:()=>document.body.classList.contains('onstage')?S:null},SCENES:{map}};
+})();
 start();
 }
 </script></body></html>
