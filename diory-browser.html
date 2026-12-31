@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="34">
+<meta name="diory-version" content="35">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -102,7 +102,8 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .who{display:grid;min-width:0;line-height:1.3}.d.pill .who b{margin:0}.who:first-child{margin-inline-start:8px}.d .mk{font-size:13px;line-height:1.25;gap:9px}.d .mi{width:15px;height:15px}.range{display:flex;gap:10px;font-size:13px;line-height:1.25;color:var(--soft);min-width:0}.range>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range .mk{flex:none}.d.wide{width:calc(var(--day,360px)*.92)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
 .d.cell{width:calc(var(--u)*.92);height:calc(var(--u)*1.2);margin:calc(var(--u)*.04);border-radius:calc(var(--u)*.16);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.03);padding:calc(var(--u)*.07) 0 0;font-size:calc(var(--u)*.27);line-height:1.15;background:light-dark(#fff,#365342)}
 .d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
-.d.pill img{flex:none}
+.d.pill img{flex:none}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
+.d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
 @media(max-width:480px){#nav{gap:3px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}.onstage #back:not([hidden])~#update{display:none}}
 /* The graph */
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
@@ -502,6 +503,7 @@ $('update').onclick=async()=>{
 };
 
 let recalled=Promise.resolve();
+const ownOf=d=>[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean);
 const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)&&!above(id).includes(d.id)))];   // the diories that link to this. The one it is under is in the path
 // ---- Ways to look at the same diories: cards, or a scene on the full-screen stage. The search and the conversation stay when it is changed
 let look='cards',allRead=false;
@@ -558,7 +560,7 @@ async function show(v){
       const id=v.id;gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id)||(isDate(id)?{id,text:day(id),date:'',links:[],inner:[],body:''}:null),none=d&&!known.has(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
-        const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
+        const to=d?ownOf(d):[];
         o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         $('out').replaceChildren(o);offer(v,document.querySelectorAll('#out .row').length)};
       draw();say('Searching Diory…',true);
@@ -857,7 +859,7 @@ $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Optio
 
 // ---- Answers: diories that exist, a story made of them, a correction or a draft of a new memory, with a few words in the conversation
 let sample,turns=[],ctl=null,queue=Promise.resolve();
-const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. The page has these ways to look at the same diories: cards, a map that shows the places of their Diory, a calendar that shows every diory on its own day, and a graph that shows how the diories are linked. A list in show is shown the way they are looking now. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
+const RULES=`You are the memory of a person: this page is their Diory, their own digital memory, and you talk with them here. They ask, search, tell or correct something. What they find or save is shown as diories in the upper part of the page, with the tools. The page has these ways to look at the same diories: cards, a map that shows the places of their Diory, a calendar that shows each day with its memories and stories, and a graph that shows how the diories are linked. A list in show is shown the way they are looking now. What you write is shown as your message in the conversation under them, so write only short questions and remarks, in their language, one or two sentences.
 
 First find what you need: pick the ids that may fit from the list below, also by meaning, and call read. Use search when the ids don't tell enough. Then answer with exactly one of these. Its "say" is your message in the conversation: speak as people do, in one or two short sentences. With a proposal, end by asking if it is ok, and never say that it is saved already:
 
@@ -1270,7 +1272,7 @@ const DAY={ground:'#8fbc8f',cell:'#a9cda6',full:'#ffffff',ink:'#1b2a24',soft:'#3
 const NIGHT={ground:'#12241a',cell:'#1a2f23',full:'#5f8a70',ink:'#eef4ef',soft:'#a9bab0',line:'#ff8a5c'};
 const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,YW=3*MW-1,YH=4*MH+5,LV=['year','month','day'];   // a day's height, the room for a month's name, a month, a year
 const WD='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
-let rev0=-1,days,loose,yrs,rows,pin=null,pinDay='',dims='',lev='month',tops=new Map(),at0=new Map(),made=new Map();   // days: day -> its diories, loose: month or year -> diories without a day, rows: the days that have something, tops, at0: how far down a month and a day are, made: the small cards that are ready
+let rev0=-1,days,parts,loose,yrs,rows,pin=null,pinDay='',dims='',lev='month',tops=new Map(),at0=new Map(),made=new Map();   // days: day -> its diories, parts: day -> the same as Memories and Stories, loose: month or year -> diories without a day, rows: the days that have something, tops, at0: how far down a month and a day are, made: the small cards that are ready
 const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,ym=k=>k.split('-').slice(0,2).map(Number),len=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(y,m)=>(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;   // months are 1 to 12, weeks start on Monday
 const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
@@ -1280,14 +1282,21 @@ const width=l=>l==='day'?Math.min(W*.94,440):l==='month'?Math.max(30,Math.min(11
 const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':'year'};
 const part=(a,b)=>{if(!me.v)return 0;const k=Math.max(0,Math.min(1,(Math.log(1/me.v.z/width(a))/Math.log(width(b)/width(a))-.08)/.84));return k*k*(3-2*k)};
 const stacked=()=>pin?part('year','month'):0,listed=()=>pinDay?part('month','day'):0;   // 0: in the order of the upper level, 1: under each other
-const tall=k=>62+(days.get(k)?.length||0)*54;
+const isOpen=(k,t)=>folds.get(k+t)??parts.get(k)[0][0]===t;   // as in an opened diory: the first list is open
+const tall=k=>62+(parts.get(k)||[]).reduce((n,[t,l])=>n+40+(isOpen(k,t)?l.length*54:0),0);
+function turnOver(k,t){const a=dayAt(k)[1],y=me.v.y;folds.set(k+t,!isOpen(k,t));rev0=-1;read();me.v.y=y+dayAt(k)[1]-a;full=null;clamp();redraw()}   // the day that was pressed stays where it is
 function read(){
   const size=W+'x'+H;if(dims!==size){dims=size;if(me.v)me.v.z=1/width(lev)}
   if(rev0===rev)return;const ref=yrs&&me.v?middle():null,old=ref&&place(ref);rev0=rev;days=new Map();loose=new Map();made.clear();const y=new Set([today().slice(0,4)]);
   for(const i of graph().out.keys())if(/^\d{4}(-|$)/.test(i))y.add(i.slice(0,4));
   for(const d of known.values()){if(isDate(d.id)||d.id==='/')continue;const s=dates(d);if(!s)continue;y.add(s[0].slice(0,4));if(many(d))y.add(s[1].slice(0,4));if(only&&!only.has(d.id))continue;
     const k=s[0],to=k.length===10?days:loose;if(k.length===10&&+k.slice(8)>len(...ym(k)))continue;to.has(k)?to.get(k).push(d):to.set(k,[d])}
-  for(const l of days.values())l.sort((a,b)=>String(a.date||a.id).localeCompare(String(b.date||b.id)));
+  // A day shows the same as when it is opened: its own links and the diories that link to it. One of many days is only on its first. A search, and a day without a file, shows what has that date
+  parts=new Map();if(!only)for(const d of known.values())if(isDate(d.id)&&d.id.length===10){
+    const l=[['Memories',ownOf(d)],['Stories',linked(d.id).filter(x=>!many(x)||dates(x)[0]===d.id)]].filter(p=>p[1].length);
+    if(l.length){parts.set(d.id,l);days.set(d.id,[...new Set(l.flatMap(p=>p[1]))]);y.add(d.id.slice(0,4))}else days.delete(d.id)}
+  for(const [k,l] of days)if(!parts.has(k))parts.set(k,[['Memories',l]]);
+  for(const l of [...days.values(),...[...parts.values()].flatMap(p=>p.map(x=>x[1]))])l.sort((a,b)=>sortKey(b).localeCompare(sortKey(a)));   // the same order as in every list
   yrs=[...y].map(Number).sort((a,b)=>a-b);tops.clear();at0.clear();let n=0;
   for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,n);n+=HEAD+weeks(Y,m)*CH+.7}
   rows=[...new Set([...days.keys(),...(only?[]:[today()])])].sort();n=0;for(const k of rows){at0.set(k,n);n+=tall(k)+20}
@@ -1325,14 +1334,16 @@ const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.
 const lists=l=>!!only&&new Set(l).size>1;
 // A year, a month and a day are diories too: this is their card. In a search it opens what was found there
 function own(k,l,was=''){
-  const d=known.get(k),e=mini(d||{id:k},only&&l.length||'',was+nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
+  const d=known.get(k),e=mini(d||{id:k},only?l.length||'':was?null:'',was+nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
 }
 function cards(){
   read();const L=level(),z=me.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<me.v.x+w&&x+a>me.v.x-w&&y<me.v.y+h&&y+b>me.v.y-h;
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:48,dy:0,...o})};
   if(L==='day'){for(const k of rows){const [x,t]=dayAt(k),l=days.get(k)||[],n=day(k),at=[x+.5,t];if(!see(x,t,1,tall(k)*z))continue;
       if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,list:lists(l),dy:5,h:40},()=>own(k,l,WD[(new Date(k+'T12:00:00Z').getUTCDay()+6)%7]+' '));
-      l.forEach((d,i)=>{const y=t+(54+i*54)/width('day'),still=listed()===1;if(see(x,y,1,48*z))put('d'+k+d.id,still?[x+.5,y]:at,{name:head(d),dy:still?0:54+i*54},()=>{const e=mini(d,null,head(d),' wide');e.querySelector('b').textContent=head(d);if(many(d)){const m=e.querySelector('.mk'),r=el('span','range');m.replaceWith(r);r.append(el('span','',when(d)),m)}e.onclick=()=>open({id:d.id});return e})})}
+      let o=54;const still=listed()===1,row=(id,name,h,make)=>{const y=t+o/width('day');if(see(x,y,1,h*z))put(id,still?[x+.5,y]:at,{name,h,dy:still?0:o,...(h<48&&{list:true})},make);o+=h===48?54:40};
+      for(const [T,l] of parts.get(k)||[]){const open1=isOpen(k,T);row('t'+k+T,T,36,()=>{const e=el('button','d wide part');e.type='button';e.setAttribute('aria-expanded',String(open1));e.append(sign(T),el('b','',T),el('small','',l.length));e.onclick=()=>turnOver(k,T);return e});
+      if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),48,()=>{const e=mini(d,null,head(d),' wide');e.querySelector('b').textContent=head(d);if(many(d)){const m=e.querySelector('.mk'),r=el('span','range');m.replaceWith(r);r.append(el('span','',when(d)),m)}e.onclick=()=>open({id:d.id});return e}))}}
     return out}
   for(const y of yrs){
     if(L==='year'){const [x,t]=[YW/2,yrs.indexOf(y)*YH];if(see(0,t,YW,3)){const l=inYear(y),n=String(y);put('y'+y,[x,t],{name:n,list:lists(l),dy:-14,h:40},()=>own(n,l));}}
