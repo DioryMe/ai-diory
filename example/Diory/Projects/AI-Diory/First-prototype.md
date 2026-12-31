@@ -6,8 +6,10 @@ links:
   - id: "2026-12-25-cloud-folder"
   - id: "2026-12-27-faster-finding"
   - id: "2026-12-29-browser"
+  - id: "2026-12-31-talking-with-diory"
+  - id: "2026-12-31-views"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2026-12-30T10:42:43+02:00"
+modified: "2027-01-01T00:40:43+02:00"
 ---
 
 **What is done:** Build conversation, saving and remembering.
@@ -16,4 +18,4 @@ modified: "2026-12-30T10:42:43+02:00"
 
 **Can we go on?** Can something told yesterday be found today?
 
-**On 30 December 2026:** Going on. Saving and finding work with one AI. The same memory has not yet been tried with another AI.
+**On 31 December 2026:** Going on. Saving and finding work with one AI, both in a chat and on the browser page. The same memory has not yet been tried with another AI.

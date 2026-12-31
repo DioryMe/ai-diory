@@ -6,8 +6,9 @@ links:
   - id: "2026-12-27-clear-names"
   - id: "2026-12-27-faster-finding"
   - id: "2026-12-30-contents-and-path"
+  - id: "2026-12-31-numbers"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2026-12-30T10:42:43+02:00"
+modified: "2027-01-01T00:40:43+02:00"
 ---
 
 **What is done:** Use the prototype in everyday life and fix what is found.
@@ -16,4 +17,4 @@ modified: "2026-12-30T10:42:43+02:00"
 
 **Can we go on?** Is the memory really useful?
 
-**On 30 December 2026:** Going on. The guide has been improved many times from what came up in use.
+**On 31 December 2026:** Going on. The guide and the browser page have been improved many times from what came up in use.

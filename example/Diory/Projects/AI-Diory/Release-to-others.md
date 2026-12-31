@@ -6,8 +6,11 @@ links:
   - id: "2026-12-26-two-skills"
   - id: "2026-12-29-sharing"
   - id: "2026-12-30-repository"
+  - id: "2026-12-30-one-skill"
+  - id: "2026-12-31-shorter-start"
+  - id: "2026-12-31-npm-package"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2026-12-30T10:42:43+02:00"
+modified: "2027-01-01T00:40:43+02:00"
 ---
 
 **What is done:** Make instructions and try first with a small group.
@@ -16,4 +19,4 @@ modified: "2026-12-30T10:42:43+02:00"
 
 **Can we go on?** Does a new user manage without help?
 
-**On 30 December 2026:** Started. The guide, the skill and the browser page are in a public repository. No new user has tried them yet.
+**On 31 December 2026:** Started. The guide, the skill and the browser page are in a public repository, and anyone can start by sending one message to their AI. In Claude the start ends with their own browser open. An npm package of the browser is ready but not published yet.
