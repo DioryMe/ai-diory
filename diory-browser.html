@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="27">
+<meta name="diory-version" content="28">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links or network of people. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -428,12 +428,18 @@ const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?'
 const asked=new Set();   // ids whose incoming links have been looked for
 let whole=false;         // the whole Diory has been read, so nothing needs to be looked for any more
 const ask=id=>!whole&&!stored&&!asked.has(id);
-// The two marks of a diory, on every card: a photo and how many links it has of its own, a book and how many other diories link to it. A zero is left out
+// What a diory has: Memories are its own links, Stories are the diories that link to it, without the ones it is under. A place has also what the places inside it have
+function has(id){
+  const d=known.get(id),g=graph(),up=[id,...above(id)];
+  if(allRead&&d&&SCENES.map.has(d)){const own=new Set(SCENES.map.inside(d).flatMap(p=>p.links)),all=SCENES.map.own(d).map(x=>x.id);return{Memories:all.filter(i=>own.has(i)),Stories:all.filter(i=>!own.has(i))}}
+  return{Memories:[...g.out.get(id)||[]],Stories:[...g.into.get(id)||[]].filter(i=>!up.includes(i))};
+}
+// The two marks of a diory, on every card: a photo and the number of its memories, a book and the number of its stories. A zero is left out
 const MARK={Memories:'M4 3h16v18H4zM7.5 6.5h9v8h-9z',Stories:'M12 6.5Q8 4 3 5v14q5-1 9 1.5q4-2.5 9-1.5V5q-5-1-9 1.5v14'};
 const sign=k=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(e.namespaceURI,'path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','mi');e.setAttribute('aria-hidden','true');p.setAttribute('d',MARK[k]);e.append(p);return e};
 function marks(id){const e=el('span','mk');e.dataset.mk=id;e.setAttribute('role','img');mark(e);return e}
 function mark(e){ // the numbers when they are complete
-  const id=e.dataset.mk,g=graph(),ok=g.out.has(id)&&(allRead||!ask(id)),n=ok?[['Memories',g.out.get(id).size,'memory','memories'],['Stories',[...g.into.get(id)||[]].filter(i=>i!==id).length,'story','stories']].filter(x=>x[1]):[];
+  const id=e.dataset.mk,g=graph(),ok=g.out.has(id)&&(allRead||!/^places-/.test(id)&&!ask(id)),h=ok&&has(id),n=ok?[['Memories',h.Memories.length,'memory','memories'],['Stories',h.Stories.length,'story','stories']].filter(x=>x[1]):[];
   const t=n.map(([,c,a,b])=>c+' '+(c===1?a:b)).join(', ');e.hidden=!t;if(e.title===t)return;e.title=t;e.setAttribute('aria-label',t);
   e.replaceChildren(...n.map(([k,c])=>{const s=el('span');s.append(sign(k),String(c));return s}));
 }
@@ -487,7 +493,7 @@ $('update').onclick=async()=>{
 };
 
 let recalled=Promise.resolve();
-const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)))];
+const linked=id=>[...new Set([...known.values()].filter(d=>d.id!==id&&d.links.includes(id)&&!above(id).includes(d.id)))];   // the diories that link to this. The one it is under is in the path
 // ---- Ways to look at the same diories: cards, or a scene on the full-screen stage. The search and the conversation stay when it is changed
 let look='cards',allRead=false;
 const been=new Set();   // the scenes that have been shown whole
@@ -548,7 +554,8 @@ async function show(v){
       draw=()=>{if(!live())return;const d=known.get(id)||(isDate(id)?{id,text:day(id),date:'',links:[],inner:[],body:''}:null),none=d&&!known.has(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
-        o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
+        const all=d&&allRead&&SCENES.map.has(d)&&has(id),got=l=>l.map(i=>known.get(i)).filter(Boolean);
+        o.append(fold(all?[['Memories',got(all.Memories)],['Stories',got(all.Stories)]]:none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         o.querySelector('.card .in')?.append(mapButton(d)||'');$('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
@@ -556,6 +563,7 @@ async function show(v){
       if(!live())return;
       const miss=await loadAll(fresh,draw);await near;draw();
       const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[]),...(d?.links.some(l=>/^places-/.test(l))?['places']:[])],draw);
+      if(/^places-/.test(id)&&!allRead&&live())await readAll();
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
       else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other diories are linked to this yet.');
@@ -1228,7 +1236,7 @@ function cards(){
 const leaf=()=>inview().filter(where).filter(d=>only.has(d.id)||belongs(d.id,false).some(x=>only.has(x.id)));   // the innermost places of what is shown
 const goal=()=>{const l=leaf();if(l.length===1)fly(spot(l[0],where(l[0])));else if(l.length){const v=fit(l.map(where),110,.55,.7);v.y-=29*v.z;fly(v)}};   // one place: near it, many: all of them
 const home=d=>places().find(p=>p.id===d.id)||places().reverse().find(p=>where(p)&&belongs(p.id).some(x=>x.id===d.id));   // the place of a diory
-const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',day:DAY,night:NIGHT,draw,all,goal,cards,own,has:d=>places().includes(d),
+const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',day:DAY,night:NIGHT,draw,all,goal,cards,own,inside:d=>{const l=[],go=d=>{l.push(d);for(const k of inner(d))go(k)};go(d);return l},has:d=>places().includes(d),
   key:()=>String(me.v.z<=100),
   limits:()=>D?.home&&all().z<6000?[.8,20000,-2e7,2e7,-1.5e7,1e7]:[.8,120000,-2e7,2e7,-1.5e7,1e7],
   count:ids=>{const l=inview().filter(where);return ids?ids.filter(i=>l.some(p=>p.id===i||shown(p.id).some(d=>d.id===i))).length:l.length},
