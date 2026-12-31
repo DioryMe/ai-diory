@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="6">
+<meta name="diory-version" content="7">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -63,7 +63,7 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 @media(prefers-reduced-motion:reduce){.busy::before,#bar.talk{animation:none!important}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
 #form{align-items:end}#form .go{flex:none}#log{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}#log:not(:empty){margin-bottom:10px}#log>:first-child{margin-top:auto}
-#bar.talk{display:flex;flex-direction:column;max-height:calc(var(--vh,100vh)*.45);animation:up .25s ease-out;background:var(--panel);border-radius:20px 20px 0 0;padding-top:0}#bar.talk::before{display:none}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:28px;padding:0;background:none}#grip::before{content:"";display:block;width:40px;height:4px;border-radius:2px;margin:auto;background:var(--on);opacity:.45}
+#bar.talk{display:flex;flex-direction:column;max-height:min(var(--h,999px),calc(var(--vh,100vh)*.45));animation:up .25s ease-out;background:var(--panel);border-radius:20px 20px 0 0;padding-top:0}#bar.talk::before{display:none}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:40px;padding:0;background:none;touch-action:none}#grip::before{content:"";display:block;width:12px;height:12px;margin:-6px auto 0;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}#grip[aria-expanded=false]::before{margin-top:6px;transform:rotate(-135deg)}
 #save{display:flex;align-items:center;gap:8px;margin:0 0 10px}#save .note{flex:1;color:var(--on)}#save button{flex:none;border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}#save .go{background:var(--ink)}#save button:disabled{opacity:.5;cursor:default}#bar.talk #grip[hidden]~#save{margin-top:10px}
 #log .last{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .me,.they{max-width:85%;padding:8px 14px;border-radius:18px;flex:none;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:var(--ink);color:var(--card)}.they{align-self:flex-start;background:var(--card)}
@@ -904,14 +904,23 @@ function saveBar(v){ // Save and Discard stay in sight above the field. The stat
 // ---- The conversation: it stays at the bottom, above the field, and the diories are shown above it
 let working='',closed=false;   // closed: the person has closed the conversation to its last line
 const state=t=>{const was=working;working=t||'';if(was!==working)drawBar()};
-function tell(t,wait){log.push({they:t,wait});drawBar()}
+function tell(t,wait){if(closed&&t.length>30){closed=false;height()} // a longer message or a question is shown whole
+  log.push({they:t,wait});drawBar()}
 function drawBar(){
   const v=views[at],b=$('log'),l=log.map(e=>el('div',e.me?'me':'they',e.me||e.they));if(working)l.push(el('div','they busy',working));
   const last=l[l.length-1];if(closed&&last)last.classList.add('last');b.replaceChildren(...(closed?l.slice(-1):l));b.scrollTop=b.scrollHeight;
   $('grip').hidden=!log.length;$('grip').setAttribute('aria-label',closed?'Open the conversation':'Close the conversation');$('grip').setAttribute('aria-expanded',String(!closed));
   $('save').hidden=!v.draft;if(v.draft)saveBar(v);$('bar').classList.toggle('talk',!!(log.length||v.draft));
 }
-$('grip').onclick=()=>{closed=!closed;drawBar()};
+// The arrow closes and opens the conversation, and it can also be dragged to the wanted height
+const height=h=>h?$('bar').style.setProperty('--h',h+'px'):$('bar').style.removeProperty('--h');
+let drag=null;
+$('grip').onclick=()=>{if(drag?.moved){drag=null;return}closed=!closed;height();drawBar()};
+$('grip').onpointerdown=e=>{drag={y:e.clientY,h:$('bar').offsetHeight,closed};$('grip').setPointerCapture(e.pointerId)};
+$('grip').onpointermove=e=>{if(!drag||drag.done)return;const h=drag.h+drag.y-e.clientY;if(!drag.moved&&Math.abs(h-drag.h)<8)return;drag.moved=true;
+  if(closed&&h>drag.h){closed=false;drawBar()}if(!closed)height(Math.max(h,60));$('log').scrollTop=$('log').scrollHeight};
+$('grip').onpointerup=$('grip').onpointercancel=e=>{if(!drag?.moved||drag.done)return;drag.done=true;const up=drag.y-e.clientY;
+  if(up<-20&&(drag.closed||$('log').offsetHeight<50)){closed=true;height()}else if(drag.closed&&up>0)height();drawBar();setTimeout(()=>{drag=null})};
 function reveal(v){ // Claude's answer above; a changed proposal takes the place of the old one
   const k=v.draft?views.findLastIndex(e=>e.draft&&!e.busy&&(v.draft.replaces||(v.draft.change&&e.draft.change&&e.draft.id===v.draft.id))):v.id&&views[at].id===v.id?at:-1;
   if(k<0)return open(v);
@@ -930,7 +939,7 @@ async function answerTo(q,said=q){
     const w=q.toLowerCase().split(/\s+/).filter(Boolean); // one word that is found needs no thinking, except in the middle of a conversation
     if(w.length===1&&said===q&&!from.draft&&!last?.wait&&(await byWords(w)).length){if(!own.signal.aborted)open({q});return}
     if(own.signal.aborted)return;
-    closed=false;log.push({me:q});working='Thinking…';drawBar();
+    log.push({me:q});working='Thinking…';drawBar();
     turns.push({role:'user',content:(on?`[The person is looking at ${on}]\n`:'')+said});
     const ids=[...graph().out.keys()].sort().reverse();
     const all=`${RULES}\n\nThe first part of the Diory skill tells what Diory is. Follow it as far as these tools can, and where it differs from what is said above, the above holds:\n${guide||'(not found)'}\n\nTheir own choices:\n${choices||'(not found)'}\n\nNow: ${now()}, ${week()}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
