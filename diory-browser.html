@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="8">
+<meta name="diory-version" content="9">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels; with the contents of the documents and pictures it points to. Pressing a label runs a new live search and lists the related memories. Has a word search and a back button. White cards on a green ground. Also called: memory browser, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -71,7 +71,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest memories from Drive">↻ Update</button></nav>
+<nav id="nav"><button id="back" type="button" hidden>← Back</button><button id="home" type="button" hidden>Start</button><button id="options" type="button">Options</button><button id="update" type="button" title="Get the newest diories from Drive">↻ Update</button></nav>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
 <div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><form id="form" role="search"><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button class="go" id="send">Search</button></form></div>
@@ -465,7 +465,7 @@ async function show(v){
       const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[])],draw);
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
-      else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other memories are linked to this yet.');
+      else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other diories are linked to this yet.');
     }else if(v.options){$('out').replaceChildren(options());say('')
     }else if(v.ids){
       draw=()=>{if(live())$('out').replaceChildren(rows('',v.ids.map(i=>known.get(i)).filter(Boolean)))};
@@ -480,11 +480,11 @@ async function show(v){
       const miss=await loadAll(got,draw);draw();if(!live())return;$('out').append(storyButton(v)||'');
       say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
-      say('Getting the newest memories…',true);let got=[];
+      say('Getting the newest diories…',true);let got=[];
       draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',got.flatMap(f=>files.get(f.id)?.list||[])
         .filter(d=>known.get(d.id)===d).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
       got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
-      await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No memories found in Diory.');
+      await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No diories found.');
     }
     const need=[...new Set([...document.querySelectorAll('[data-id]')].map(s=>s.dataset.id))];
     resolve(need).then(()=>{if(live())freshNames()}).catch(()=>{}).then(()=>explore(live)).catch(()=>{});nameFiles().catch(()=>{});
@@ -762,7 +762,7 @@ When they accept the proposal, use save. When they turn it down, use discard. If
 
 A request often joins a subject and a time: "this week's skiing" is a list of the skiing memories of this week. When they ask for a story of what they found, make it of the diories on the page.
 
-If you can't correct or save without knowing more, ask. Ask one thing at a time, and never ask for what you can find or what they can see and correct in the proposal. If nothing fits, say so.
+If you can't correct or save without knowing more, ask. Ask one thing at a time, and never ask for what you can find or what they can see and correct in the proposal. If nothing fits, say so. When you speak of what is in their Diory in general, call them diories (dioryt in Finnish), and use memory only for one that is a memory.
 
 - Facts come only from their Diory and from what they say here. Never guess or invent anything.
 - A new question can continue the earlier one: "and those with Anna" narrows what you showed last.
@@ -883,7 +883,7 @@ function blocks(a,b){ // the same for a longer text: whole paragraphs that are n
 }
 // A proposal in the view the diory will have: a new one as it will be, a correction with its changes in their places
 function proposal(d){
-  const o=document.createDocumentFragment(),old=(d.change||d.attach)&&known.get(d.id);if((d.change||d.attach)&&!old){o.append(el('p','msg busy','Getting the memory…'));return o}
+  const o=document.createDocumentFragment(),old=(d.change||d.attach)&&known.get(d.id);if((d.change||d.attach)&&!old){o.append(el('p','msg busy','Getting the diory…'));return o}
   const c=d.change||{},add=d.attach?[d.attach.id]:c.add||[],off=c.remove||[];
   const x=old?{...old,...Object.fromEntries(['text','date','image','body'].filter(k=>c[k]!=null).map(k=>[k,c[k]])),links:[...new Set([...old.links,...add])],src:''}:{...d,body:d.body||''};
   o.append(path(d.id),card(x,old),fold([['Memories',[...inside(x),...timed(x)].map(i=>known.get(i)).filter(Boolean)],['Stories',old?linked(d.id):d.stories.map(i=>known.get(i)).filter(Boolean)]]));
