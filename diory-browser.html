@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="13">
+<meta name="diory-version" content="14">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar or graph of links. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1095,15 +1095,17 @@ const zoom=(f,X=W/2,Y=H/2)=>{const v=S.v,z=v.z;S.still=false;v.z*=f;clamp();cons
 // The view that shows all these points between the controls: `w` and `h` are the parts of the free room they may take
 const fit=(p,z0,w=.55,h=.8)=>{const x=p.map(a=>a[0]),y=p.map(a=>a[1]),X=Math.max(...x),x0=Math.min(...x),Y=Math.max(...y),y0=Math.min(...y),z=Math.max((X-x0)/(W*w),(Y-y0)/Math.max(80,(H-TOP()-LOW)*h),z0);return{x:(X+x0)/2,y:(Y+y0)/2-up()*z,z}};
 const up=()=>(TOP()+H-LOW)/2-H/2;   // the middle of the free room, from the middle of the screen
-const pt=new Map();let last=null,from=[0,0];
+const pt=new Map();let trail=[],last=null,from=[0,0];
 const mid=()=>{const a=[...pt.values()],r=stage.getBoundingClientRect(),X=a.reduce((s,p)=>s+p.x,0)/a.length-r.left,Y=a.reduce((s,p)=>s+p.y,0)/a.length-r.top;return{X,Y,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
 // A drag can also start on a card, and then it is not a press
 stage.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
-stage.addEventListener('pointerdown',e=>{if(!S?.v)return;cancelAnimationFrame(raf);if(!pt.size){moved=false;from=[e.clientX,e.clientY]}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});last=mid()});
+stage.addEventListener('pointerdown',e=>{if(!S?.v)return;cancelAnimationFrame(raf);if(!pt.size){moved=false;trail=[];from=[e.clientX,e.clientY]}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});last=mid()});
 stage.addEventListener('pointermove',e=>{if(!S?.v||!pt.has(e.pointerId))return;if(!moved&&pt.size<2&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<7)return;if(!moved){moved=true;S.still=false;for(const i of pt.keys())stage.setPointerCapture(i)}
-  pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid(),v=S.v;v.x-=(m.X-last.X)*v.z;v.y-=(m.Y-last.Y)*v.z;if(m.d&&last.d)zoom(last.d/m.d,m.X,m.Y);clamp();last=m;redraw()});
-for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{pt.delete(e.pointerId);if(pt.size)last=mid()});
-stage.addEventListener('wheel',e=>{e.preventDefault();if(!S?.v)return;cancelAnimationFrame(raf);zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.005),e.clientX,e.clientY)},{passive:false});
+  pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid(),v=S.v;v.x-=(m.X-last.X)*v.z;v.y-=(m.Y-last.Y)*v.z;if(m.d&&last.d)zoom(last.d/m.d,m.X,m.Y);clamp();last=m;const t=performance.now();trail=[...trail.filter(a=>t-a[0]<90),[t,m.Y]];redraw()});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{pt.delete(e.pointerId);if(pt.size){last=mid();trail=[]}else if(n==='pointerup'&&moved&&S?.scroll?.())glide()});
+function glide(){const a=trail[0],b=trail.at(-1),t=performance.now();if(!a||a===b||t-b[0]>60||matchMedia('(prefers-reduced-motion:reduce)').matches)return;let v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),was=t;const s=S;
+  const go=n=>{if(S!==s||Math.abs(v)<.03)return;const d=Math.min(40,Math.max(0,n-was));was=n;S.v.y-=v*d*S.v.z;v*=Math.exp(-d/325);clamp();draw();raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+stage.addEventListener('wheel',e=>{e.preventDefault();if(!S?.v)return;cancelAnimationFrame(raf);if(S.scroll?.()&&!e.ctrlKey){S.still=false;S.v.y+=e.deltaY*(e.deltaMode?30:1)*S.v.z;clamp();return redraw()}zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.005),e.clientX,e.clientY)},{passive:false});
 cv.addEventListener('dblclick',e=>S?.v&&zoom(.5,e.clientX,e.clientY));
 $('in').onclick=()=>fly({...S.v,z:Math.max(S.limits()[0],S.v.z/2)});$('out2').onclick=()=>fly({...S.v,z:Math.min(S.limits()[1],S.v.z*2)});$('all').onclick=()=>{kept=true;fly(S.all())};
 new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||(w===W&&h===H))return;const d=Math.min(2,devicePixelRatio||1);W=w;H=h;cv.width=W*d;cv.height=H*d;use(S)}).observe(stage);
@@ -1213,56 +1215,65 @@ const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',
   }});
 return me;
 })();
-// ---- The calendar. One day is one unit wide. A month is a grid of weeks, a year is a grid of months. Every diory is on its own day
+// ---- The calendar. One day is one unit wide. Every diory is on its own day. A year is a grid of months. Near, the months are under each other, so they are scrolled up and down.
+// Between these the months move from one order to the other, and the month `pin` stays where it is
 const calendar=(()=>{
 const DAY={ground:'#8fbc8f',cell:'#a9cda6',full:'#ffffff',ink:'#1b2a24',soft:'#3f5a4a',line:'#c43400'};
 const NIGHT={ground:'#12241a',cell:'#1a2f23',full:'#5f8a70',ink:'#eef4ef',soft:'#a9bab0',line:'#ff8a5c'};
 const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,YW=3*MW+2,YH=4*MH+5;   // a day's height, the room for a month's name, a month, a year
-let rev0=-1,days,loose,yrs,made=new Map();   // days: day -> its diories, loose: month or year -> diories without a day, yrs: the years, made: the small cards that are ready
+let rev0=-1,days,loose,yrs,pin=null,tops=new Map(),made=new Map();   // days: day -> its diories, loose: month or year -> diories without a day, yrs: the years, made: the small cards that are ready
 const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,len=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(y,m)=>(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;   // months are 1 to 12, weeks start on Monday
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
 function read(){
-  if(rev0===rev)return;rev0=rev;days=new Map();loose=new Map();made.clear();const y=new Set([today().slice(0,4)]),was=yrs&&me.v?middle(me.v)[0]:0,old=was&&yearAt(was);
+  if(rev0===rev)return;rev0=rev;days=new Map();loose=new Map();made.clear();const y=new Set([today().slice(0,4)]),was=yrs&&me.v?middle():0,old=was&&monthAt(...was);
   for(const i of graph().out.keys())if(/^\d{4}(-|$)/.test(i))y.add(i.slice(0,4));
   for(const d of known.values()){if(isDate(d.id)||d.id==='/')continue;const s=dates(d);if(!s)continue;y.add(s[0].slice(0,4));if(only&&!only.has(d.id))continue;
     const k=s[0],to=k.length===10?days:loose;if(k.length===10&&+k.slice(8)>len(+k.slice(0,4),+k.slice(5,7)))continue;to.has(k)?to.get(k).push(d):to.set(k,[d])}
   for(const l of days.values())l.sort((a,b)=>String(a.date||a.id).localeCompare(String(b.date||b.id)));
   yrs=[...y].map(Number).sort((a,b)=>a-b);
-  if(was&&yrs.includes(was)){const n=yearAt(was);me.v.x+=n[0]-old[0];me.v.y+=n[1]-old[1]}   // a new year moves the others, and the view goes along
+  tops.clear();let y0=0;for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,y0);y0+=HEAD+weeks(Y,m)*CH+.7}
+  if(pin&&!yrs.includes(pin[0]))pin=null;
+  if(was&&yrs.includes(was[0])){const n=monthAt(...was);me.v.x+=n[0]-old[0];me.v.y+=n[1]-old[1]}   // a new year moves the others, and the view goes along
 }
-const cols=()=>Math.ceil(Math.sqrt(yrs.length/2));
+const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
+const cols=()=>Math.ceil(yrs.length/12);
 const yearAt=y=>{const i=yrs.indexOf(+y);return[i%cols()*YW,Math.floor(i/cols())*YH]};
-const monthAt=(y,m)=>{const [x,t]=yearAt(y);return[x+(m-1)%3*MW,t+3+Math.floor((m-1)/3)*MH]};
-const dayAt=k=>{const [y,m,d]=k.split('-').map(Number),[x,t]=monthAt(y,m),i=lead(y,m)+d-1;return[x+i%7,t+HEAD+Math.floor(i/7)*CH]};
+const inGrid=(y,m)=>{const [x,t]=yearAt(y);return[x+(m-1)%3*MW,t+3+Math.floor((m-1)/3)*MH]};
+const stacked=()=>{if(!pin||!me.v)return 0;const k=Math.max(0,Math.min(1,(1/me.v.z-17)/9));return k*k*(3-2*k)};   // 0: the months are in a grid, 1: under each other
+const monthAt=(y,m)=>{const a=inGrid(y,m),k=stacked();if(!k)return a;const p=inGrid(...pin),t=p[1]+tops.get(y*12+m)-tops.get(pin[0]*12+pin[1]);return[a[0]+(p[0]-a[0])*k,a[1]+(t-a[1])*k]};
+function hold(y,m){if(pin&&pin[0]===y&&pin[1]===m)return;if(!me.v||!stacked()){pin=[y,m];return}const c=middle(),o=monthAt(...c);pin=[y,m];const n=monthAt(...c);me.v.x+=n[0]-o[0];me.v.y+=n[1]-o[1]}   // nothing moves on the screen
+const dayAt=(k,f=monthAt)=>{const [y,m,d]=k.split('-').map(Number),[x,t]=f(y,m),i=lead(y,m)+d-1;return[x+i%7,t+HEAD+Math.floor(i/7)*CH]};
 const inMonth=k=>[...days.keys()].filter(d=>d.startsWith(k)).sort().flatMap(d=>days.get(d));
 const inYear=y=>[...(loose.get(String(y))||[]),...[1,2,3,4,5,6,7,8,9,10,11,12].flatMap(m=>[...(loose.get(iso(y,m,1).slice(0,7))||[]),...inMonth(iso(y,m,1).slice(0,7))])];
 // The views: a year, a month and a day. A day is as wide as the screen
 const box=(x,y,w,h,z0,k=.96)=>fit([[x,y],[x+w,y+h]],z0,k,.98);
 const years=()=>{const n=cols(),r=Math.ceil(yrs.length/n);return box(0,0,n*YW-2,r*YH-2,1/60)};
-const year=y=>{const [x,t]=yearAt(y);return box(x,t,3*MW-1,YH-2,1/60)};
-const month=(y,m)=>{const [x,t]=monthAt(y,m),v=box(x,t,7,HEAD+Math.ceil((lead(y,m)+len(y,m))/7)*CH,1/110);if(v.z>1/30){v.z=1/30;v.y=t+(H/2-TOP())/30}return v};
-const dayW=()=>Math.min(W*.94,440),dayview=k=>{const [x,t]=dayAt(k),z=1/dayW();return{x:x+.5,y:t+(H/2-TOP()-4)*z,z}};
+const year=y=>{const [x,t]=yearAt(y);return box(x,t,3*MW-1,YH-2,1/16.5)};
+const month=(y,m)=>{const [x,t]=inGrid(y,m),v=box(x,t,7,HEAD+weeks(y,m)*CH,1/110);if(v.z>1/30){v.z=1/30;v.y=t+(H/2-TOP())/30}return v};
+const dayW=()=>Math.min(W*.94,440),dayview=k=>{const [x,t]=dayAt(k,inGrid),z=1/dayW();return{x:x+.5,y:t+(H/2-TOP()-4)*z,z}};
 const level=()=>{const u=1/S.v.z;return u>=dayW()/1.5?'day':u>=26?'month':u>=7?'year':'years'};
-const middle=(v=S.v)=>{const {x,y}=v;let best=null,n=1e9;for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+MH/2-y+up()*v.z);if(d<n){n=d;best=[Y,m]}}return best};
+const middle=(v=me.v)=>{const {x,y}=v;let best=null,n=1e9;for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+(HEAD+weeks(Y,m)*CH)/2-y+up()*-v.z);if(d<n){n=d;best=[Y,m]}}return best};
 const nearDay=()=>[...days.keys()].find(k=>{const [x,t]=dayAt(k);return Math.abs(x+.5-S.v.x)<.5&&S.v.y>t&&S.v.y-(H/2-TOP()-60)*S.v.z<t+CH});
+const near=(y,m,to,go)=>()=>{const v=to();if(there(v,[S.v.x,S.v.y])&&go)return go();hold(y,m);kept=true;fly(v)};   // the first press goes near, the next one opens
+const nearK=(k,go)=>()=>{const v=dayview(k),[y,m]=k.split('-').map(Number);if(Math.abs(dayAt(k)[0]+.5-S.v.x)<.5&&there(v,[S.v.x,S.v.y]))return go();hold(y,m);kept=true;fly(v)};
 const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
 const room=()=>Math.max(1,Math.floor((Math.min(dayW()*CH-8,H-TOP()-LOW)-54)/54));   // how many diories fit on a day
 function cards(){
   read();const L=level(),z=S.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<S.v.x+w&&x+a>S.v.x-w&&y<S.v.y+h&&y+b>S.v.y-h;
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:48,dy:0,...o})};
   for(const y of yrs){const [x,t]=yearAt(y);if(L==='years'||L==='year'){const l=inYear(y),n=String(y);if(see(x,t,YW,3))put('y'+L+y,[x+11.5,t+(L==='years'?YH/2-3:0)],{name:n,to:()=>year(y),dy:L==='years'?-24:-14,h:40},()=>{
-      const e=mini({id:''},l.length||'',n,' low');if(!l.length)e.disabled=!known.has(n);e.onclick=()=>press(()=>year(y),[x+11.5,S.v.y],()=>list([n,...l.map(d=>d.id)],n))();return e})}
+      const e=mini({id:''},l.length||'',n,' low');if(!l.length)e.disabled=!known.has(n);e.onclick=()=>there(year(y),[x+11.5,S.v.y])&&(yrs.length===1||L==='year')?list([n,...l.map(d=>d.id)],n):(kept=true,fly(year(y)));return e})}
     if(L==='years')continue;
     for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MH))continue;const k=iso(y,m,1).slice(0,7),l=[...(loose.get(k)||[]),...inMonth(k)],n=day(k);
       if(L==='year'?l.length:L==='month')put('m'+L+k,[a+3.5,b+(L==='year'?.9:HEAD)],{name:n,to:()=>month(y,m),dy:L==='year'?-15:-68,h:L==='year'?34:40},()=>{
-        const e=mini({id:''},l.length||'',L==='year'?months[m-1].slice(0,3):n,L==='year'?' tiny':' low');if(!l.length)e.disabled=!known.has(k);e.onclick=()=>press(()=>month(y,m),[a+3.5,S.v.y],()=>list([k,...l.map(d=>d.id)],n))();return e});
+        const e=mini({id:''},l.length||'',L==='year'?months[m-1].slice(0,3):n,L==='year'?' tiny':' low');if(!l.length)e.disabled=!known.has(k);e.onclick=near(y,m,()=>month(y,m),L==='month'?()=>list([k,...l.map(d=>d.id)],n):null);return e});
       if(L!=='month'&&L!=='day')continue;
       for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),l=days.get(k);if(!l&&L==='month')continue;const [cx0,cy]=dayAt(k);if(!see(cx0,cy,1,CH))continue;const n=day(k);
-        if(L==='month')put('c'+k,[cx0,cy],{name:n,to:()=>dayview(k),dx:.001},()=>{const e=el('button','d cell'+(k===today()?' now':''));e.type='button';e.setAttribute('aria-label',`${n}, ${l.length}`);e.append(el('b','',d));const p=l.map(d=>img(d)).find(Boolean);if(p){p.draggable=false;e.append(p)}e.append(el('small','',l.length>1?l.length:''));e.onclick=press(()=>dayview(k),[cx0+.5,cy+CH/2],()=>{});return e});
+        if(L==='month')put('c'+k,[cx0,cy],{name:n,to:()=>dayview(k),dx:.001},()=>{const e=el('button','d cell'+(k===today()?' now':''));e.type='button';e.setAttribute('aria-label',`${n}, ${l.length}`);e.append(el('b','',d));const p=l.map(d=>img(d)).find(Boolean);if(p){p.draggable=false;e.append(p)}e.append(el('small','',l.length>1?l.length:''));e.onclick=near(y,m,()=>dayview(k));return e});
         else{const go=()=>known.has(k)&&!only?open({id:k}):list((l||[]).map(d=>d.id),n),at=[cx0+.5,cy],wd=new Date(k+'T12:00:00Z').getUTCDay();
-          put('h'+k,at,{name:n,to:()=>dayview(k),dy:5,h:40},()=>{const e=mini({id:''},l?.length||'',`${WD[(wd+6)%7]} ${n}`,' low');e.disabled=!l&&!known.has(k);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],go)();return e});
-          const N=room(),s=(l||[]).slice(0,l&&l.length>N?N-1:N);s.forEach((d,i)=>put('d'+d.id,at,{name:head(d),to:()=>dayview(k),dy:54+i*54},()=>{const e=mini(d,'',head(d),' wide');e.querySelector('b').textContent=head(d);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],()=>open({id:d.id}))();return e}));
-          if(l&&s.length<l.length)put('r'+N+k,at,{name:n,to:()=>dayview(k),dy:54+s.length*54},()=>{const e=mini({id:''},'',`${l.length-s.length} more`);e.onclick=()=>press(()=>dayview(k),[at[0],S.v.y],go)();return e})}}
+          put('h'+k,at,{name:n,to:()=>dayview(k),dy:5,h:40},()=>{const e=mini({id:''},l?.length||'',`${WD[(wd+6)%7]} ${n}`,' low');e.disabled=!l&&!known.has(k);e.onclick=nearK(k,go);return e});
+          const N=room(),s=(l||[]).slice(0,l&&l.length>N?N-1:N);s.forEach((d,i)=>put('d'+d.id,at,{name:head(d),to:()=>dayview(k),dy:54+i*54},()=>{const e=mini(d,'',head(d),' wide');e.querySelector('b').textContent=head(d);e.onclick=nearK(k,()=>open({id:d.id}));return e}));
+          if(l&&s.length<l.length)put('r'+N+k,at,{name:n,to:()=>dayview(k),dy:54+s.length*54},()=>{const e=mini({id:''},'',`${l.length-s.length} more`);e.onclick=nearK(k,go);return e})}}
     }}
   return out;
 }
@@ -1282,15 +1293,18 @@ function draw(c,z,dp){
 }
 const newest=()=>{const l=[...days.keys()].sort();return l.filter(k=>k<=today()).pop()||l[0]||today()};
 const span=()=>{const m=new Set([...[...days.keys()].map(k=>k.slice(0,7)),...[...loose.keys()].map(k=>k.length>4?k:k+'-01')]);return[...m].map(k=>k.split('-').map(Number))};
-const goal=()=>{read();const m=span();if(!m.length)return;if(days.size===1&&!loose.size)return fly(dayview([...days.keys()][0]));if(m.length===1){const v=month(...m[0]),low=Math.max(...[...days.keys()].map(k=>dayAt(k)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;return fly(v)}
+const goal=()=>{read();const m=span();if(!m.length)return;hold(...m[0].length>1?m[0]:[m[0][0],1]);if(days.size===1&&!loose.size)return fly(dayview([...days.keys()][0]));if(m.length===1){const v=month(...m[0]),low=Math.max(...[...days.keys()].map(k=>dayAt(k,inGrid)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;return fly(v)}
   const y=new Set(m.map(a=>a[0]));fly(y.size===1?year(m[0][0]):years())};   // one day, one month, or more
 const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,night:NIGHT,draw,cards,goal,
-  all(){read();const one=yrs.length>1&&S===me&&me.v?middle()[0]:yrs[0],v=year(one);return yrs.length>1&&me.v&&Math.abs(me.v.z-v.z)<v.z*.1?years():v},   // the year, and then all years
-  start(){read();return month(...newest().split('-').slice(0,2).map(Number))},
-  key(){const L=level(),q=L==='day'?.5:L==='month'?3:12;return[L,Math.round(me.v.x/q),Math.round(me.v.y/q),L==='day'?room():0].join()},
-  limits(){read();const n=cols(),r=Math.ceil(yrs.length/n);return[1/dayW(),Math.max(years().z*1.1,1/12),-2,n*YW,-2,r*YH+2]},
+  all(){read();const one=yrs.length>1&&S===me&&me.v?middle()[0]:yrs[0],v=year(one);if(me.v)hold(...middle());return yrs.length>1&&me.v&&Math.abs(me.v.z-v.z)<v.z*.1?years():v},   // the year, and then all years
+  scroll:()=>1/me.v.z>=17&&level()!=='years',
+  start(){read();const a=newest().split('-').slice(0,2).map(Number);hold(...a);return month(...a)},
+  key(){const L=level(),q=L==='day'?.5:L==='month'?3:12;const k=stacked();return[L,pin,k,Math.round(me.v.x/q),Math.round(me.v.y/q),L==='day'?room():0].join()},
+  limits(){read();const n=cols(),r=Math.ceil(yrs.length/n),z=[1/dayW(),Math.max(years().z*1.1,1/12)];hold(...middle());
+    if(stacked()<1)return[...z,-2,n*YW,-2,r*YH+2];const [x,t]=inGrid(...pin),o=t-tops.get(pin[0]*12+pin[1]),e=yrs.at(-1),h=W*me.v.z/2,c=x+3.5,s=Math.max(0,3.5+.15-h);   // the months under each other are moved only up and down
+    return[...z,c-s,c+s,o,o+tops.get(e*12+12)+HEAD+weeks(e,12)*CH]},
   count:ids=>{read();return ids?ids.filter(i=>{const d=known.get(i);return d&&!isDate(i)&&dates(d)}).length:days.size},
-  at:d=>{const s=isDate(d.id)?[d.id]:dates(d);if(!s||d.id==='/')return null;return()=>{read();const [y,m]=s[0].split('-').map(Number);if(!yrs.includes(y))return;goTo(me,()=>s[0].length===10?dayview(s[0]):m?month(y,m):year(y))}},
+  at:d=>{const s=isDate(d.id)?[d.id]:dates(d);if(!s||d.id==='/')return null;return()=>{read();const [y,m]=s[0].split('-').map(Number);if(!yrs.includes(y))return;if(m)hold(y,m);goTo(me,()=>s[0].length===10?dayview(s[0]):m?month(y,m):year(y))}},
   says(){read();const L=level(),ids=l=>l.map(d=>d.id).join(', ')||'no diories';if(L==='day'){const k=nearDay();if(k)return`the calendar on ${k}, with ${ids(days.get(k))}`}
     const [y,m]=middle(),k=iso(y,m,1).slice(0,7);return L==='day'||L==='month'?`the calendar at ${k}, with ${ids([...(loose.get(k)||[]),...inMonth(k)])}`:`the calendar at the year ${y}`}});
 return me;
