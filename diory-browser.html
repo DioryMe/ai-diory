@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="26">
+<meta name="diory-version" content="27">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links or network of people. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -33,8 +33,8 @@ input::placeholder{color:var(--soft);opacity:1}
 .path span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.path i{font-style:normal;margin:0 8px;opacity:.7}
 .chips{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .chip{background:none;padding:4px 0;max-width:100%}
-.chip span{display:block;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip:hover span{box-shadow:inset 0 0 0 2px var(--hot)}
+.chip>span{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;white-space:nowrap}.chip>span>span:first-child{overflow:hidden;text-overflow:ellipsis}.chip .mk{gap:8px;flex:none}
+.chip:hover>span{box-shadow:inset 0 0 0 2px var(--hot)}
 .text{margin-top:12px;overflow-wrap:anywhere}.text>:first-child{margin-top:0}.text>:last-child{margin-bottom:0}
 .text h1,.text h2,.text h3,.text h4{color:inherit;font-size:18px;line-height:1.3;margin:20px 0 6px;letter-spacing:0}.text h1{font-size:21px}
 .text p,.text ul,.text ol{margin:0 0 10px;white-space:normal}.text ul,.text ol{padding-inline-start:22px}.text a{color:var(--hot)}
@@ -53,10 +53,12 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 .row img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
 .row small{font-size:14px;color:var(--soft)}
-/* A small arrow when there is more to browse behind a diory */
-.row>span{flex:1}.row.more::after,.chip.more::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
-.row::after{margin:0 6px 0 -8px;order:2}.row[data-n]::before{content:attr(data-n);order:1;color:var(--soft);font-size:15px}.chip span[data-n]::after{content:attr(data-n);color:var(--soft);margin-inline-start:7px;font-size:14px}.chip{position:relative}.chip.more span{padding-inline-end:25px}.chip.more::after{position:absolute;right:14px;top:50%;width:5px;height:5px;border-width:1.5px 1.5px 0 0;margin-top:-4px}
-.row:hover::after,.chip:hover::after{border-color:var(--hot)}
+.row>span{flex:1;min-width:0}.row small{display:block}
+/* The arrow: a press opens the diory */
+.row::after,.chip>span::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}.row::after{margin:0 6px 0 -8px}.chip>span::after{width:6px;height:6px;border-width:1.5px 1.5px 0 0;margin:0 2px 0 -3px}.row:hover::after,.chip:hover>span::after{border-color:var(--hot)}
+/* The two marks of a diory */
+.mk{display:flex;gap:11px;color:var(--soft);font-size:14px;line-height:1.35;font-weight:600;white-space:nowrap}.mk>span{display:flex;align-items:center;gap:4px}.mi{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row .mk{margin-top:3px}.in>.mk{margin:2px 0 12px;font-size:16px}.in>.mk .mi,.fold>summary .mi{width:17px;height:17px}.fold>summary .mi{margin-inline-end:-3px}
 .msg{color:var(--on);margin:14px 0}.msg button{display:block;margin-top:10px;background:var(--card);color:var(--ink);border-radius:22px;padding:0 20px;font-weight:600}
 .busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:10px;vertical-align:-2px;border:2px solid;border-inline-end-color:transparent;border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
@@ -66,7 +68,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 #bar.talk{display:flex;flex-direction:column;max-height:min(var(--h,999px),calc(var(--vh,100vh)*.45));animation:up .25s ease-out;padding-top:0}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:40px;padding:0;background:none;touch-action:none}#grip::before{content:"";display:block;width:12px;height:12px;margin:-6px auto 0;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}#grip[aria-expanded=false]::before{margin-top:6px;transform:rotate(-135deg)}
 #ok{align-self:flex-end;flex:none;border-radius:22px;padding:0 22px;font-weight:600;background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
 .me,.they{max-width:85%;padding:8px 14px;border-radius:18px;flex:none;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:var(--chip)}.they{align-self:flex-start;background:var(--card)}
-.compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
+.compose{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip);margin-top:16px}.card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
 #nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav #home>svg{display:none}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -95,14 +97,15 @@ body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{displa
 .onstage #bar::after{content:"";height:9px;margin-top:8px;display:block;flex:none}.onstage #bar:has(#credit:not([hidden]))::after{display:none}
 body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;margin:8px 0 0;text-align:center;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg)}#credit a{color:inherit;text-decoration:none}
 /* The calendar */
-.d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny .arrow,.d.cell .arrow{display:none!important}
+.d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny:not(.opens) .arrow,.d.cell .arrow{display:none!important}
 .d.pill:disabled{opacity:1;cursor:default;background:none;box-shadow:none;color:var(--on)}.d.pill:disabled .arrow{display:none}
-.d.pill .range b{margin:0}.range{display:grid;min-width:0;line-height:1.25}.range span{font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.d.wide{width:calc(var(--day,360px)*.92)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
+.who{display:grid;min-width:0;line-height:1.3}.d.pill .who b{margin:0}.who:first-child{margin-inline-start:8px}.d .mk{font-size:13px;line-height:1.25;gap:9px}.d .mi{width:13px;height:13px}.range{display:flex;gap:10px;font-size:13px;line-height:1.25;color:var(--soft);min-width:0}.range>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range .mk{flex:none}.d.wide{width:calc(var(--day,360px)*.92)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
 .d.cell{width:calc(var(--u)*.92);height:calc(var(--u)*1.2);margin:calc(var(--u)*.04);border-radius:calc(var(--u)*.16);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.03);padding:calc(var(--u)*.07) 0 0;font-size:calc(var(--u)*.27);line-height:1.15;background:light-dark(#fff,#365342)}
 .d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
 .d.pill img{flex:none}
 @media(max-width:480px){#nav{gap:4px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:34px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:31px;padding:0 4px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:29px;padding:0 3px}.onstage #back:not([hidden])~#update{display:none}}
 /* The graph */
+.d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}.d.chosen{outline:2px solid var(--hot)}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
@@ -368,7 +371,7 @@ function paint(e){ // a drawing of one color is shown in the color chosen in Opt
 }
 function chips(ids){
   const c=el('div','chips');
-  for(const id of ids){const b=el('button','chip');b.type='button';b.dataset.go=id;const s=el('span','',nameOf(id));s.dataset.id=id;b.append(s);mark(b);b.onclick=()=>open({id});c.append(b)}
+  for(const id of ids){const b=el('button','chip');b.type='button';b.dataset.go=id;const s=el('span'),t=el('span','',nameOf(id));t.dataset.id=id;s.append(t,marks(id));b.append(s);b.onclick=()=>open({id});c.append(b)}
   return c;
 }
 // A diory's links in three groups: under its own path, others on the timeline (the id starts with a year), and the rest
@@ -381,7 +384,7 @@ function card(d,was){ // was: the diory before a correction; then the changes ar
   const a=el('article','card'),full=/^data:image\/svg/.test(d.image||'')&&/<path d="M0 0h/.test(d.image);
   const p=img(d,'pic'+(full?'':' small')+(was&&was.image!==d.image?' new':''));if(p)a.append(p);
   const b=el('div','in'),[,rest]=split(d.text);b.append(was?words(head(was),head(d),'h1'):el('h1','',head(d)));
-  const w=when(d),w0=was?when(was):w,e=el('div','date diff');if(w0!==w){if(w0)e.append(el('del','',w0),' ');e.append(el('ins','',w))}else e.append(w);if(w&&!isDate(d.id))b.append(e);
+  const w=when(d),w0=was?when(was):w,e=el('div','date diff');if(w0!==w){if(w0)e.append(el('del','',w0),' ');e.append(el('ins','',w))}else e.append(w);if(w&&!isDate(d.id))b.append(e);b.append(marks(d.id));
   const rest0=was?split(was.text)[1]:rest;if(rest||rest0)b.append(was?words(rest0,rest):el('p','',rest));
   if(d.body){const x=prose(d.body);if(was&&was.body!==d.body)blocks(prose(was.body),x);b.append(x)}
   const data=(Array.isArray(d.data)?d.data:[]).filter(x=>x&&fileId(x.contentUrl)),isPic=x=>/^image\/(png|jpe?g|webp|gif)$/.test(x.encodingFormat);
@@ -414,32 +417,31 @@ function path(id){
   const c=el('span','',short(id));c.setAttribute('aria-current','page');n.append(c);return n;
 }
 function row(d){
-  const b=el('button','row');b.dataset.go=d.id;mark(b);b.type='button';const p=img(d);if(p)b.append(p);
-  const t=el('span');t.append(el('b','',head(d)));const w=when(d);if(w&&!isDate(d.id))t.append(el('small','',w));
+  const b=el('button','row');b.dataset.go=d.id;b.type='button';const p=img(d);if(p)b.append(p);
+  const t=el('span');t.append(el('b','',head(d)));const w=when(d);if(w&&!isDate(d.id))t.append(el('small','',w));t.append(marks(d.id));
   const rest=split(d.text)[1]||d.body.replace(/[#*_`>|]/g,'').replace(/\s+/g,' ').slice(0,200);if(rest)t.append(el('i','',rest));
   b.append(t);b.onclick=()=>open({id:d.id});return b;
 }
 const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.length)return s;if(title)s.append(el('h2','',title));
   list.sort((a,b)=>sortKey(b).localeCompare(sortKey(a))).forEach(d=>s.append(row(d)));return s};
 const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
-// How many diories there are to browse behind a diory, other than this view and the diory's own path
-function behind(id){
-  if(/^places-/.test(id)&&allRead){const d=known.get(id);if(d&&SCENES.map.has(d))return SCENES.map.own(d).length}
-  const old=new Set([id,views[at].id||views[at].draft?.id,...above(id)]),g=graph(),s=new Set([...g.out.get(id)||[],...g.into.get(id)||[]]);
-  return [...s].filter(i=>!old.has(i)).length;
-}
 const asked=new Set();   // ids whose incoming links have been looked for
 let whole=false;         // the whole Diory has been read, so nothing needs to be looked for any more
 const ask=id=>!whole&&!stored&&!asked.has(id);
-function mark(b,id=b.dataset.go){ // the arrow at once, the number when it is complete
-  const n=behind(id),e=b.classList.contains('chip')?b.firstChild:b;b.classList.toggle('more',n>0);
-  if(n&&graph().out.has(id)&&!ask(id)&&(allRead||!/^places-/.test(id)))e.dataset.n=n;else delete e.dataset.n;
+// The two marks of a diory, on every card: a photo and how many links it has of its own, a book and how many other diories link to it. A zero is left out
+const MARK={Memories:'M4 3h16v18H4zM7.5 6.5h9v8h-9z',Stories:'M12 6.5Q8 4 3 5v14q5-1 9 1.5q4-2.5 9-1.5V5q-5-1-9 1.5v14'};
+const sign=k=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(e.namespaceURI,'path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','mi');e.setAttribute('aria-hidden','true');p.setAttribute('d',MARK[k]);e.append(p);return e};
+function marks(id){const e=el('span','mk');e.dataset.mk=id;e.setAttribute('role','img');mark(e);return e}
+function mark(e){ // the numbers when they are complete
+  const id=e.dataset.mk,g=graph(),ok=g.out.has(id)&&(allRead||!ask(id)),n=ok?[['Memories',g.out.get(id).size,'memory','memories'],['Stories',[...g.into.get(id)||[]].filter(i=>i!==id).length,'story','stories']].filter(x=>x[1]):[];
+  const t=n.map(([,c,a,b])=>c+' '+(c===1?a:b)).join(', ');e.hidden=!t;if(e.title===t)return;e.title=t;e.setAttribute('aria-label',t);
+  e.replaceChildren(...n.map(([k,c])=>{const s=el('span');s.append(sign(k),String(c));return s}));
 }
 async function explore(live){
-  const all=()=>live()&&document.querySelectorAll('[data-go]').forEach(b=>mark(b));
+  const all=()=>live()&&document.querySelectorAll('[data-mk]').forEach(mark);
   all();
   if(!whole&&!stored){await Promise.race([recalled,wait(4000)]);all()}
-  const ids=[...new Set([...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go))].filter(ask).sort((a,b)=>b.length-a.length); // short ids match the most files, so they come last
+  const ids=[...new Set([...document.querySelectorAll('[data-mk]')].map(b=>b.dataset.mk))].filter(ask).sort((a,b)=>b.length-a.length); // short ids match the most files, so they come last
   for(let a=0;a<ids.length&&live();a+=10){
     const part=ids.slice(a,a+10);
     if(await loadAll(await find(part.map(i=>i==='/'?"title = 'Diory.md'":'fullText contains '+quote(i)).join(' or '),{max:1000})))continue; // not complete: no number
@@ -460,7 +462,7 @@ function fold(lists){
   const s=document.createDocumentFragment();
   lists.filter(([,l])=>l.length).forEach(([title,l],n)=>{
     const d=el('details','fold'),h=el('summary'),r=rows(title,l),t=r.querySelector('h2');
-    h.append(t,el('small','',r.querySelectorAll('.row').length));h.onclick=()=>folds.set(title,!d.open);
+    if(MARK[title])h.append(sign(title));h.append(t,el('small','',r.querySelectorAll('.row').length));h.onclick=()=>folds.set(title,!d.open);
     d.open=folds.get(title)??n===0;d.append(h,r);s.append(d)});
   return s;
 }
@@ -546,8 +548,7 @@ async function show(v){
       draw=()=>{if(!live())return;const d=known.get(id)||(isDate(id)?{id,text:day(id),date:'',links:[],inner:[],body:''}:null),none=d&&!known.has(id),o=document.createDocumentFragment();
         o.append(path(id),d?card(d):el('h1','',nameOf(id)));
         const to=d?[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean):[];
-        const all=d&&allRead&&SCENES.map.has(d)&&SCENES.map.own(d),isPlace=x=>SCENES.map.has(x);   // a place shows what the map counts there
-        o.append(fold(all?[['Places',all.filter(isPlace)],['Memories',all.filter(x=>!isPlace(x)&&!owns(x.id))],['Stories',all.filter(x=>!isPlace(x)&&owns(x.id))]]:none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
+        o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         o.querySelector('.card .in')?.append(mapButton(d)||'');$('out').replaceChildren(o)};
       draw();say('Searching Diory…',true);
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
@@ -555,7 +556,6 @@ async function show(v){
       if(!live())return;
       const miss=await loadAll(fresh,draw);await near;draw();
       const d=known.get(id);await resolve([...above(id),...(d?rowIds(d):[]),...(d?.links.some(l=>/^places-/.test(l))?['places']:[])],draw);
-      if(/^places-/.test(id)&&!allRead&&live())await readAll();
       draw();if(!live())return;
       if(!$('out').querySelector('.card,.row'))say('This was not found in Diory.');
       else say(miss?`${miss} ${'files could not be read.'}`:$('out').querySelector('.row')||id==='/'?'':'No other diories are linked to this yet.');
@@ -1111,7 +1111,8 @@ function draw(){
   cx.setTransform(1,0,0,1,0,0);cx.fillStyle=c.ground;cx.fillRect(0,0,cv.width,cv.height);cx.lineJoin=cx.lineCap='round';cx.setLineDash([]);
   const key=S.key()+'|'+rev,out=S.out?S.out():'All',a=$('all');if(a.textContent!==out){a.textContent=out;a.hidden=!out}
   if(full!==key){full=key;pins=S.cards();$('pins').replaceChildren(...pins.map(p=>p.el));for(const p of pins)p.w=p.el.offsetWidth}
-  for(const p of pins){const see=!p.see||p.see(z),on=!p.to||there(p.to(),p.at);if(on===p.on&&see===p.shown)continue;p.on=on;p.shown=see;p.el.style.display=see?'':'none';if(!see)continue;
+  // on: the next press opens the diory, and the arrow tells that. list: it opens a list
+  for(const p of pins){const see=!p.see||p.see(z),on=!p.list&&(!p.to||there(p.to(),p.at));if(on===p.on&&see===p.shown)continue;p.on=on;p.shown=see;p.el.style.display=see?'':'none';if(!see)continue;
     p.el.classList.toggle('there',on);p.el.title=(on?'Open: ':'Show: ')+p.name;p.w=p.el.offsetWidth}
   const used=pins.filter(p=>p.shown).map(p=>{let [x,y]=px(p.at);x+=p.dx||-p.w/2;y+=p.dy;p.el.style.transform=`translate(${x}px,${y}px)`;return[x-4,y-4,x+p.w+4,y+p.h+12]});
   S.draw(c,z,dp,used);
@@ -1145,9 +1146,9 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);docu
 const there=(t,at)=>S.v.z<=t.z*1.5&&Math.abs(at[0]-S.v.x)<W/2*S.v.z&&Math.abs(at[1]-S.v.y)<H/2*S.v.z;
 const press=(to,at,go)=>()=>!there(to(),at)?(kept=true,fly(to())):go();
 const cutName=s=>s.length>26?s.slice(0,25)+'…':s;
-function mini(d,sub,name=head(d),cls=''){
+function mini(d,sub,name=head(d),cls=''){ // sub: a number, or null for the marks of the diory under its name
   const e=el('button','d pill'+cls),p=d&&img(d);e.type='button';if(p){p.draggable=false;e.append(p)}
-  e.append(el('b','',cutName(name)),el('small','',sub),el('i','arrow','›'));return e;
+  const b=el('b','',cutName(name)),w=el('span','who');if(sub===null){w.append(b,marks(d.id));e.append(w)}else e.append(b,el('small','',sub));e.append(el('i','arrow','›'));return e;
 }
 function use(s){ // S.still: the person has not moved the view, so it may still follow the diories that are being read
   if(S!==s)cancelAnimationFrame(raf);S=s;full=null;if(!S)return;cv.setAttribute('aria-label',S.label);$('scale').hidden=!S.scale;$('credit').hidden=true;
@@ -1218,10 +1219,10 @@ const shown=id=>belongs(id).filter(d=>!only||only.has(d.id));
 function cards(){
   const l1=[],close=S.v.z<=100,add=(e,at,name)=>l1.push({el:e,at,name,dy:-58,h:48});
   for(const d of inview()){const at=where(d),l=shown(d.id),far=belongs(d.id,false).filter(d=>!only||only.has(d.id)).filter(m=>{const a=point(m);return a&&(!at||Math.hypot(a[0]-at[0],a[1]-at[1])>500)});
-    if(at){const e=mini(d,(only?l:own(d)).length||'',head(d),' place'),to=()=>spot(d,at),up=tree().find(p=>p.d===d)?.up;
+    if(at){const e=mini(d,only?l.length||'':null,head(d),' place'),to=()=>spot(d,at),up=tree().find(p=>p.d===d)?.up;
       e.onclick=press(to,at,()=>open(!only||!l.length?{id:d.id}:l.length===1?{id:l[0].id}:{ids:l.map(m=>m.id),title:head(d),list:true}));add(e,at,head(d));
-      Object.assign(l1.at(-1),{to,see:up&&where(up)?z=>z<=spot(up,where(up)).z*1.5:null})}
-    if(close||!at)for(const m of far){const e=mini(m,'',head(m),' place');e.onclick=()=>open({id:m.id});add(e,point(m),head(m))}}
+      Object.assign(l1.at(-1),{to,list:!!only&&l.length>1,see:up&&where(up)?z=>z<=spot(up,where(up)).z*1.5:null})}
+    if(close||!at)for(const m of far){const e=mini(m,null,head(m),' place');e.onclick=()=>open({id:m.id});add(e,point(m),head(m))}}
   return l1;
 }
 const leaf=()=>inview().filter(where).filter(d=>only.has(d.id)||belongs(d.id,false).some(x=>only.has(x.id)));   // the innermost places of what is shown
@@ -1303,6 +1304,7 @@ function step(n){ // one level nearer or farther
 // The diories of a year, a month or a day that has no file of its own yet
 const dated=k=>{read();return(k.length===10?days.get(k)||[]:k.length===7?[...(loose.get(k)||[]),...inMonth(k)]:inYear(k)).filter(d=>k.length===10||!d.date||String(d.date).split('/')[0].slice(0,10)===k)};
 const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
+const lists=l=>!!only&&new Set(l).size>1;
 // A year, a month and a day are diories too: this is their card. In a search it opens what was found there
 function own(k,l,was=''){
   const d=known.get(k),e=mini(d||{id:k},only&&l.length||'',was+nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
@@ -1310,15 +1312,15 @@ function own(k,l,was=''){
 function cards(){
   read();const L=level(),z=me.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<me.v.x+w&&x+a>me.v.x-w&&y<me.v.y+h&&y+b>me.v.y-h;
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:48,dy:0,...o})};
-  if(L==='day'){for(const k of rows){const [x,t]=dayAt(k),l=days.get(k)||[],n=day(k),at=[x+.5,t],to=()=>dayview(k);if(!see(x,t,1,tall(k)*z))continue;
-      if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,to,dy:5,h:40},()=>own(k,l,WD[(new Date(k+'T12:00:00Z').getUTCDay()+6)%7]+' '));
-      l.forEach((d,i)=>{const y=t+(54+i*54)/width('day'),still=listed()===1;if(see(x,y,1,48*z))put('d'+k+d.id,still?[x+.5,y]:at,{name:head(d),to,dy:still?0:54+i*54},()=>{const e=mini(d,'',head(d),' wide'),b=e.querySelector('b');b.textContent=head(d);if(many(d)){const w=el('span','range');b.replaceWith(w);w.append(b,el('span','',when(d)))}e.onclick=()=>open({id:d.id});return e})})}
+  if(L==='day'){for(const k of rows){const [x,t]=dayAt(k),l=days.get(k)||[],n=day(k),at=[x+.5,t];if(!see(x,t,1,tall(k)*z))continue;
+      if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,list:lists(l),dy:5,h:40},()=>own(k,l,WD[(new Date(k+'T12:00:00Z').getUTCDay()+6)%7]+' '));
+      l.forEach((d,i)=>{const y=t+(54+i*54)/width('day'),still=listed()===1;if(see(x,y,1,48*z))put('d'+k+d.id,still?[x+.5,y]:at,{name:head(d),dy:still?0:54+i*54},()=>{const e=mini(d,null,head(d),' wide');e.querySelector('b').textContent=head(d);if(many(d)){const m=e.querySelector('.mk'),r=el('span','range');m.replaceWith(r);r.append(el('span','',when(d)),m)}e.onclick=()=>open({id:d.id});return e})})}
     return out}
   for(const y of yrs){
-    if(L==='year'){const [x,t]=[YW/2,yrs.indexOf(y)*YH];if(see(0,t,YW,3)){const l=inYear(y),n=String(y);put('y'+y,[x,t],{name:n,to:()=>year(y),dy:-14,h:40},()=>own(n,l));}}
+    if(L==='year'){const [x,t]=[YW/2,yrs.indexOf(y)*YH];if(see(0,t,YW,3)){const l=inYear(y),n=String(y);put('y'+y,[x,t],{name:n,list:lists(l),dy:-14,h:40},()=>own(n,l));}}
     for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MH))continue;const k=iso(y,m,1).slice(0,7),l=[...(loose.get(k)||[]),...inMonth(k)],n=day(k);
       if(L==='year'){if(l.length)put('s'+k,[a+3.5,b+.9],{name:n,to:()=>month(y,m),dy:-15,h:34},()=>{const e=mini({id:''},l.length,months[m-1].slice(0,3),' tiny');e.onclick=()=>toMonth(y,m);return e});continue}
-      put('m'+k,[a+3.5,b+HEAD],{name:n,to:()=>month(y,m),dy:-68,h:40},()=>own(k,l));
+      put('m'+k,[a+3.5,b+HEAD],{name:n,list:lists(l),dy:-68,h:40},()=>own(k,l));
       for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),l=days.get(k);if(!l)continue;const at=dayAt(k),n=day(k);if(!see(...at,1,CH))continue;
         put('c'+k,at,{name:n,to:()=>dayview(k),dx:.001},()=>{const e=el('button','d cell'+(k===today()?' now':''));e.type='button';e.setAttribute('aria-label',`${n}, ${l.length}`);e.append(el('b','',d));const p=l.map(d=>img(d)).find(Boolean);if(p){p.draggable=false;e.append(p)}e.append(el('small','',l.length>1?l.length:''));e.onclick=()=>toDay(k);return e})}
     }}
@@ -1378,7 +1380,6 @@ const persons=g=>{const l=[...g.out.keys()].filter(i=>/^people-/.test(i)&&(!allR
 const within=(g,d)=>who.has(d)||d==='people'||d==='/'?[]:[...new Set([...g.out.get(d)||[],...(/^\d{4}-/.test(d)?g.into.get(d)||[]:[]),owner(d),opt('me')].filter(i=>who.has(i)))].sort();   // the people of a diory
 const shared=(a,b)=>{const g=graph();return[...g.out.keys()].filter(d=>{const l=within(g,d);return l.includes(a)&&l.includes(b)})};
 const together=(g,ids)=>{const m=new Map();for(const d of ids){const l=within(g,d);for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const k=key2(l[i],l[j]);m.set(k,(m.get(k)||0)+1)}}return m};
-const ownLinks=id=>graph().out.get(id)?.size||0;   // the links in a person's own diory, not the ones that others have to it
 const mentions=(g,i)=>{const s=new Set([...g.into.get(i)||[],...[...g.out.get(i)||[]].filter(d=>/^\d{4}-/.test(d))]);for(const d of g.out.keys())if(owner(d)===i)s.add(d);return[...s].filter(d=>!who.has(d)&&d!=='people'&&d!=='/').length};
 let ties=new Map(),sum=new Map();   // ties: how many diories two people share, sum: how many a person is in. The page's own person shares them all
 function shown(){ // the points that are bright after a search. People are those who are found, and those in the diories that are found
@@ -1422,8 +1423,8 @@ const aim=n=>spots.get(n.id)||[n.x,n.y];
 const around=()=>{const g=graph(),n=N.get(focus),l=new Set([...(known.get(focus)?.links||[]),...n.to]),o=[...l].filter(i=>N.has(i)&&i!==focus).sort((a,b)=>N.get(b).to.length-N.get(a).to.length);const s=shown();return s?[...o.filter(i=>s.has(i)),...o.filter(i=>!s.has(i))]:o};
 function place1(){ // the chosen diory stands in the middle and its neighbors around it, as many as there is room for. The others stay where they are
   spots=new Map();spots.more=0;if(!focus)return;const v=me.all(),l=around(),top=TOP(),h=(H-top-LOW)/2,wide=W>=700,max=Math.max(4,Math.min(wide?20:12,Math.floor(h/20))),show=l.length>max?l.slice(0,max-1):l;
-  const size=i=>58+Math.min(wide?190:Math.min(118,W*.3),i?cutName(head(known.get(i)||{id:i,text:guess(i)})).length*8:70),P=[...show,...(l.length>max?['']:[])].map((id,i,a)=>{const w=size(id)/2+5,t=((i+(a.length%2||a.length<3?0:.5))/a.length-.25)*6.2832;return{id,w,x:Math.cos(t)*Math.min(W/2-w,440),y:Math.sin(t)*(h-26)}}),C={w:size(focus)/2+20,x:0,y:0};
-  for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?56:46)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
+  const size=i=>i?56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(known.get(i)||{id:i,text:guess(i)})).length*8)):90,P=[...show,...(l.length>max?['']:[])].map((id,i,a)=>{const w=size(id)/2+5,t=((i+(a.length%2||a.length<3?0:.5))/a.length-.25)*6.2832;return{id,w,x:Math.cos(t)*Math.min(W/2-w,440),y:Math.sin(t)*(h-26)}}),C={w:size(focus)/2+20,x:0,y:0};
+  for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?58:49)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
     for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)push(P[i],P[j]);for(const p of P)push(C,p,true);for(const p of P){const w=W/2-p.w;p.x=Math.max(-w,Math.min(w,p.x));p.y=Math.max(22-h,Math.min(h-22,p.y))}if(!any)break}
   const y0=v.y+up()*v.z;spots.set(focus,[v.x,y0]);for(const p of P)spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);spots.more=l.length-show.length;
 }
@@ -1443,15 +1444,15 @@ function cards(){
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:40,dy:-20,to:()=>({z:0}),...o})},of=id=>known.get(id)||{id,links:[]};
   if(focus){if(me.still){const key=[W,H,LOW,TOP()].join();if(key!==room){room=key;place1();turn1++;for(const n of N.values())n.at=[...aim(n)]}}
     const n=N.get(focus),d=of(focus);
-    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-16,h:32},()=>{const e=mini(of(i),N.get(i).to.length,head(of(i)),' tiny link');e.onclick=()=>go(i);return e});
-    if(spots.more)put('more'+focus+spots.more,spots.get(''),{name:head(d),dy:-16,h:32},()=>{const e=mini({id:''},'',spots.more+' more',' tiny link');e.onclick=()=>open({id:focus});return e});
-    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,n.to.length,head(d),' chosen');e.onclick=()=>open({id});return e});return out}
+    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-19,h:38},()=>{const e=mini(of(i),null,head(of(i)),' tiny link');e.onclick=()=>go(i);return e});
+    if(spots.more)put('more'+focus+spots.more,spots.get(''),{name:head(d),to:null,dy:-16,h:32},()=>{const e=mini({id:''},'',spots.more+' more',' tiny link opens');e.onclick=()=>open({id:focus});return e});
+    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id});return e});return out}
   // The diories that have the most links get a card where there is room for it, the others are points
   const q=2**(Math.round(Math.log2(z)*2)/2),used=[],few=folk||only||z<me.all().z*.7?0:3;
   const own=folk&&N.get(mid);if(own&&bright(own)&&known.has(own.id)){const d=of(own.id),a=95*z,h=30*z;used.push([own.x-a,own.y-h,own.x+a,own.y+h]);   // the person is in the middle, and the card opens at once
-    put('o'+own.id,own.at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,ownLinks(own.id),head(d),' chosen');e.onclick=()=>open({id:own.id});return e})}
-  for(const n of rank){if(n===own||!bright(n)||!known.has(n.id)||n.to.length<few)continue;const s=cutName(head(known.get(n.id))),a=(s.length*4+40)*q*(folk?.8:1),h=(only||folk?18:26)*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1]))continue;used.push(b);
-    if(see([n.x,n.y]))put('p'+(folk?mid+' ':'')+n.id,n.at,{name:head(known.get(n.id)),dy:-16,h:32},()=>{const e=mini(known.get(n.id),folk?ownLinks(n.id):n.to.length,head(known.get(n.id)),' tiny');e.onclick=()=>go(n.id);return e})}
+    put('o'+own.id,own.at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id:own.id});return e})}
+  for(const n of rank){if(n===own||!bright(n)||!known.has(n.id)||n.to.length<few)continue;const s=cutName(head(known.get(n.id))),a=(Math.max(folk?6:10,s.length)*4+40)*q*(folk?.8:1),h=(only||folk?20:28)*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1]))continue;used.push(b);
+    if(see([n.x,n.y]))put('p'+(folk?mid+' ':'')+n.id,n.at,{name:head(known.get(n.id)),dy:-19,h:38},()=>{const e=mini(known.get(n.id),null,head(known.get(n.id)),' tiny');e.onclick=()=>go(n.id);return e})}
   return out;
 }
 function draw(c,z,dp,used){
