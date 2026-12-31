@@ -1,0 +1,12 @@
+{
+  "name": "@diory/ai-diory",
+  "version": "1.0.0",
+  "description": "The page for browsing your Diory, your own digital memory. A short private page of yours loads it.",
+  "homepage": "https://github.com/DioryMe/ai-diory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DioryMe/ai-diory.git"
+  },
+  "license": "UNLICENSED",
+  "files": ["diory.js", "map.js", "page.html"]
+}
