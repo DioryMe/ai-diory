@@ -1,0 +1,35 @@
+name: Publish to npm
+# Publishes the browser when its version is new. npm trusts this workflow, so no key is stored here.
+# Started by hand only, until the first version is on npm and npm trusts this workflow. Then add a push trigger for main.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Build
+        run: echo "VERSION=$(python3 package/build.py)" >> "$GITHUB_ENV"
+      - name: Is the version new?
+        run: if npm view "$(node -p "require('./package/package.json').name")@$VERSION" version 2>/dev/null | grep -q .; then echo NEW=no; else echo NEW=yes; fi >> "$GITHUB_ENV"
+      - name: Publish
+        if: env.NEW == 'yes'
+        run: npm install -g npm@11 && npm publish ./package/dist --access public
+      - name: Take the new short page into use
+        if: env.NEW == 'yes'
+        run: |
+          cp package/dist/page.html page.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add page.html
+          git commit -m "Short page: version $VERSION"
+          git pull --rebase
+          git push
