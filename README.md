@@ -31,11 +31,11 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. Press + to add an event, a person, a place or a thing. It answers with your memories, or with a new story made of them. Look at the same memories as cards, on a full-screen map of your places, in a calendar, where a trip shows on all its days, as a graph of their links, or as a network of your people, where a thicker line means more shared memories. Say what is wrong in a memory, and it asks if it needs to and shows the correction. You can change a proposal by talking until you accept it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. Ask, search or tell a memory. Press + to add an event, a person, a place or a thing. It answers with your memories, or with a new story made of them. Look at the same memories as cards, on a full-screen map of your places, in a calendar, where a trip shows on all its days, as a graph of their links, or as a network of your people with you in the middle, where a thicker line means more shared memories. Say what is wrong in a memory, and it asks if it needs to and shows the correction. You can change a proposal by talking until you accept it. Choose the color and style of the drawings in Options. For now it works only in Claude with Google Drive. |
 
 ## Your data
 
-Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, the color and style of the drawings and the view you used last.
+Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, the id of your own diory, the color and style of the drawings and the view you used last.
 
 ## What is here
 
