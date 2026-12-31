@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="29">
+<meta name="diory-version" content="30">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -57,8 +57,8 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 /* The arrow: a press opens the diory */
 .row::after,.chip>span::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}.row::after{margin:0 6px 0 -8px}.chip>span::after{width:6px;height:6px;border-width:1.5px 1.5px 0 0;margin:0 2px 0 -3px}.row:hover::after,.chip:hover>span::after{border-color:var(--hot)}
 /* The two marks of a diory */
-.mk{display:flex;gap:11px;color:var(--soft);font-size:14px;line-height:1.35;font-weight:600;white-space:nowrap}.mk>span{display:flex;align-items:center;gap:4px}.mi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.row .mk{margin-top:3px}.in>.mk{margin:2px 0 12px;font-size:16px}.in>.mk .mi,.fold>summary .mi{width:19px;height:19px}.fold>summary .mi{margin-inline-end:-3px}
+.mk{display:flex;gap:11px;color:var(--soft);font-size:14px;line-height:1.35;font-weight:600;white-space:nowrap}.mk>span{display:flex;align-items:center;gap:4px}.mi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mi.diory{stroke-width:1.8}.mi .sun{stroke-width:3.6}.row .mk{margin-top:3px}.in>.mk{margin:2px 0 12px;font-size:16px}.in>.mk .mi,.fold>summary .mi{width:19px;height:19px}.fold>summary .mi{margin-inline-end:-3px}
 .msg{color:var(--on);margin:14px 0}.msg button{display:block;margin-top:10px;background:var(--card);color:var(--ink);border-radius:22px;padding:0 20px;font-weight:600}
 .busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:10px;vertical-align:-2px;border:2px solid;border-inline-end-color:transparent;border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
@@ -439,9 +439,9 @@ function has(id){
   if(allRead&&d&&SCENES.map.has(d)){const own=new Set(SCENES.map.inside(d).flatMap(p=>p.links)),all=SCENES.map.own(d).map(x=>x.id);return{Memories:all.filter(i=>own.has(i)),Stories:all.filter(i=>!own.has(i))}}
   return{Memories:[...g.out.get(id)||[]],Stories:[...g.into.get(id)||[]].filter(i=>!up.includes(i))};
 }
-// The two marks of a diory, on every card: a picture and the number of its memories, a book and the number of its stories. A zero is left out
-const MARK={Memories:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6.9 9.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M3.5 18l5.5-5 3.5 3 3.5-4 4.5 5',Stories:'M12 6.5Q8 4 3 5v14q5-1 9 1.5q4-2.5 9-1.5V5q-5-1-9 1.5v14'};
-const sign=k=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(e.namespaceURI,'path');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','mi');e.setAttribute('aria-hidden','true');p.setAttribute('d',MARK[k]);e.append(p);return e};
+// The two marks of a diory, on every card: Diory's sign and the number of its memories, a book and the number of its stories. A zero is left out
+const MARK={Memories:'M6.5 2h11A4.5 4.5 0 0 1 22 6.5v11a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 17.5v-11A4.5 4.5 0 0 1 6.5 2zM6.5 18h11M2 12l5-5 4.5 5.5Q13.3 14.5 15 12.2Q16.8 14.5 18.5 12.2Q20.3 14.5 22 12.2',Stories:'M12 6.5Q8 4 3 5v14q5-1 9 1.5q4-2.5 9-1.5V5q-5-1-9 1.5v14'};
+const sign=k=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(e.namespaceURI,'path');e.setAttribute('viewBox',k==='Memories'?'-2 -2 28 28':'0 0 24 24');e.setAttribute('class','mi'+(k==='Memories'?' diory':''));e.setAttribute('aria-hidden','true');p.setAttribute('d',MARK[k]);e.append(p);if(k==='Memories'){const c=p.cloneNode();c.setAttribute('d','M17 6.8h.01');c.setAttribute('class','sun');e.append(c)}return e};   // Memories has Diory's own sign: a card with a mountain, waves, the sun and a line of text
 function marks(id){const e=el('span','mk');e.dataset.mk=id;e.setAttribute('role','img');mark(e);return e}
 function mark(e){ // the numbers when they are complete
   const id=e.dataset.mk,g=graph(),thing=id==='things'||g.things.has(id),ok=(thing||g.out.has(id))&&(allRead||(thing?whole||stored:!/^places-/.test(id)&&!ask(id))),h=ok&&has(id),n=ok?[['Memories',h.Memories.length,'memory','memories'],['Stories',h.Stories.length,'story','stories']].filter(x=>x[1]):[];
