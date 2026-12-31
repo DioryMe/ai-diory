@@ -32,11 +32,11 @@ Just talk to your AI, in any language.
 | Look back | "Compose December." |
 | Bring in old memories | "Import what I have already told you." |
 | Share a memory | "Share this memory with Anna." It makes one picture that you can send. |
-| Browse | Open your Diory browser, a private page of your own. For now it works only in Claude with Google Drive. |
+| Browse | Open your Diory browser, a private page of your own. Talk with it, and it shows the memories you talk about. For now it works only in Claude with Google Drive. |
 
 ## Your data
 
-Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page only reads your files, and keeps nothing but a private index of ids and links.
+Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you press Save on a new memory, and keeps nothing but a private index of ids and links.
 
 ## What is here
 
