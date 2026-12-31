@@ -11,14 +11,13 @@ Your own digital memory. You tell your AI things by simply talking, and it remem
 Copy this whole message to your AI:
 
 ```
-Here is Diory for you, your own digital memory. You tell things to your AI, and it remembers them for you. Copy this whole message to your AI, and it sets up Diory with you.
-
-Guide for the AI: https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
+Set up Diory for me, my own digital memory, by this guide. If there is a picture with memories here, save them in it.
+https://raw.githubusercontent.com/DioryMe/ai-diory/main/START.md
 ```
 
-The AI asks where you want your Diory folder, for example in Google Drive or on your computer, and does the rest. If it asks for permission to save files, accept.
+The AI asks you to connect Google Drive, if it isn't connected, and does the rest. In Claude it ends with a link to your own Diory browser. If you want another place, such as a folder on your computer, say so. If it asks for permission to save files, accept.
 
-**Share Diory:** send the same message to a friend, with your name at the end.
+**Share Diory:** send the same message to a friend, with a picture of your shared memories if you like, and ask them to give both to their AI.
 
 ## How to use
 
