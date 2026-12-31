@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="20">
+<meta name="diory-version" content="21">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links or network of people. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1439,7 +1439,8 @@ function draw(c,z,dp){
   const line=(l,col,w)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=at.get(a),q=at.get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
   const s=shown(),hit=e=>only&&!focus&&s.has(e[0])&&s.has(e[1])&&(!folk||!pairs.size||pairs.has(key2(...e))),r0=Math.max(1.6,Math.min(7,.09/z));
   const lines=(l,col,w)=>{if(!folk)return line(l,col,w);const m=new Map();for(const e of l){const n=ties.get(key2(...e))||0,k=w+(n>1)+(n>3)*1.5+(n>8)*2;m.has(k)?m.get(k).push(e):m.set(k,[e])}for(const [k,l] of m)line(l,k>w?c.near:col,k)};
-  (focus||only?line:lines)(focus?E.filter(e=>!e.includes(focus)):E,c.line,1);if(only&&!focus)lines(E.filter(hit),c.near,1.6);if(focus)lines(E.filter(e=>e.includes(focus)&&at.has(e[0])&&spots.has(e[0]===focus?e[1]:e[0])),c.near,2);
+  const own=folk&&N.has(opt('me'))&&opt('me'),L=own&&!focus?E.filter(e=>e.includes(own)):E;   // among people only the lines of the one in the middle are drawn
+  if(!folk||!focus)(only?line:lines)(focus?L.filter(e=>!e.includes(focus)):L,own&&!only?c.near:c.line,1);if(only&&!focus)lines(L.filter(hit),c.near,1.6);if(focus)lines(E.filter(e=>e.includes(focus)&&at.has(e[0])&&spots.has(e[0]===focus?e[1]:e[0])),c.near,2);
   if(folk&&!N.size&&allRead){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText('No people yet. Press + to add one.',W/2,H/2)}
   for(const on of[false,true]){cx.fillStyle=on?c.dot:c.dim;cx.beginPath();for(const n of N.values()){if((focus?false:bright(n))!==on||focus&&(n.id===focus||spots.has(n.id)))continue;const [x,y]=at.get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*(only&&on?1.4:1);cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}
 }
