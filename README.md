@@ -35,7 +35,7 @@ Just talk to your AI, in any language.
 
 ## Your data
 
-Your memories stay in your own Diory folder. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, the id of your own diory, the color and style of the drawings and the view you used last.
+Your memories stay in your own Diory folder. Diory reads nothing else in your storage. To save a photo or a document, attach it to the chat. Diory shares nothing unless you ask. The AI you use processes the memories a conversation needs. The browser page writes only when you accept what it shows, and keeps nothing but a private index of ids and links, the id of your own diory, the color and style of the drawings and the view you used last.
 
 ## What is here
 
