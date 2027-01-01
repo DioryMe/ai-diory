@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="37">
+<meta name="diory-version" content="38">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -103,7 +103,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.cell{width:calc(var(--u)*.92);height:calc(var(--u)*1.2);margin:calc(var(--u)*.04);border-radius:calc(var(--u)*.16);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.03);padding:calc(var(--u)*.07) 0 0;font-size:calc(var(--u)*.27);line-height:1.15;background:light-dark(#fff,#365342)}
 .d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
 .d.pill img{flex:none}.d.entry{display:flex;height:88px;margin:0;padding:12px}.d.entry .mk{margin-top:4px;font-size:14px}.d.entry small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d.entry b{font-size:16px}
-.d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1 .mk{margin-top:2px;font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
+.d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1 .line{display:flex;align-items:center;gap:12px}.d.date1 .mk{font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
 .d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
 @media(max-width:480px){#nav{gap:3px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}.onstage #back:not([hidden])~#update{display:none}}
@@ -1294,7 +1294,7 @@ function read(){
   for(const i of graph().out.keys())if(/^\d{4}(-|$)/.test(i))y.add(i.slice(0,4));
   for(const d of known.values()){if(isDate(d.id)||d.id==='/')continue;const s=dates(d);if(!s)continue;y.add(s[0].slice(0,4));if(many(d))y.add(s[1].slice(0,4));if(only&&!only.has(d.id))continue;
     const k=s[0],to=k.length===10?days:loose;if(k.length===10&&+k.slice(8)>len(...ym(k)))continue;to.has(k)?to.get(k).push(d):to.set(k,[d])}
-  // A day shows the same as when it is opened, and a month and a year count theirs and those of their days: its own links and the diories that link to it. One of many days is only on its first. A search, and a day without a file, shows what has that date
+  // A day shows the same as when it is opened, and a month in the view of the year counts its own and those of its days: its own links and the diories that link to it. One of many days is only on its first. A search, and a day without a file, shows what has that date
   parts=new Map();if(!only)for(const d of known.values())if(isDate(d.id)){
     const l=[['Memories',ownOf(d)],['Stories',linked(d.id).filter(x=>!many(x)||dates(x)[0]===d.id)]].map(([t,x])=>[t,x.filter(d=>!isDate(d.id))]).filter(p=>p[1].length);
     if(d.id.length<10){if(l.length){loose.set(d.id,[...new Set(l.flatMap(p=>p[1]))]);y.add(d.id.slice(0,4))}else loose.delete(d.id);continue}
@@ -1337,17 +1337,17 @@ const dated=k=>{read();return(k.length===10?days.get(k)||[]:k.length===7?[...(lo
 const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
 const lists=l=>!!only&&new Set(l).size>1;
 // A year, a month and a day are diories too: this is their card. In a search it opens what was found there
-// The name of a day or a month, above what it has
-const sum=n=>{const e=el('span','mk'),s=el('span');e.hidden=!n;e.setAttribute('role','img');e.title=`${n} ${n===1?'memory':'memories'}`;e.setAttribute('aria-label',e.title);s.append(sign('Memories'),String(n));e.append(s);return e};   // how many there are under a month or a year, each once
+// The name of a day or a month, above what it has. A press opens the diory itself, so it has the diory's own numbers. What leads a level down has the number of all that is under it
 function title(k,l){
   const month=k.length===7;
   const d=known.get(k),e=el('button','d date1'+(month?' month':' wide')+(k===today()?' now':'')),p=d&&img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}
 const found=only&&l.length?`${l.length} found`:'',now=k===today();
-  w.append(el('b','',nameOf(k)),month?found?el('small','',found):sum(l.length):el('small','',[new Date(k+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'}),now&&'today',found].filter(Boolean).join(', ')));e.append(w);
+const line=el('span','line'),t=[!month&&new Date(k+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'}),now&&'today',found].filter(Boolean).join(', ');
+  if(t)line.append(el('small','',t));if(!found)line.append(marks(k));w.append(el('b','',nameOf(k)),line);e.append(w);
   e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
 }
 function own(k,l){
-  const d=known.get(k),e=mini(d||{id:k},l.length||'',nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
+  const d=known.get(k),e=mini(d||{id:k},only?l.length||'':null,nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
 }
 function cards(){
   read();const L=level(),z=me.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<me.v.x+w&&x+a>me.v.x-w&&y<me.v.y+h&&y+b>me.v.y-h;
