@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="41">
+<meta name="diory-version" content="42">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1280,8 +1280,8 @@ const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,ym=k=>k.split('-').slice(0,2).map(
 const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
 const many=d=>{const s=dates(d),n=s&&s[1]?.length===10&&s[0].length===10?(Date.parse(s[1])-Date.parse(s[0]))/864e5:0;return n>0&&n<93?n:0};   // how many days after the first, up to about three months
-// How near each level is: the width of a day on the screen
-const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(30,Math.min(608/7,(W-32)/7,(H-178)/(HEAD+6*CH))):Math.max(9,Math.min(24,W*.96/YW,(H-178)/(YH-2)));
+// How near each level is: the width of a day on the screen. On a wide screen a month of five weeks fills the height
+const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(W<600?30:40,W<600?Math.min((W-32)/7,(H-178)/(HEAD+6*CH)):Math.min(104,(W-32)/7,(H-242)/(5*CH))):Math.max(9,Math.min(24,W*.96/YW,(H-178)/(YH-2)));
 const yearGap=()=>Math.max(8,84-TOPY*width('year'));   // the name of a year needs this much room over it
 const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':'year'};
 const part=(a,b)=>{if(!me.v)return 0;const k=Math.max(0,Math.min(1,(Math.log(1/me.v.z/width(a))/Math.log(width(b)/width(a))-.08)/.84));return k*k*(3-2*k)};
@@ -1377,7 +1377,7 @@ function draw(c,z,dp){
     if(L==='year'&&!made.has('s'+k0))text(months[m-1].slice(0,3),X+3.5*u,Y+1.05*u,Math.min(15,u*1.1),c.soft);
     if(L==='month')WD.forEach((w,i)=>text(w,X+(i+.5)*u,Y+HEAD*u-11,Math.min(13,u*.3),c.soft));
     for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),n=days.get(k);if(n2&&at0.has(k))continue;const [x,t]=px(cell(k));if(x>W||t>H||x+u<0||t+CH*u<0)continue;
-      cx.fillStyle=n?c.full:c.cell;box(x,t,u*(CH-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.min(17,u*.3),c.ink,k===now?700:500)}}
+      cx.fillStyle=n?c.full:c.cell;box(x,t,u*(CH-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.max(u*.27,Math.min(17,u*.3)),c.ink,k===now?700:500)}}
   cx.globalAlpha=1;
   if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(CH-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.globalAlpha=1-n2;cx.fillStyle=c.cell;box(x,t,h,k)}
   cx.globalAlpha=1;
