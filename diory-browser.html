@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="52">
+<meta name="diory-version" content="53">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -418,7 +418,11 @@ function above(id){
   const p=id.split('-');return['/',...p.slice(1).map((x,n)=>p.slice(0,n+1).join('-'))];
 }
 const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/),t=i.match(/^\d{4}-(\d\d)-(\d\d)$/);return m?months[m[1]-1]:t?`${+t[2]} ${months[t[1]-1].slice(0,3)}`:i==='/'?'Diory':nameOf(i)};
-const path=id=>steps([...above(id).filter(i=>known.has(i)).map(i=>[short(i),()=>open({id:i})]),[short(id)]]);
+// Every diory has one place, so there is one path to it from Diory, and each in it links to the next. The id tells the place: the nearest upper diory that links to it. When that link is missing, it is the nearest upper one
+function way(id){
+  const g=graph(),w=[];for(let i=id;;w.unshift(i)){const l=above(i).filter(x=>known.has(x)||g.out.has(x));i=l.findLast(x=>g.out.get(x)?.has(i))??l.at(-1);if(!i)return w}
+}
+const path=id=>steps([...way(id).map(i=>[short(i),()=>open({id:i})]),[short(id)]]);
 // The same path in every view: [name, what a press does], the last is where the person is. When there is no room, the first ones are left out and … leads to the nearest of them
 function steps(l){
   const n=el('nav','path'),box=el('div');n.setAttribute('aria-label','Path');n.append(box);const step=(t,go)=>{const b=el('button','',t),i=el('i','','›');b.type='button';b.onclick=go;i.ariaHidden='true';return[b,i]};
@@ -1258,7 +1262,7 @@ const home=d=>places().find(p=>p.id===d.id)||places().reverse().find(p=>where(p)
 const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',day:DAY,night:NIGHT,draw,all,goal,cards,own,inside:d=>{const l=[],go=d=>{l.push(d);for(const k of inner(d))go(k)};go(d);return l},has:d=>places().includes(d),
   key:()=>String(me.v.z<=100),
   path(){const t=tree(),up=d=>t.find(p=>p.d===d)?.up,line=d=>d?[...line(up(d)),d]:[],l=pins.filter(p=>p.on&&p.both).map(p=>({w:line(known.get(p.id)),n:Math.hypot(p.at[0]-me.v.x,p.at[1]-me.v.y)})).sort((a,b)=>b.w.length-a.w.length||a.n-b.n)[0];   // the place that the map is near, the innermost
-    return[['Places',whole1],...(l?.w||[]).map(d=>[head(d),()=>{const a=where(d);kept=true;if(a)fly(spot(d,a))}])]},
+    return[['Diory',whole1],[nameOf('places'),whole1],...(l?.w||[]).map(d=>[head(d),()=>{const a=where(d);kept=true;if(a)fly(spot(d,a))}])]},
   limits:()=>D?.home&&all().z<6000?[.8,20000,-2e7,2e7,-1.5e7,1e7]:[.8,120000,-2e7,2e7,-1.5e7,1e7],
   count:ids=>{const l=inview().filter(where);return ids?ids.filter(i=>l.some(p=>p.id===i||shown(p.id).some(d=>d.id===i))).length:l.length},
   at:d=>{const p=home(d),a=p?where(p):point(d);return a?()=>goTo(me,()=>p?spot(p,a):{x:a[0],y:a[1],z:16}):null},
@@ -1400,7 +1404,7 @@ const goal=()=>{ // what was searched: one day, one month, or more
   hold(...a);const v=month(...a),low=Math.max(0,...[...days.keys()].map(k=>cell(k,inGrid)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;fly(v)};
 const newest=()=>{const l=[...days.keys()].sort();return l.filter(k=>k<=today()).pop()||l[0]||today()};
 const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,night:NIGHT,draw,cards,goal,step,dated,
-  path(){read();const r=middle();if(!r)return[['Calendar']];const [y,m]=r.length===2?r:ym(r),l=[[String(y),()=>{holdMiddle();kept=true;fly(year(y))}]];if(level()!=='year')l.push([months[m-1],()=>toMonth(y,m)]);if(r.length!==2)l.push([String(+r.slice(8))]);return l},
+  path(){read();const r=middle();if(!r)return[['Diory']];const [y,m]=r.length===2?r:ym(r),years=()=>{holdMiddle();kept=true;fly(year(y))},l=[['Diory',years],[String(y),years]];if(level()!=='year')l.push([months[m-1],()=>toMonth(y,m)]);if(r.length!==2)l.push([String(+r.slice(8))]);return l},
   scroll:()=>true,out:()=>{const L=level();return L==='day'?'Months':L==='month'?'Years':''},
   start(){read();const k=newest();hold(...ym(k),k);return month(...ym(k))},all(){return this.start()},
   snap(z0){const L=LV.indexOf(level()),was=LV.indexOf(lev0(z0)),k=z0/me.v.z,i=L!==was?L:Math.max(0,Math.min(2,was+(k>1.2?1:k<.83?-1:0)));const r=middle();if(!r)return;const [y,m]=r.length===2?r:ym(r);   // after a pinch: the level that is meant
@@ -1543,7 +1547,7 @@ const me=scene({label:{graph:'Graph of the diories and their links',people:'The 
   start(){read();return me.all()},
   goal(){read();const l=found();choose(l.length===1?l[0]:null);cancelAnimationFrame(raf);me.v=me.all();me.still=true},
   reset(){choose(null)},
-  path:()=>(read(),[['Diory',whole1],...(focus&&focus!=='/'?[...above(focus),focus]:[]).filter(i=>i!=='/'&&N.has(i)).map(i=>[short(i),()=>go(i)])]),
+  path:()=>(read(),[['Diory',whole1],...(focus&&focus!=='/'?[...way(focus),focus]:[]).filter(i=>i!=='/'&&N.has(i)).map(i=>[short(i),()=>go(i)])]),
   key:()=>[focus,skip,Math.round(Math.log2(S.v.z)*2),Math.round(S.v.x/(W*S.v.z*.4)),Math.round(S.v.y/(H*S.v.z*.4)),N.size].join(),
   limits(){read();return[Z*.7,Math.max(Z*2,me.all().z*1.4),-size,size,-size-2,size+2]},
   count:ids=>{read();return ids?found().length:mine()?.size??N.size},
