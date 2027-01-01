@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="63">
+<meta name="diory-version" content="64">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -54,6 +54,7 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 .src a{color:var(--soft);padding:10px 0}
 /* The file itself: one quiet line at the end */
 .foot{border-top:1px solid var(--line);margin:16px 0 -10px;font-size:13px;color:var(--soft)}.foot .src{float:inline-end;border:0;margin:0;padding:0;font-size:13px;justify-content:end;max-width:65%}.foot .src a{padding:12px 0}.foot details{border:0;margin:0}.foot summary{font-weight:400;padding:12px 0}.foot .text{clear:both}.foot .text pre{font-size:12px}
+.fold .row{position:relative}.fold .row::before,.d.entry::before{content:"";position:absolute;inset:14px auto 14px 0;width:0;border-inline-start:3px solid var(--on);opacity:.45}.fold.to .row::before,.d.entry.to::before{border-inline-start-style:dashed}
 .row{display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:12px;margin-bottom:10px;min-height:72px}
 @media(hover:hover){.row:hover b{color:var(--hot)}}
 .row img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
@@ -516,7 +517,7 @@ const folds=new Map();
 function fold(lists){
   const s=document.createDocumentFragment();
   lists.filter(([,l])=>l.length).forEach(([title,l],n)=>{
-    const d=el('details','fold'),h=el('summary'),r=rows(title,l),t=r.querySelector('h2');
+    const d=el('details','fold'+(title==='Stories'?' to':'')),h=el('summary'),r=rows(title,l),t=r.querySelector('h2');
     if(MARK[title])h.append(sign(title));h.append(t,el('small','',r.querySelectorAll('.row').length));h.onclick=()=>folds.set(title,!d.open);
     d.open=folds.get(title)??n===0;d.append(h,r);s.append(d)});
   return s;
@@ -1361,16 +1362,18 @@ return me;
 const calendar=(()=>{
 const DAY={ground:'#8fbc8f',cell:'#a9cda6',full:'#ffffff',ink:'#1b2a24',soft:'#3f5a4a',line:'#c43400'};
 const NIGHT={ground:'#12241a',cell:'#1a2f23',full:'#5f8a70',ink:'#eef4ef',soft:'#a9bab0',line:'#ff8a5c'};
-const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,TOPY=5,LV=['years','year','month','day'];   // a day's height, the room for a month's name, a month, a year
+const CH=1.4,CE=.74,CY=1.04,HEAD=2.5,MW=8,MH=HEAD+6*CY+.4,MX=12,TOPY=5,LV=['years','year','month','day'];   // the height of a week that has something and of an empty one, and that of a week in the view of the year. The room for a month's name, a month, and the most that a month needs, a year
 let COLS,YW,YH;const cols=n=>{COLS=n;YW=n*MW-1;YH=12/n*MH+TOPY+2};cols(3);   // the months beside each other in a year
 const WD='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
 let rev0=-1,days,parts,loose,yrs,rows,pin=null,pinDay='',dims='',lev='month',tops=new Map(),at0=new Map(),made=new Map(),full1=[],off=0;   // days: day -> its diories, parts: day -> the same as Memories and Stories, loose: month or year -> diories without a day, rows: the days that have something, tops, at0: how far down a month and a day are, made: the small cards that are ready, full1: the years that have something, off: how many empty ones are passed above the one that stays in its place
 const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,ym=k=>k.split('-').slice(0,2).map(Number),len=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(y,m)=>(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;   // months are 1 to 12, weeks start on Monday
+// In the months a week is as high as what it has needs, and a name takes only its own room. In the year all weeks are alike
+let wk=new Map();const headM=()=>100/width('month'),head1=(k=stacked())=>HEAD+(headM()-HEAD)*k,rowAt=(y,m,r,k=stacked())=>{const a=wk.get(y*12+m);return r*CY+((a?a[r]:r*CH)-r*CY)*k},rowH=(y,m,r)=>rowAt(y,m,r+1)-rowAt(y,m,r);   // wk: where the weeks of a month begin
 const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
 const many=d=>{const s=dates(d),n=s&&s[1]?.length===10&&s[0].length===10?(Date.parse(s[1])-Date.parse(s[0]))/864e5:0;return n>0&&n<93?n:0};   // how many days after the first, up to about three months
 // How near each level is: the width of a day on the screen. On a wide screen a month of five weeks fills the height
-const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(W<600?30:40,W<600?Math.min((W-32)/7,(H-216)/(HEAD+6*CH)):Math.min(104,(W-32)/7,(H-280)/(5*CH))):l==='years'?76/YH:Math.max(9,Math.min(24,W*.96/YW,(H-216)/(YH-2)));
+const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(W<600?30:40,W<600?Math.min((W-32)/7,(H-216)/(2.4+6*CH)):Math.min(104,(W-32)/7,(H-280)/(5*CH))):l==='years'?76/YH:Math.max(9,Math.min(30,W*.96/YW,(H-216)/(YH-2)));
 const yearGap=()=>Math.max(8,84-TOPY*width('year'));   // the name of a year needs this much room over it
 const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':u>Math.sqrt(width('year')*width('years'))?'year':'years'};
 const part=(a,b)=>{if(!me.v)return 0;const k=Math.max(0,Math.min(1,(Math.log(1/me.v.z/width(a))/Math.log(width(b)/width(a))-.08)/.84));return k*k*(3-2*k)};
@@ -1380,7 +1383,7 @@ const TITLE=66,PART=44,ROW=98,GAP=34;   // the heights of a day's name, a headin
 const tall=k=>TITLE+(parts.get(k)||[]).reduce((n,[t,l])=>n+PART+(isOpen(k,t)?l.length*ROW:0),0);
 function turnOver(k,t){const a=dayAt(k)[1],y=me.v.y;folds.set(k+t,!isOpen(k,t));rev0=-1;read();me.v.y=y+dayAt(k)[1]-a;full=null;clamp();redraw()}   // the day that was pressed stays where it is
 function read(){
-  let turned=0;const size=W+'x'+H;if(dims!==size){dims=size;
+  let turned=0;const size=W+'x'+H;if(dims!==size){dims=size;if(yrs)rev0=-1;
     const n=W<600?3:Math.min((W*.96+1)/(4*MW),(H-216)/(3*MH+TOPY))>Math.min((W*.96+1)/(6*MW),(H-216)/(2*MH+TOPY))?4:6;   // three on a phone, and on a wider screen four or six, whichever makes the months larger
     if(n!==COLS){const r=me.v&&yrs&&middle(),o=r&&place(r);cols(n);if(r&&(lev==='year'||lev==='years'))turned=r[0];else if(r){const p=place(r);me.v.x+=p[0]-o[0];me.v.y+=p[1]-o[1]}}
     if(me.v){me.v=turned?lev==='years'?years(turned):year(turned):{...me.v,z:1/width(lev)};full=null;redraw()}}
@@ -1396,7 +1399,7 @@ function read(){
   for(const [k,l] of days)if(!parts.has(k))parts.set(k,[['Memories',l]]);
   for(const l of [...days.values(),...[...parts.values()].flatMap(p=>p.map(x=>x[1]))])l.sort((a,b)=>sortKey(b).localeCompare(sortKey(a)));   // the same order as in every list
   yrs=[...y].map(Number).sort((a,b)=>a-b);tops.clear();at0.clear();let n=0;
-  for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,n);n+=HEAD+weeks(Y,m)*CH+.7}
+  wk.clear();for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,n);const a=[0],f=lead(Y,m),e=len(Y,m);for(let r=0;r<weeks(Y,m);r++){let has=false;for(let d=Math.max(1,r*7-f+1);d<=Math.min(e,r*7-f+7);d++)has||=days.has(iso(Y,m,d));a.push(a[r]+(has?CH:CE))}wk.set(Y*12+m,a);n+=headM()+a.at(-1)+.3}
   rows=[...new Set([...days.keys(),...(only?[]:[today()])])].sort();n=0;for(const k of rows){at0.set(k,n);n+=tall(k)+GAP}
   full1=yrs.filter(y=>inYear(y).length);if(!full1.length)full1=yrs.slice(-1);
   if(pin&&!yrs.includes(pin[0]))pin=null;if(pinDay&&!at0.has(pinDay))pinDay=closest(pinDay);
@@ -1406,7 +1409,7 @@ const closest=k=>rows.length?rows.reduce((a,b)=>Math.abs(Date.parse(b)-Date.pars
 const inGrid=(y,m)=>[(m-1)%COLS*MW,yrs.indexOf(y)*YH+TOPY+Math.floor((m-1)/COLS)*MH];
 const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 const monthAt=(y,m)=>{const a=inGrid(y,m),k=stacked();if(!k)return a;const p=inGrid(...pin);return mix(a,[p[0],p[1]+tops.get(y*12+m)-tops.get(pin[0]*12+pin[1])],k)};
-const cell=(k,f=monthAt)=>{const [y,m]=ym(k),[x,t]=f(y,m),i=lead(y,m)+ +k.slice(8)-1;return[x+i%7,t+HEAD+Math.floor(i/7)*CH]};
+const cell=(k,f=monthAt)=>{const [y,m]=ym(k),[x,t]=f(y,m),i=lead(y,m)+ +k.slice(8)-1,s=f===inGrid?1:stacked();return[x+i%7,t+head1(s)+rowAt(y,m,Math.floor(i/7),s)]},weekH=k=>{const [y,m]=ym(k);return rowH(y,m,Math.floor((lead(y,m)+ +k.slice(8)-1)/7))};
 const dayAt=k=>{const a=cell(k),n=listed();if(!n||!at0.has(k))return a;const p=cell(pinDay);return mix(a,[p[0],p[1]+(at0.get(k)-at0.get(pinDay))/width('day')],n)};
 const inList=y=>full1.reduce((a,b,i)=>Math.abs(b-y)<Math.abs(full1[a]-y)?i:a,0),yearTop=y=>(inList(y)+off)*YH;
 const holdYear=y=>{const o=yrs.indexOf(y)-inList(y);if(me.v&&level()==='years')me.v.y+=(o-off)*YH;off=o};   // the same for a year, when it opens or closes
@@ -1415,7 +1418,7 @@ const place=r=>level()==='years'?[0,yearTop(r[0])]:r.length===2?monthAt(...r):da
 function middle(){const {x,y,z}=me.v,L=level();let best=null,n=1e9;
   if(L==='day'&&rows.length){const t=y-(H/2-TOP()-40)*z;for(const k of rows){const a=dayAt(k)[1],h=(tall(k)+GAP)*z,d=t<a?a-t:t>a+h?t-a-h:0;if(d<n){n=d;best=k}}return best}
   if(L==='years'){const [a,b]=ends(),Y=a===b&&pin?full1[inList(pin[0])]:full1[Math.max(0,Math.min(full1.length-1,Math.floor((y+up()*z)/YH-off)))];return[Y,pin?.[0]===Y?pin[1]:1]}
-  for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+(HEAD+weeks(Y,m)*CH)/2-y-up()*z);if(d<n){n=d;best=[Y,m]}}return best}
+  for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+(head1()+rowAt(Y,m,weeks(Y,m)))/2-y-up()*z);if(d<n){n=d;best=[Y,m]}}return best}
 function hold(y,m,k=pinDay){ // from now on this month and day stay in their places. Nothing moves on the screen
   k=k&&at0.has(k)?k:rows.length?closest(k||iso(y,m,15)):'';if(k&&listed())[y,m]=ym(k);if(pin&&pin[0]===y&&pin[1]===m&&pinDay===k)return;
   const c=me.v&&middle(),o=c&&place(c);pin=[y,m];pinDay=k;if(c){const n=place(c);me.v.x+=n[0]-o[0];me.v.y+=n[1]-o[1]}}
@@ -1424,7 +1427,7 @@ const inMonth=k=>[...new Set(rows.filter(d=>d.startsWith(k)).flatMap(d=>days.get
 const inYear=y=>[...new Set([...(loose.get(String(y))||[]),...[1,2,3,4,5,6,7,8,9,10,11,12].flatMap(m=>{const k=iso(y,m,1).slice(0,7);return[...(loose.get(k)||[]),...inMonth(k)]})])];
 // The views of the levels: the years, or the year, the month or the day is at the top
 const view=(x,t,l,gap)=>{const z=1/width(l);return{x,y:t+(H/2-TOP()-gap)*z,z}};
-const year=y=>view(YW/2,yrs.indexOf(y)*YH,'year',yearGap()),month=(y,m)=>{const [x,t]=inGrid(y,m);return view(x+3.5,t+HEAD,'month',90)},dayview=k=>{const [x,t]=cell(k,inGrid);return view(x+.5,t,'day',6)};
+const year=y=>view(YW/2,yrs.indexOf(y)*YH,'year',yearGap()),month=(y,m)=>{const [x,t]=inGrid(y,m);return view(x+3.5,t+headM(),'month',90)},dayview=k=>{const [x,t]=cell(k,inGrid);return view(x+.5,t,'day',6)};
 const ends=()=>{const z=1/width('years'),a=off*YH+(H/2-TOP()-6)*z;return[a,Math.max(a,(off+full1.length)*YH-(H/2-LOW)*z)]},years=y=>{const z=1/width('years'),[a,b]=ends();return{x:YW/2,y:Math.max(a,Math.min(b,yearTop(y)+YH/2-up()*z)),z}};
 const toYear=y=>{holdYear(y);holdMiddle();kept=true;fly(year(y))},toYears=y=>{holdYear(y);holdMiddle();kept=true;fly(years(y))},toMonth=(y,m)=>{hold(y,m);kept=true;fly(month(y,m))},toDay=k=>{hold(...ym(k),k);kept=true;fly(dayview(k))};
 function step(n){ // one level nearer or farther
@@ -1451,15 +1454,15 @@ function cards(){
       if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,list:lists(l),dy:2,h:56},()=>title(k,l));
       let o=TITLE;const still=listed()===1,row=(id,name,h,make)=>{const y=t+o/width('day');if(see(x,y,1,h*z))put(id,still?[x+.5,y]:at,{name,h,dy:still?0:o,...(h<48&&{list:true})},make);o+=h<48?PART:ROW};
       for(const [T,l] of parts.get(k)||[]){const open1=isOpen(k,T);row('t'+k+T,T,36,()=>{const e=el('button','d wide part');e.type='button';e.setAttribute('aria-expanded',String(open1));e.append(sign(T),el('b','',T),el('small','',l.length));e.onclick=()=>turnOver(k,T);return e});
-      if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),88,()=>{const e=el('button','d wide entry row'),p=img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}w.append(el('b','',head(d)));if(many(d)){w.append(el('small','',when(d)));w.firstChild.style.webkitLineClamp=1}w.append(marks(d.id));e.append(w);e.onclick=()=>open({id:d.id});return e}))}}
+      if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),88,()=>{const e=el('button','d wide entry row'+(T==='Stories'?' to':'')),p=img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}w.append(el('b','',head(d)));if(many(d)){w.append(el('small','',when(d)));w.firstChild.style.webkitLineClamp=1}w.append(marks(d.id));e.append(w);e.onclick=()=>open({id:d.id});return e}))}}
     return out}
   const k=part('years','year'),u=1/z,name={dx:(1-k)*(YW*u-width('day'))/2+.001,dy:(TOPY*u-78)*k,h:56};   // between the two levels a name moves to its place over the months
   if(L==='years'){for(const y of full1){const t=yearTop(y),l=inYear(y),n=String(y);if(see(0,t,YW,YH))put('Y'+y,[0,t],{name:n,to:()=>year(y),...name},()=>title(n,l,()=>toYear(y)))}return out}
   for(const y of yrs){
     if(L==='year'){const t=yrs.indexOf(y)*YH;if(see(0,t-3,YW,TOPY+3)){const l=inYear(y),n=String(y);put('y'+y,[0,t],{name:n,list:lists(l),...name},()=>title(n,l));}}
-    for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MH))continue;const k=iso(y,m,1).slice(0,7),l=[...new Set([...(loose.get(k)||[]),...inMonth(k)])],n=day(k);
+    for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MX))continue;const k=iso(y,m,1).slice(0,7),l=[...new Set([...(loose.get(k)||[]),...inMonth(k)])],n=day(k);
       if(L==='year'){if(l.length)put('s'+k,[a+3.5,b+.9],{name:n,to:()=>month(y,m),dy:-15,h:34},()=>{const e=mini({id:''},l.length,months[m-1].slice(0,3),' tiny');e.onclick=()=>toMonth(y,m);return e});continue}
-      put('m'+k,[a,b+HEAD],{name:n,list:lists(l),dx:.001,dy:-82,h:56},()=>title(k,l));
+      put('m'+k,[a,b+head1()],{name:n,list:lists(l),dx:.001,dy:-82,h:56},()=>title(k,l));
       for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),l=days.get(k);if(!l)continue;const at=dayAt(k),n=day(k);if(!see(...at,1,CH))continue;
         put('c'+k,at,{name:n,to:()=>dayview(k),dx:.001},()=>{const e=el('button','d cell'+(k===today()?' now':''));e.type='button';e.setAttribute('aria-label',`${n}, ${l.length}`);e.append(el('b','',d));const p=l.map(d=>img(d)).find(Boolean);if(p){p.draggable=false;e.append(p)}e.append(el('small','',l.length>1?l.length:''));e.onclick=()=>toDay(k);return e})}
     }}
@@ -1470,20 +1473,20 @@ function draw(c,z,dp){
   const text=(t,x,y,size,col,w=600)=>{cx.font=`${w} ${size}px Inter,system-ui,sans-serif`;cx.fillStyle=col;cx.fillText(t,x,y)},g=u*.04,r=Math.min(14,u*.16);
   const box=(x,t,h,k)=>{cx.beginPath();cx.roundRect(x+g,t+g,u-2*g,h-2*g,r);cx.fill();if(k===now){cx.strokeStyle=c.line;cx.lineWidth=Math.min(3,u*.05+.8);cx.stroke()}};
   const seen=part('years','year');   // the days are not seen where only the years are
-  if(n2<1&&seen)for(const y of yrs)for(let m=1;m<13;m++){const [X,Y]=px(monthAt(y,m));if(X>W||Y>H||X+7*u<0||Y+MH*u<0)continue;const k0=iso(y,m,1).slice(0,7);cx.globalAlpha=(1-n2)*seen;
+  if(n2<1&&seen)for(const y of yrs)for(let m=1;m<13;m++){const [X,Y]=px(monthAt(y,m));if(X>W||Y>H||X+7*u<0||Y+MX*u<0)continue;const k0=iso(y,m,1).slice(0,7);cx.globalAlpha=(1-n2)*seen;
     if(L==='year'&&!made.has('s'+k0))text(months[m-1].slice(0,3),X+3.5*u,Y+1.05*u,Math.min(15,u*1.1),c.soft);
-    if(L==='month')WD.forEach((w,i)=>text(w,X+(i+.5)*u,Y+HEAD*u-11,Math.min(13,u*.3),c.soft));
+    if(L==='month')WD.forEach((w,i)=>text(w,X+(i+.5)*u,Y+head1()*u-11,Math.min(13,u*.3),c.soft));
     for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),n=days.get(k);if(n2&&at0.has(k))continue;const [x,t]=px(cell(k));if(x>W||t>H||x+u<0||t+CH*u<0)continue;
-      cx.fillStyle=n?c.full:c.cell;box(x,t,u*(CH-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.max(u*.27,Math.min(17,u*.3)),c.ink,k===now?700:500)}}
+      cx.fillStyle=n?c.full:c.cell;box(x,t,u*(weekH(k)-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.max(u*.27,Math.min(17,u*.3)),c.ink,k===now?700:500)}}
   cx.globalAlpha=1;
-  if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(CH-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.globalAlpha=1-n2;cx.fillStyle=c.cell;box(x,t,h,k)}
+  if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(weekH(k)-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.globalAlpha=1-n2;cx.fillStyle=c.cell;box(x,t,h,k)}
   cx.globalAlpha=seen;
   if(L!=='day'&&!n2&&seen){cx.fillStyle=c.soft;for(const d of new Set([...days.values()].flat())){if(!many(d))continue;const [a,b]=dates(d);   // a diory of many days, such as a trip: it is on its first day, and a thin line is under all its days
-    for(let t=Date.parse(a+'T12:00:00Z');;t+=864e5){const k=new Date(t).toISOString().slice(0,10);if(k>b||!yrs.includes(+k.slice(0,4)))break;const [x,y]=px(cell(k));if(x<W&&x+u>0&&y<H&&y+CH*u>0)cx.fillRect(x+(k===a?u*.08:-1),y+u*(CH-.1),u*(k===a||k===b?.92:1)+(k===a?0:1),Math.max(1.5,Math.min(4,u*.05)))}}}
+    for(let t=Date.parse(a+'T12:00:00Z');;t+=864e5){const k=new Date(t).toISOString().slice(0,10);if(k>b||!yrs.includes(+k.slice(0,4)))break;const [x,y]=px(cell(k));if(x<W&&x+u>0&&y<H&&y+CH*u>0)cx.fillRect(x+(k===a?u*.08:-1),y+u*(weekH(k)-.1),u*(k===a||k===b?.92:1)+(k===a?0:1),Math.max(1.5,Math.min(4,u*.05)))}}}
   cx.globalAlpha=1;
 }
 // A press on a month that has no card
-cv.addEventListener('click',e=>{if(S!==me||moved||level()!=='year')return;for(const y of yrs)for(let m=1;m<13;m++){const [x,t]=px(monthAt(y,m)),u=1/me.v.z;if(e.clientX>x&&e.clientX<x+7*u&&e.clientY>t&&e.clientY<t+(HEAD+6*CH)*u)return toMonth(y,m)}});
+cv.addEventListener('click',e=>{if(S!==me||moved||level()!=='year')return;for(const y of yrs)for(let m=1;m<13;m++){const [x,t]=px(monthAt(y,m)),u=1/me.v.z;if(e.clientX>x&&e.clientX<x+7*u&&e.clientY>t&&e.clientY<t+(HEAD+6*CY)*u)return toMonth(y,m)}});
 const goal=()=>{ // what was searched: one day, one month, or more
   read();const m=[...new Set([...[...days.keys()].map(k=>k.slice(0,7)),...[...loose.keys()].map(k=>k.length>4?k:k+'-01')])].sort();if(!m.length)return;
   if(days.size===1&&!loose.size){const k=[...days.keys()][0];hold(...ym(k),k);return fly(dayview(k))}
@@ -1507,7 +1510,7 @@ const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,n
   limits(){read();holdMiddle();const z=[1/width('day'),1/width('years')],L=level(),h=H*me.v.z,c=stacked(),n=listed(),lim=(x,a,b,gap)=>{const lo=a+(H/2-TOP()-gap)*me.v.z;return[...z,x,x,lo,Math.max(lo,b-(H/2-LOW)*me.v.z)]};
     if(L==='years')return lim(YW/2,off*YH,(off+full1.length)*YH,6);
     if(n===1&&rows.length){const e=rows.at(-1);return lim(cell(pinDay)[0]+.5,dayAt(rows[0])[1],dayAt(e)[1]+tall(e)*me.v.z,6)}
-    if(c===1&&!n){const e=yrs.at(-1),a=monthAt(yrs[0],1);return lim(a[0]+3.5,a[1]+HEAD,monthAt(e,12)[1]+HEAD+weeks(e,12)*CH,90)}
+    if(c===1&&!n){const e=yrs.at(-1),a=monthAt(yrs[0],1);return lim(a[0]+3.5,a[1]+head1(),monthAt(e,12)[1]+head1()+rowAt(e,12,weeks(e,12)),90)}
     if(!c)return lim(YW/2,0,yrs.length*YH-2,yearGap());return[...z,-9e9,9e9,-9e9,9e9]},
   count:ids=>{read();return ids?ids.filter(i=>{const d=known.get(i);return d&&!isDate(i)&&dates(d)}).length:days.size},
   at:d=>{const s=isDate(d.id)?[d.id]:dates(d);if(!s||d.id==='/')return null;return()=>{read();const [y,m]=ym(s[0]),k=s[0];if(!yrs.includes(y))return;const near=k.length===10&&at0.has(k);if(m)hold(y,m,near?k:undefined);goTo(me,()=>near?dayview(k):m?month(y,m):year(y))}},
@@ -1521,9 +1524,23 @@ return me;
 // All three start from the whole network. The only difference is which diories have a card with a name there: those with the most links, the people, or the things
 // The first press on a point makes it a card in its own place, the next one chooses it, and the third opens it. When one is chosen, the network stays as it is: the view goes to where the chosen one and all that it is linked with are seen. Those have cards in their own places, and the rest is faint behind them
 let N=new Map(),E=[],made0=null,whole0=false,rank=[],size=1,gen=0,shows=null;   // N: id -> its point {id,x,y,to}, at: where it is drawn now, rank: the most linked first, gen: changes with the network, shows: the scene that it is drawn for
+// The ground of the network is soft and uneven, like the sky at night: wide lighter and darker parts, and the lightest is where the diories are the densest. It moves a little less than the network, which gives depth
+let sky0=null,skyKey='';
+function sky(c,v,v0,dp){
+  const n=160,side=2.3*Math.max(W,H)*v0.z,key=[gen,c.ground,W,H,N.size].join();
+  if(key!==skyKey){skyKey=key;let d=new Float32Array(n*n);const at=(x,o)=>Math.floor(((x-o)/side+.5)*n);
+    for(const p of N.values()){const x=at(p.x,v0.x),y=at(p.y,v0.y);if(x>=0&&y>=0&&x<n&&y<n)d[y*n+x]++}
+    for(let t=0;t<6;t++){const R=7,o=new Float32Array(n*n);for(let y=0;y<n;y++){let s=0;for(let x=-R;x<n+R;x++){if(x+R<n)s+=d[y*n+x+R];if(x-R-1>=0)s-=d[y*n+x-R-1];if(x>=0&&x<n)o[x*n+y]=s/(2*R+1)}}d=o}   // softened along the lines, and turned each time
+    let top=0;for(const a of d)top=Math.max(top,a);
+    const B=[[.36,.3,.13,.8],[.62,.36,.1,-.9],[.43,.52,.09,-.8],[.66,.6,.14,.75],[.34,.7,.11,-.85],[.53,.74,.1,.7],[.2,.5,.12,.6],[.8,.45,.12,-.7],[.5,.18,.1,-.6],[.5,.9,.1,-.6]],g=[1,3,5].map(i=>parseInt(c.ground.slice(i,i+2),16)),im=new ImageData(n,n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/(n-1),Y=y/(n-1);let f=top?d[y*n+x]/top*1.1:0;for(const [a,b,r,h] of B)f+=h*Math.exp(-((X-a)**2+(Y-b)**2)/(2*r*r));f*=Math.min(1,10*Math.min(X,Y,1-X,1-Y));
+      const q=Math.max(-1,Math.min(1.5,f)),t=q>0?c.light:c.deep,i=(y*n+x)*4;for(let k=0;k<3;k++)im.data[i+k]=g[k]+t[k]*Math.abs(q)+((x*7+y*13+k*5)%16)/16;im.data[i+3]=255}
+    sky0=document.createElement('canvas');sky0.width=sky0.height=n;sky0.getContext('2d').putImageData(im,0,0)}
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,z=calm?v0.z:v0.z*(v.z/v0.z)**.4,w=side/z,m=calm?0:.8;cx.setTransform(dp,0,0,dp,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(sky0,W/2-w/2-(v.x-v0.x)/z*m,H/2-w/2-(v.y-v0.y)/z*m,w,w);
+}
 const net=kind=>{
-const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a242e',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
-const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef2e',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
+const DAY={ground:'#8fbc8f',light:[15,13,11],deep:[-15,-13,-9],line:'#1b2a2433',leaf:'#1b2a242e',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
+const NIGHT={ground:'#12241a',light:[9,19,17],deep:[-7,-13,-8],line:'#eef4ef38',leaf:'#eef4ef2e',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
 const Z=1/260;   // Z: the nearest view, about
 let focus=null,spots=new Map(),leaf=new Map(),near=null,opened=[],made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false,back=0;   // back: 0 when the whole network is in front, 1 when it is faint behind the chosen one, focus: the chosen diory, spots: where the cards are, leaf: the linked ones that have no room for a card, as larger points, and the round pictures {face, far: not linked with what is shown, to: its place}, near: the view that shows the chosen one, opened: the points that were pressed, the newest first. They get a card before others
 const people=()=>{const g=graph(),l=[...g.out.keys()].filter(i=>/^people-/.test(i)&&N.has(i)),s=new Set(l.filter(i=>g.out.get('people')?.has(i)));for(const i of l.sort((a,b)=>a.length-b.length)){const p=i.split('-');if(!p.some((x,n)=>n>1&&s.has(p.slice(0,n).join('-'))))s.add(i)}return s};   // not what a person has under them
@@ -1533,7 +1550,8 @@ function found(){ // after a search: the diories that were found, or the people 
 }
 const links=i=>N.get(i).to.length,most=(a,b)=>links(b)-links(a)||(a<b?-1:1);
 // Who has a card with a name when nothing is chosen: the upper ones first. Of the things only those that Diory itself links to, and the ones under them get a card when theirs is chosen
-const named=()=>{const all=mine(),top=graph().out.get('/'),high=kind==='things'?[...all].filter(i=>top?.has(i)):[],m=high.length?new Set(high):all,root=kind==='people'?'people':'/';return only?found().sort(most):m?[...(N.has(root)?[root]:[]),...[...m].filter(i=>N.has(i)).sort((a,b)=>above(a).length-above(b).length||most(a,b))]:null};
+const top0=(n=W>=700?20:10)=>rank.map(n=>n.id).filter(i=>known.has(i)).slice(0,n);   // in the graph: the ones with the most links, in and out, and no others
+const named=()=>{const all=mine(),top=graph().out.get('/'),high=kind==='things'?[...all].filter(i=>top?.has(i)):[],m=high.length?new Set(high):all,root=kind==='people'?'people':'/';return only?found().sort(most):m?[...(N.has(root)?[root]:[]),...[...m].filter(i=>N.has(i)).sort((a,b)=>above(a).length-above(b).length||most(a,b))]:top0()};
 function read(){
   if(isOver()&&N.size)return;   // under an opened diory everything stays as it is
   const g=graph();if(g!==made0||whole0!==allRead){made0=g;
@@ -1553,11 +1571,13 @@ function start0(ids){ // a first place for every point: rings around the root, e
   const put=(r,a,b,d)=>{const l=[[r,a,b,d]];for(const [i,a,b,d] of l){const n=N.get(i),m=(a+b)/2;n.x=Math.cos(m)*d;n.y=Math.sin(m)*d;let c=a;for(const j of tree.get(i)){const w=(b-a)*N.get(j).n/n.n;l.push([j,c,c+w,d+1.2]);c+=w}}};
   roots.forEach((r,i)=>i||roots[0]!=='/'?put(r,i*2.4,i*2.4+.6,3+Math.sqrt(i)*.6):put(r,0,6.283,0));
 }
+// Links have different lengths, most of them short and a few long, so the network looks like a cloud of stars. The length comes from the ids, so it is the same every time
+const far1=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return .45+2.3*((h>>>0)/4294967296)**2.3};
 function settle(steps){ // links pull, points push the ones near them, and all are drawn a little to the middle
-  const P=[...N.values()],at=new Map(P.map((p,i)=>[p.id,i])),L=E.map(([a,b])=>[at.get(a),at.get(b)]),R=3,q=Math.max(.5,Math.min(2,(H-TOP()-LOW)/W||1)),gx=.012*q**1.5,gy=.012/q;   // the shape follows the screen
+  const P=[...N.values()],at=new Map(P.map((p,i)=>[p.id,i])),L=E.map(([a,b])=>[at.get(a),at.get(b),far1(a+' '+b)]),R=3,q=Math.max(.5,Math.min(2,(H-TOP()-LOW)/W||1)),gx=.012*q**1.5,gy=.012/q;   // the shape follows the screen
   for(let t=0;t<steps;t++){const k=1-t/steps,g=new Map();for(const p of P){p.a=-p.x*gx*k;p.b=-p.y*gy*k;const c=Math.floor(p.x/R)*4096+Math.floor(p.y/R);g.has(c)?g.get(c).push(p):g.set(c,[p])}
     for(const [c,l] of g)for(const o of[0,1,4095,4096,4097]){const m=o?g.get(c+o):l;if(m)for(let i=0;i<l.length;i++)for(let j=o?0:i+1;j<m.length;j++){const p=l[i],q=m[j];let x=p.x-q.x,y=p.y-q.y,d=x*x+y*y;if(d>R*R)continue;if(d<.0025){x=.05;y=(i-j)*.01||.03;d=.01}const f=.32*k/d;p.a+=x*f;p.b+=y*f;q.a-=x*f;q.b-=y*f}}
-    for(const [a,b] of L){const p=P[a],q=P[b],x=q.x-p.x,y=q.y-p.y,d=Math.hypot(x,y)||.01,w=1+.05*Math.sqrt(p.to.length+q.to.length),f=(d-w)/d*.75*k/Math.min(p.to.length,q.to.length)**.6,s=p.to.length/(p.to.length+q.to.length);p.a+=x*f*(1-s);p.b+=y*f*(1-s);q.a-=x*f*s;q.b-=y*f*s}
+    for(const [a,b,r] of L){const p=P[a],q=P[b],x=q.x-p.x,y=q.y-p.y,d=Math.hypot(x,y)||.01,w=(1+.05*Math.sqrt(p.to.length+q.to.length))*r,f=(d-w)/d*.75*k/Math.min(p.to.length,q.to.length)**.6,s=p.to.length/(p.to.length+q.to.length);p.a+=x*f*(1-s);p.b+=y*f*(1-s);q.a-=x*f*s;q.b-=y*f*s}
     for(const p of P){const d=Math.hypot(p.a,p.b),m=d>.6?.6/d:1;p.x+=p.a*m;p.y+=p.b*m}}
 }
 const aim=n=>spots.get(n.id)||leaf.get(n.id)?.to||[n.x,n.y];
@@ -1566,7 +1586,7 @@ const of=id=>known.get(id)||{id,links:[],text:guess(id)};
 const around=(id=focus)=>N.get(id).to.slice().sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b));
 function place1(most1=99){ // where the cards are: as near their own points as there is room, and only as many as have room
   spots=new Map();leaf=new Map();near=null;opened=opened.filter(i=>N.has(i)&&i!==focus);const m=mine(),all=focus?around().sort((a,b)=>m?m.has(b)-m.has(a):0):named();if(!all||!W)return;   // the people, or the things, come first
-  const h=(H-TOP()-LOW)/2,wide=W>=700,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):Math.min(wide?30:13,Math.floor(W*h/8500)));
+  const h=(H-TOP()-LOW)/2,wide=W>=700,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):m||only?Math.min(wide?30:13,Math.floor(W*h/8500)):all.length+opened.length);
   const l=[...new Set([...opened,...all])].slice(0,Math.min(max,most1)),half=i=>(56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(of(i))).length*8)))/2+5;
   const ids=focus?[focus,...l]:l,faces=focus&&m?[...new Set([focus,...all.slice(0,max)].flatMap(i=>around(i)))].filter(i=>m.has(i)&&known.has(i)&&i!==focus&&!all.includes(i)):[];   // among the people a person that the cards are linked with is a small round picture, and among the things a thing is
   const whole=me.all();let C=null;if(focus){near=fit([focus,...all,...faces].map(i=>[N.get(i).x,N.get(i).y]),Math.max(Z*1.5,whole.z*.3),W<600?.66:.8,.84);if(near.z>whole.z)near=whole}
@@ -1599,19 +1619,20 @@ function cards(){
     for(const [id,o] of leaf)if(!o.face)put('s'+id,N.get(id).at,{name:head(of(id)),dy:-7,h:14},()=>{const e=el('button','d spot');e.type='button';e.setAttribute('aria-label',head(of(id)));e.onclick=()=>press(id);return e});else put('p'+id+!!o.far,N.get(id).at,{name:head(of(id)),dy:-14,h:28},()=>{const d=of(id),e=el('button','d face'+(o.far?' far':''));e.type='button';e.setAttribute('aria-label',head(d));const p=img(d);if(p)p.draggable=false;e.append(p||el('b','',[...head(d)][0]));e.onclick=()=>press(id);return e});
     for(const i of spots.keys())if(i!==focus)small(i);
     if(focus){const id=focus,d=of(id);put('f'+id,N.get(id).at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id});return e})}
-    return out}
+    if(focus||kind!=='graph'||only)return out}
   if(kind!=='graph'||only)return out;
-  const q=2**(Math.round(Math.log2(z)*2)/2),used=[],v0=me.all(),far=z>v0.z*.9;   // the diories that have the most links get a card where there is room for it
-  for(const n of[...opened.map(i=>N.get(i)),...rank.filter(n=>!opened.includes(n.id))]){if(!known.has(n.id))continue;const s=cutName(head(known.get(n.id))),a=(Math.max(10,s.length)*4+40)*q,h=28*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1])||far&&!opened.includes(n.id)&&Math.abs(n.x-v0.x)+a>W/2*v0.z)continue;used.push(b);if(see([n.x,n.y]))small(n.id)}
+  const v0=me.all(),q=2**(Math.round(Math.log2(z)*2)/2);if(z>v0.z*.8)return out;   // nearer there is room for more names, in the same order
+  const box=id=>{const [x,y]=N.get(id).at,a=(Math.max(10,cutName(head(of(id))).length)*4+40)*q,h=28*q;return[x-a,y-h,x+a,y+h]},used=[...spots.keys()].map(box);
+  for(const id of top0(Math.round((W>=700?20:10)*(v0.z/z)**2))){if(spots.has(id))continue;const b=box(id);if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1]))continue;used.push(b);if(see(N.get(id).at))small(id)}
   return out;
 }
 function draw(c,z,dp){
-  read();cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);const at=new Map();for(const n of N.values())at.set(n.id,px(n.at));
+  read();if(N.size)sky(c,S.v,me.all(),dp);cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);const at=new Map();for(const n of N.values())at.set(n.id,px(n.at));
   const line=(l,col,w,get=i=>at.get(i))=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=get(a),q=get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
   const r0=Math.max(1.6,Math.min(7,.09/z)),points=(l,col,k=1,get=i=>at.get(i))=>{cx.fillStyle=col;cx.beginPath();for(const n of l){const [x,y]=get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*k;cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()};
   const has=i=>spots.has(i)||leaf.has(i)&&!leaf.get(i).far,card=E.filter(e=>has(e[0])&&has(e[1])&&(spots.has(e[0])||spots.has(e[1])));
   if(focus){const see=has,own=e=>e.includes(focus),l=E.filter(e=>see(e[0])&&see(e[1]));
-    cx.globalAlpha=1-.65*back;line(E,c.line,1);points([...N.values()].filter(n=>!see(n.id)&&!leaf.has(n.id)),c.dim);cx.globalAlpha=back;line(l.filter(e=>!own(e)),c.leaf,1);line(l.filter(own),c.near,2.4);cx.globalAlpha=1;return}   // the links of the chosen one stand out, the others are faint
+    cx.globalAlpha=1-.65*back;line(E,c.line,1);points([...N.values()].filter(n=>!see(n.id)&&!leaf.has(n.id)),c.dim);cx.globalAlpha=back;line(l.filter(e=>!own(e)),c.leaf,1);const out=graph().out.get(focus),gives=e=>out?.has(e[0]===focus?e[1]:e[0]);line(l.filter(e=>own(e)&&gives(e)),c.near,2.4);cx.setLineDash([7,6]);line(l.filter(e=>own(e)&&!gives(e)),c.near,2.2);cx.setLineDash([]);cx.globalAlpha=1;return}   // the links of the chosen one stand out: its own are whole lines, and those that only lead to it are dashed. The others are faint
   cx.globalAlpha=1-.65*back;line(E,c.line,1);cx.globalAlpha=1;line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),l=[...N.values()].filter(n=>!spots.has(n.id)&&!leaf.has(n.id)),on=n=>!lit||lit.has(n.id);
   points(l.filter(n=>!on(n)),c.dim);points(l.filter(on),c.dot,lit?1.4:1);
   if(kind!=='graph'&&allRead&&!mine().size){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText(`No ${kind} yet. Press + to add one.`,W/2,H/2)}
