@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="42">
+<meta name="diory-version" content="43">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -110,6 +110,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 /* The graph */
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
+.d.top{background:var(--bg);box-shadow:none;border-color:transparent}.d.top b{font-size:20px;font-weight:700}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
 #hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}#nav #home{display:none}}
@@ -437,13 +438,12 @@ const subs=id=>[...graph().things].filter(i=>id==='things'||i===id||i.startsWith
 const tops=()=>[...graph().things].filter(i=>i!=='things'&&upper(i)==='things');
 // What a diory has, the same for every diory: Memories are its own links, Stories are the diories that link to it, without the ones it is under
 function has(id){
-  if(id==='things')return{Memories:tops(),Stories:deep(id).Stories};
   const g=graph(),up=[id,...above(id)];return{Memories:[...g.out.get(id)||[]],Stories:[...g.into.get(id)||[]].filter(i=>!up.includes(i))};
 }
-// The same with what is under it, each once. Only for the views: a place on the map, and a line between things
+// The same with what is under it, each once. Only for the views: a place on the map, and a thing that is not in the middle
 function deep(id){
   const g=graph(),d=known.get(id),up=[id,...above(id)];
-  if(id==='things'||g.things.has(id)){const l=subs(id);return{Memories:[],Stories:[...new Set(l.flatMap(i=>[...g.into.get(i)||[]]))].filter(i=>!up.includes(i)&&!l.includes(i))}}
+  if(id==='things'||g.things.has(id)){const l=subs(id),all=k=>[...new Set(l.flatMap(i=>[...g[k].get(i)||[]]))].filter(i=>!up.includes(i)&&!l.includes(i));return{Memories:all('out'),Stories:all('into')}}
   if(!d||!SCENES.map.has(d))return has(id);const own=new Set(SCENES.map.inside(d).flatMap(p=>p.links)),all=SCENES.map.own(d).map(x=>x.id);return{Memories:all.filter(i=>own.has(i)),Stories:all.filter(i=>!own.has(i))};
 }
 // The two marks of a diory, on every card: Diory's sign and the number of its memories, a book and the number of its stories. A zero is left out
@@ -1411,7 +1411,7 @@ return me;
 })();
 
 // ---- The graph. Every diory is a point and every link is a line. It is made from the index, so it needs no other files and no library
-// With `kin` it is the things: one is in the middle and the things under it around it, and on every line how many diories link to the lower one or to what is under it
+// With `kin` it is the things: one is in the middle and the things under it around it. The one in the middle opens, so its card has its own numbers, and the others have the numbers of all that is under them
 // With `folk` it is the network of people: a line between two who are in the same diory or linked to each other, and wider the more diories they share
 const THINGS=`data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 99"><path d="M50 12L84 31V69L50 88L16 69V31ZM16 31L50 50L84 31M50 50V88" fill="none" stroke="royalblue" stroke-width="4"/></svg>`;
 const net=kind=>{
@@ -1444,8 +1444,8 @@ function read(){
   if(folk){if(!N.has(mid))mid=N.has(me0)?me0:'';apart()}
   rank=[...N.values()].sort((a,b)=>(folk?sum.get(b.id)-sum.get(a.id):0)||b.to.length-a.to.length||(a.id<b.id?-1:1));size=Math.max(2,...rank.map(n=>Math.hypot(n.x,n.y)));made.clear();if(focus&&!N.has(focus))focus=null;if(kin&&!only)focus||='things';place1();turn1++;for(const n of N.values())n.at=[...aim(n)];
 }
-const storiesOf=i=>deep(i).Stories;
-const links=(ids,g)=>{if(kin){ties=new Map();const l=[];for(const i of ids){const u=upper(i);if(u){l.push([i,u].sort());ties.set(key2(i,u),storiesOf(i).length)}}return l}const has=new Set(ids),s=new Set();if(folk){ties=together(g,g.out.keys());sum=new Map(ids.map(i=>[i,mentions(g,i)]));for(const k of ties.keys())s.add(k);const me=opt('me');if(has.has(me))for(const i of ids)if(i!==me)s.add(key2(me,i))}/* the person has a line to everyone, which is only drawn and never written in Diory */for(const a of ids)for(const b of g.out.get(a))if(a!==b&&has.has(b))s.add(key2(a,b));return[...s].sort().map(x=>x.split('\n'))};
+const under=i=>{const d=deep(i);return[...new Set([...d.Memories,...d.Stories])]};
+const links=(ids,g)=>{if(kin)return ids.filter(upper).map(i=>[i,upper(i)].sort());const has=new Set(ids),s=new Set();if(folk){ties=together(g,g.out.keys());sum=new Map(ids.map(i=>[i,mentions(g,i)]));for(const k of ties.keys())s.add(k);const me=opt('me');if(has.has(me))for(const i of ids)if(i!==me)s.add(key2(me,i))}/* the person has a line to everyone, which is only drawn and never written in Diory */for(const a of ids)for(const b of g.out.get(a))if(a!==b&&has.has(b))s.add(key2(a,b));return[...s].sort().map(x=>x.split('\n'))};
 function start0(ids){ // a first place for every point: rings around the root, every branch on its own side
   const seen=new Set(),tree=new Map(),roots=[];for(const r of[...(N.has('/')?['/']:[]),...ids]){if(seen.has(r))continue;seen.add(r);roots.push(r);const l=[r];for(const i of l){const k=N.get(i).to.filter(j=>!seen.has(j));tree.set(i,k);for(const j of k){seen.add(j);l.push(j)}}
     for(const i of l.reverse())N.get(i).n=Math.max(1,tree.get(i).reduce((s,j)=>s+N.get(j).n,0))}
@@ -1468,13 +1468,19 @@ function apart(){ // people fill the screen, and those whose names would be on t
     for(const p of P){p.x=Math.max(-w/2,Math.min(w/2,p.x));p.y=Math.max(-h/2,Math.min(h/2,p.y))}if(!any)break}
 }
 const aim=n=>spots.get(n.id)||[n.x,n.y];
-const around=()=>{if(kin){const u=upper(focus),l=N.get(focus).to.filter(i=>i!==u),c=i=>ties.get(key2(i,focus))||0;return[...(u?[u]:[]),...l.sort((a,b)=>c(b)-c(a))]}const g=graph(),n=N.get(focus),l=new Set([...(known.get(focus)?.links||[]),...n.to]),o=[...l].filter(i=>N.has(i)&&i!==focus).sort((a,b)=>N.get(b).to.length-N.get(a).to.length);const s=shown();return s?[...o.filter(i=>s.has(i)),...o.filter(i=>!s.has(i))]:o};
+const around=()=>{if(kin){const u=upper(focus),l=N.get(focus).to.filter(i=>i!==u),c=new Map(l.map(i=>[i,under(i).length]));return[...(u?[u]:[]),...l.sort((a,b)=>c.get(b)-c.get(a))]}const g=graph(),n=N.get(focus),l=new Set([...(known.get(focus)?.links||[]),...n.to]),o=[...l].filter(i=>N.has(i)&&i!==focus).sort((a,b)=>N.get(b).to.length-N.get(a).to.length);const s=shown();return s?[...o.filter(i=>s.has(i)),...o.filter(i=>!s.has(i))]:o};
 function place1(){ // the chosen diory stands in the middle and its neighbors around it, as many as there is room for. The others stay where they are
   spots=new Map();spots.more=0;if(!focus)return;const v=me.all(),l=around(),top=TOP(),h=(H-top-LOW)/2,wide=W>=700,max=Math.max(4,Math.min(wide?20:12,Math.floor(h/20))),show=l.length>max?l.slice(0,max-1):l;
   const size=i=>i?56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(known.get(i)||{id:i,text:guess(i)})).length*8)):90,P=[...show,...(l.length>max?['']:[])].map((id,i,a)=>{const w=size(id)/2+5,t=((i+(a.length%2||a.length<3?0:.5))/a.length-.25)*6.2832;return{id,w,x:Math.cos(t)*Math.min(W/2-w,440),y:Math.sin(t)*(h-26)}}),C={w:size(focus)/2+20,x:0,y:0};
-  for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?kin?Math.min(86,h*.45):58:49)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
-    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)push(P[i],P[j]);for(const p of P)push(C,p,true);for(const p of P){const w=W/2-p.w;p.x=Math.max(-w,Math.min(w,p.x));p.y=Math.max(22-h,Math.min(h-22,p.y))}if(!any)break}
-  const y0=v.y+up()*v.z;spots.set(focus,[v.x,y0]);for(const p of P)spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);spots.more=l.length-show.length;
+  if(kin){ // the level above is always on top, and what is under the one in the middle is below it: in one row if they fit, otherwise in an arc, where no line goes behind a card
+    const u=upper(focus)&&P.shift(),n=P.length,all=P.reduce((s,p)=>s+2*p.w,0),y=C.y=24-h+(u?Math.min(92,h*.45):0),low=h-22-y;if(u){u.x=0;u.y=24-h}
+    if(all<=W-16){const gap=Math.min(40,(W-16-all)/(n||1));let x=-(all+gap*(n-1))/2;for(const p of P){p.x=x+p.w;p.y=y+Math.max(Math.min(64,low),Math.min(230,low*.5));x+=2*p.w+gap}}
+    else{P.forEach((p,i)=>{const t=(1-(i+.5)/n)*3.1416;p.x=Math.cos(t)*Math.min(W/2-p.w,440);p.y=y+Math.sin(t)*low});part(y+Math.min(60,low*.4))}
+    if(u)P.unshift(u)}
+  else part();
+  function part(roof){for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?58:49)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)push(P[i],P[j]);if(roof===undefined)for(const p of P)push(C,p,true);for(const p of P){const w=W/2-p.w;p.x=Math.max(-w,Math.min(w,p.x));p.y=Math.max(roof??22-h,Math.min(h-22,p.y))}if(!any)break}}
+  const y0=v.y+up()*v.z;spots.set(focus,[v.x,y0+C.y*v.z]);for(const p of P)spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);spots.more=l.length-show.length;
 }
 function move(){ // all points go softly to their places
   const was=new Map([...N.values()].map(n=>[n,[...n.at]])),t0=performance.now(),me1=++turn1,calm=S!==me||matchMedia('(prefers-reduced-motion:reduce)').matches;full=null;
@@ -1492,15 +1498,15 @@ function cards(){
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:40,dy:-20,to:()=>({z:0}),...o})},of=id=>known.get(id)||{id,links:[],image:id==='things'?THINGS:''};
   if(focus){if(me.still){const key=[W,H,LOW,TOP()].join();if(key!==room){room=key;place1();turn1++;for(const n of N.values())n.at=[...aim(n)]}}
     const n=N.get(focus),d=of(focus),id0=focus;
-    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-19,h:38},()=>{const e=mini(of(i),null,head(of(i)),' tiny link');e.onclick=()=>go(i);return e});
+    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-19,h:38},()=>{const e=mini(of(i),null,head(of(i)),' tiny link'+(known.has(i)?'':' top'),kin);e.onclick=()=>go(i);return e});
     if(spots.more)put('more'+focus+spots.more,spots.get(''),{name:head(d),to:null,list:!known.has(id0),dy:-16,h:32},()=>{const e=mini({id:''},'',spots.more+' more',' tiny link opens');e.onclick=()=>known.has(id0)?open({id:id0}):open({ids:tops(),title:head(d),list:true});return e});
-    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),list:!known.has(id),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>known.has(id)?open({id}):open({ids:storiesOf(id),title:head(d),list:true});return e});return out}
+    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),list:!known.has(id),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen'+(known.has(id)?'':' top'),!known.has(id));e.onclick=()=>known.has(id)?open({id}):open({ids:under(id),title:head(d),list:true});return e});return out}
   // The diories that have the most links get a card where there is room for it, the others are points
   const q=2**(Math.round(Math.log2(z)*2)/2),used=[],few=folk||only||z<me.all().z*.7?0:3;
   const own=folk&&N.get(mid);if(own&&bright(own)&&known.has(own.id)){const d=of(own.id),a=95*z,h=30*z;used.push([own.x-a,own.y-h,own.x+a,own.y+h]);   // the person is in the middle, and the card opens at once
     put('o'+own.id,own.at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id:own.id});return e})}
   for(const n of rank){if(n===own||!bright(n)||!known.has(n.id)||n.to.length<few)continue;const s=cutName(head(known.get(n.id))),a=(Math.max(folk?6:10,s.length)*4+40)*q*(folk?.8:1),h=(only||folk?20:28)*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1]))continue;used.push(b);
-    if(see([n.x,n.y]))put('p'+(folk?mid+' ':'')+n.id,n.at,{name:head(known.get(n.id)),dy:-19,h:38},()=>{const e=mini(known.get(n.id),null,head(known.get(n.id)),' tiny');e.onclick=()=>go(n.id);return e})}
+    if(see([n.x,n.y]))put('p'+(folk?mid+' ':'')+n.id,n.at,{name:head(known.get(n.id)),dy:-19,h:38},()=>{const e=mini(known.get(n.id),null,head(known.get(n.id)),' tiny',kin);e.onclick=()=>go(n.id);return e})}
   return out;
 }
 function draw(c,z,dp,used){
@@ -1512,22 +1518,21 @@ function draw(c,z,dp,used){
   const own=folk&&N.has(mid)&&mid,L=own?E.filter(e=>e.includes(own)):E;   // among people only the lines of the one in the middle are drawn
   if(!focus)(only?line:lines)(L,own&&!only?c.near:c.line,1);if(only&&!focus)lines(L.filter(hit),c.near,1.6);if(focus){const l=E.filter(e=>e.includes(focus)),near=e=>spots.has(e[0])&&spots.has(e[1]);line(l.filter(e=>!near(e)),c.line,1);line(l.filter(near),c.near,1.6)}
   if(folk)numbers(own?L.filter(e=>!only||hit(e)):[],own,at,used);
-  if(kin)numbers(focus?E.filter(e=>e.includes(focus)&&spots.has(e[0])&&spots.has(e[1])):[],focus,at,used);
   if(kin&&N.size<2&&allRead){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText('No things yet. Press + to add one.',W/2,H/2+60)}
   if(folk&&!N.size&&allRead){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText('No people yet. Press + to add one.',W/2,H/2)}
   const tied=new Set(focus?N.get(focus).to:[]);
   for(const on of[false,true]){cx.fillStyle=on?c.dot:c.dim;cx.beginPath();for(const n of N.values()){if((focus?tied.has(n.id):bright(n))!==on||focus&&spots.has(n.id))continue;const [x,y]=at.get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*(only&&on?1.4:1);cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}
 }
-// On every line a button that tells how many diories the two share and opens them. It is in the middle of the part that no card covers
+// Among people, on every line a button that tells how many diories the two share and opens them. It is in the middle of the part that no card covers
 const tags=new Map(),box=el('div','nums');
-box.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(e.detail){let m=1e9;for(const t of tags.values()){const r=t.getBoundingClientRect(),d=Math.hypot(r.x+22-e.clientX,r.y+22-e.clientY);if(!t.hidden&&d<m){m=d;b=t}}}const [x,y]=b.pair;open({ids:kin?storiesOf(y):shared(x,y),title:b.title,list:true})};
+box.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(e.detail){let m=1e9;for(const t of tags.values()){const r=t.getBoundingClientRect(),d=Math.hypot(r.x+22-e.clientX,r.y+22-e.clientY);if(!t.hidden&&d<m){m=d;b=t}}}const [x,y]=b.pair;open({ids:shared(x,y),title:b.title,list:true})};
 function numbers(l,own,at,used){
   if(box.parentNode!==$('pins'))$('pins').prepend(box);const now=new Set();
   for(const e of l){const n=ties.get(key2(...e));if(!n)continue;const o=e[0]===own?e[1]:e[0],p=at.get(own),q=at.get(o);let run=[],best=[];
     for(const m of[11,8,4]){for(let t=.06;t<.96;t+=.02){const x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t;if(used.some(u=>x+m>u[0]&&x-m<u[2]&&y+m>u[1]&&y-m<u[3]))run=[];else{run.push([x,y]);if(run.length>best.length)best=[...run]}}if(best.length)break;run=[]}
     if(!best.length)continue;const [x,y]=best[best.length>>1];used.push([x-12,y-12,x+12,y+12]);now.add(o);
     let b=tags.get(o);if(!b){b=el('button');b.type='button';b.append(el('span'));tags.set(o,b);box.append(b)}
-    const name=i=>known.has(i)?head(known.get(i)):guess(i);const low=kin&&upper(own)===o?own:o;b.pair=[own,low];b.title=kin?name(low):name(own)+' & '+name(o);b.setAttribute('aria-label',`${b.title}: ${n} ${kin?n===1?'story':'stories':'shared'}`);if(b.textContent!==String(n))b.firstChild.textContent=n;b.hidden=false;b.style.transform=`translate(${x-22}px,${y-22}px)`}
+    const name=i=>known.has(i)?head(known.get(i)):guess(i);b.pair=[own,o];b.title=name(own)+' & '+name(o);b.setAttribute('aria-label',`${b.title}: ${n} shared`);if(b.textContent!==String(n))b.firstChild.textContent=n;b.hidden=false;b.style.transform=`translate(${x-22}px,${y-22}px)`}
   for(const [i,b] of tags)if(!now.has(i))b.hidden=true;
 }
 // A press on a point that has no card
@@ -1542,7 +1547,7 @@ const me=scene({label:kin?'The things and what is under them':folk?'Network of t
   limits(){read();return[Z*.7,Math.max(Z*2,me.all().z*1.4),-size,size,-size-2,size+2]},
   count:ids=>{read();return ids?kin?shown().size:folk?(shown(),few1):ids.filter(i=>N.has(i)).length:N.size},
   at:d=>(folk||kin)&&(read(),!N.has(d.id))?null:()=>{read();if(N.has(d.id))goTo(me,()=>{choose(d.id);return me.all()})},
-  says(){read();if(kin)return focus?`the things, with ${focus} in the middle and around it ${around().map(i=>`${i} (${ties.get(key2(i,focus))||0} stories)`).join(', ')||'no things'}`:'the things that were found';if(folk)return`the network of all ${N.size} people`+(N.has(mid)?`, with ${mid} in the middle, who shares diories with ${[...N.keys()].filter(i=>i!==mid&&ties.has(key2(mid,i))).map(i=>`${i} (${ties.get(key2(mid,i))})`).join(', ')||'no one'}`:'');return focus?`the graph near ${focus}, linked with ${around().slice(0,40).join(', ')||'no diories'}`:'the graph of all diories and their links'}});
+  says(){read();if(kin)return focus?`the things, with ${focus} in the middle and around it ${around().map(i=>`${i} (${under(i).length} diories under it)`).join(', ')||'no things'}`:'the things that were found';if(folk)return`the network of all ${N.size} people`+(N.has(mid)?`, with ${mid} in the middle, who shares diories with ${[...N.keys()].filter(i=>i!==mid&&ties.has(key2(mid,i))).map(i=>`${i} (${ties.get(key2(mid,i))})`).join(', ')||'no one'}`:'');return focus?`the graph near ${focus}, linked with ${around().slice(0,40).join(', ')||'no diories'}`:'the graph of all diories and their links'}});
 return me;
 };
 const web=net('graph'),people=net('people'),things=net('things');
