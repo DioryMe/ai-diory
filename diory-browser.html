@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="60">
+<meta name="diory-version" content="61">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -32,6 +32,8 @@ input::placeholder{color:var(--soft);opacity:1}
 .path .level{height:44px;min-height:0;min-width:28px;padding:0 5px;background:none;color:inherit;font-weight:400;opacity:.78;line-height:44px}.path .level:first-child{padding-inline-start:0}.path .level span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:11em}
 .path .level[aria-current]{font-weight:600;opacity:1}.path .level[aria-current] span{max-width:none}@media(hover:hover){.path button:hover{color:var(--hot);opacity:1}}.path .next{flex:none;width:6px;height:6px;margin:0 3px 0 0;border:solid;border-width:1px 1px 0 0;transform:rotate(45deg);opacity:.6}
 .onstage .path .level,.onstage #back{text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 8px var(--bg)}
+.path>div>:nth-child(1 of :not([hidden])){position:relative}.path>div>:nth-child(1 of :not([hidden]))::after{content:"";position:absolute;top:12px;inset-inline-end:-2px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0}.getting .path>div>:nth-child(1 of :not([hidden]))::after{animation:quiet 1.8s .5s ease-in-out infinite}
+.getting:not(.onstage) #out:empty::before{content:"";display:block;height:72px;margin-top:20px;border-radius:14px;background:var(--card);box-shadow:0 82px var(--card),0 164px var(--card);opacity:0;animation:quiet 1.8s .5s ease-in-out infinite}@keyframes quiet{50%{opacity:.5}}
 .chips{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .chip{background:none;padding:4px 0;max-width:100%}
 .chip>span{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;white-space:nowrap}.chip>span>span:first-child{overflow:hidden;text-overflow:ellipsis}.chip .mk{gap:8px;flex:none}
@@ -134,7 +136,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 </style></head><body><main>
 <nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><div id="trail"></div></nav>
 <div id="zoom" class="onlystage" role="group" aria-label="Zoom"><button id="out2" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
-<h1 id="title">Diory</h1>
+<h1 id="title" hidden>Diory</h1>
 <section id="sheet" tabindex="-1"><header id="above"><div id="way"></div><button id="close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="out"></div><p id="msg" class="msg" role="status"></p></section>
 <div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><div id="lens"><div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div><button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
@@ -349,7 +351,7 @@ function part(x,name,alone){
   const id=fileId(x.contentUrl);if(parts.has(id))return parts.get(id);
   const type=String(x.encodingFormat||''),d=el('details'),h=el('summary','',name||kind(type)),box=el('div');h.dataset.file=id;d.append(h,box);parts.set(id,d);
   if(type==='application/pdf'&&name&&!/pdf$/i.test(name))h.append(' (PDF)');
-  const get=async()=>{box.replaceChildren(el('div','note busy','Getting the contents…'));
+  const get=async()=>{box.replaceChildren(el('div','note busy'));
     try{box.replaceChildren(await contents(id,type))}catch(e){d.dataset.got='';box.replaceChildren(el('div','note',why(e)))}};
   d.ontoggle=()=>{if(d.open&&!d.dataset.got){d.dataset.got=1;get()}};
   inFolder().then(m=>{if(!m.has(id))d.hidden=true}).catch(()=>{});d.open=alone;return d;
@@ -463,7 +465,9 @@ function row(d){
 }
 const rows=(title,list)=>{const s=document.createDocumentFragment();if(!list.length)return s;if(title)s.append(el('h2','',title));
   list.sort((a,b)=>sortKey(b).localeCompare(sortKey(a))).forEach(d=>s.append(row(d)));return s};
-const say=(t,busy)=>{$('msg').textContent=t||'';$('msg').className='msg'+(busy?' busy':'')};
+// Getting diories from Drive is quiet: a faint dot by the word Diory in the path. Words come only when there is something to know or to do
+const getting=on=>{document.body.classList.toggle('getting',on);$('out').setAttribute('aria-busy',String(on))};
+const say=t=>{getting(false);$('msg').textContent=t||''},seek=()=>{say('');getting(true)};
 const asked=new Set();   // ids whose incoming links have been looked for
 let whole=false;         // the whole Diory has been read, so nothing needs to be looked for any more
 const ask=id=>!whole&&!stored&&!asked.has(id);
@@ -534,8 +538,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&isOver()&&!e.isComposing)clo
 let looked1=Date.now(),redo=()=>{};
 async function refresh(){
   const v=views[at];if(document.hidden||!mcp||!FOLDER||ctl||v.busy||Date.now()-looked1<60000)return;
-  const since=new Date(looked1-120000).toISOString(),me=turn,marks1=()=>[...files].map(([i,f])=>i+f.stamp).join(),was=marks1();looked1=Date.now();
-  try{await readAll(null,allRead?'':since)}catch{return}
+  const since=new Date(looked1-120000).toISOString(),me=turn,marks1=()=>[...files].map(([i,f])=>i+f.stamp).join(),was=marks1();looked1=Date.now();getting(true);
+  try{await readAll(null,allRead?'':since)}catch{return}finally{if(me===turn)getting(false)}
   if(me===turn&&marks1()!==was)redo();
 }
 document.addEventListener('visibilitychange',refresh);addEventListener('focus',refresh);
@@ -576,7 +580,7 @@ async function onStage(v,scene,live){ // all diories, or only what was searched 
   let timer=0;const all=!v.ids&&!v.q,stay=v.shown&&v.seen?.[look],first=!been.has(look);
   const draw=()=>{timer=0;if(live())scene.set(all?null:v.shown||[],false)},step=()=>{if(first&&all)timer||=setTimeout(draw,150)};
   scene.load?.();if(v.shown||all&&(!first||allRead))draw();
-  say(all?(first&&!allRead?'Getting the newest diories…':''):v.shown?'':'Searching Diory…',!v.shown&&(first&&!allRead||!all));
+  seek();
   let miss=0;if(all||!allRead)miss=await readAll(step);clearTimeout(timer);if(!live())return;
   if(all){await scene.loaded;if(!live())return;been.add(look);scene.set(null,false);return say(miss?`${miss} files could not be read.`:scene.note())}
   if(v.ids){await resolve(v.ids);v.shown=v.ids.filter(i=>known.has(i))}
@@ -611,7 +615,7 @@ async function show(v){
         const to=d?ownOf(d):[];
         o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         $('out').replaceChildren(o);offer(v,document.querySelectorAll('#out .row').length)};
-      draw();say('Searching Diory…',true);
+      draw();seek();
       const near=loadAll(holding([id,...above(id),...graph().out.get(id)||[],...graph().into.get(id)||[]]),draw).then(draw).catch(()=>{});
       const fresh=await find([...(id==='/'?[]:[`fullText contains ${quote(id)}`]),...names(id).map(n=>'title = '+quote(n))].join(' or '));
       if(!live())return;
@@ -630,15 +634,15 @@ async function show(v){
       const words=v.q.toLowerCase().split(/\s+/).filter(Boolean);let got=[];
       const hit=d=>{const t=[d.text,d.body,when(d),d.id,...d.links.filter(i=>!d.inner.includes(i)).map(nameOf)].join(' ').toLowerCase();return words.every(w=>t.includes(w))};
       draw=()=>{if(live())$('out').replaceChildren(rows('Found',got.flatMap(f=>files.get(f.id)?.list||[]).filter(d=>known.get(d.id)===d&&hit(d))))};
-      say('Searching Diory…',true);
+      seek();
       got=await find(words.map(w=>`fullText contains ${quote(w)}`).join(' and '));if(!live())return;
       const miss=await loadAll(got,draw);draw();if(!live())return;offer(v,document.querySelectorAll('#out .row').length);
       say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
-      say('Getting the newest diories…',true);let got=[];
+      seek();let got=[];
       draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',[...files.values()].flatMap(f=>f.list)
         .filter(d=>known.get(d.id)===d).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
-      got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
+      if(files.size)draw();got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
       await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No diories found.');
     }
     const need=[...new Set([...document.querySelectorAll('[data-id]')].map(s=>s.dataset.id))];
@@ -664,7 +668,7 @@ async function lookup(){
   }
 }
 async function start(){
-  say('Connecting to Drive…',true);
+  showPath([['Diory',null,'/']],'');seek();
   mcp=window.claude&&await window.claude.use('mcp');
   if(!mcp)return fail({code:'not_granted'});
   recalled=recall().catch(()=>{});
@@ -1047,7 +1051,7 @@ function blocks(a,b){ // the same for a longer text: whole paragraphs that are n
 }
 // A proposal in the view the diory will have: a new one as it will be, a correction with its changes in their places
 function proposal(d){
-  const o=document.createDocumentFragment(),old=(d.change||d.attach)&&known.get(d.id);if((d.change||d.attach)&&!old){o.append(el('p','msg busy','Getting the diory…'));return o}
+  const o=document.createDocumentFragment(),old=(d.change||d.attach)&&known.get(d.id);if((d.change||d.attach)&&!old){o.append(el('p','msg busy'));return o}
   const c=d.change||{},add=d.attach?[d.attach.id]:c.add||[],off=c.remove||[];
   const x=old?{...old,...Object.fromEntries(['text','date','image','body'].filter(k=>c[k]!=null).map(k=>[k,c[k]])),links:[...new Set([...old.links,...add])],src:''}:{...d,body:d.body||''};
   pathOf(d.id);o.append(card(x,old),fold([['Memories',[...inside(x),...timed(x)].map(i=>known.get(i)).filter(Boolean)],['Stories',old?linked(d.id):d.stories.map(i=>known.get(i)).filter(Boolean)]]));
