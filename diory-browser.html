@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="53">
+<meta name="diory-version" content="54">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -10,7 +10,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:640px;margin:auto;padding:16px 16px 0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main>*{flex:none}
+main{max-width:640px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px 0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main>*{flex:none}
 h1{font-size:32px;line-height:1.05;margin:6px 0 14px;color:var(--on);letter-spacing:-.02em}
 h2{font-size:18px;margin:26px 0 10px;color:var(--on)}
 button,input{font:inherit;color:inherit}
@@ -28,9 +28,9 @@ input::placeholder{color:var(--soft);opacity:1}
 .in{padding:20px 24px 22px}
 .card h1{color:var(--ink);font-size:26px;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
 .date{color:var(--soft)}.date button{position:relative;background:none;color:inherit;font:inherit;padding:0;min-height:0;min-width:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.date button::after{content:"";position:absolute;inset:-9px -8px}.date button:hover{color:var(--hot)}.card p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.path{margin:-12px 0 10px;height:32px}.onstage .path{margin:6px 0 0}.path>div{display:flex;align-items:center;width:fit-content;max-width:100%;height:32px;box-sizing:border-box;padding:0 14px;border-radius:16px;background:var(--card);color:var(--ink);font-size:15px;white-space:nowrap}.onstage .path>div{pointer-events:auto;box-shadow:0 1px 4px #0004}
-.path button{position:relative;flex:none;background:none;color:inherit;padding:0;min-height:32px;min-width:20px;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.path button::after{content:"";position:absolute;inset:-6px -8px}.path button:hover{text-decoration-thickness:2px}.path [hidden]{display:none}
-.path span{overflow:hidden;text-overflow:ellipsis;min-width:0}.path i{flex:none;font-style:normal;margin:0 8px;opacity:.7}
+.path>div{display:flex;align-items:center;width:fit-content;max-width:100%;height:44px;padding:0 6px;border-radius:22px;background:var(--card);font-size:15px;white-space:nowrap}.onstage .path>div{pointer-events:auto;box-shadow:0 1px 4px #0004}
+.path .level{display:flex;align-items:center;gap:7px;height:44px;min-height:0;min-width:36px;padding:0 6px;background:none;color:var(--soft);font-weight:500}.path .level img{width:22px;height:22px;flex:none;object-fit:cover;border-radius:5px}.path .level span{overflow:hidden;text-overflow:ellipsis;max-width:11em}
+.path .level[aria-current]{color:var(--ink);font-weight:700}.path .level[aria-current] span{max-width:none}@media(hover:hover){.path button:hover{color:var(--hot)}}.path .next{flex:none;width:7px;height:7px;margin:0 3px 0 0;border:solid var(--soft);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.55}
 .chips{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .chip{background:none;padding:4px 0;max-width:100%}
 .chip>span{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;white-space:nowrap}.chip>span>span:first-child{overflow:hidden;text-overflow:ellipsis}.chip .mk{gap:8px;flex:none}
@@ -71,9 +71,13 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 .card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
-#nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav #home>svg{display:none}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav #home>svg{display:none}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #look{display:flex;background:var(--card);border-radius:22px;margin-inline:auto}#look button{min-width:44px;border-radius:22px;color:var(--ink)}#look button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-#nav #back,#nav #update{font-size:21px}#update:disabled{cursor:default}#update.turn{animation:s 1s linear infinite}@media(prefers-reduced-motion:reduce){#update.turn{animation:none;opacity:.5}}
+#nav #back{font-size:21px}#trail{flex:1 0 100%;order:1;margin-top:0}#trail:empty{display:none}
+@media(min-width:380px){#nav{position:relative;min-height:44px}#look{position:absolute;top:0;left:50%;transform:translateX(-50%)}#options{margin-inline-start:auto}}
+/* With room for it the path is in the upper left corner, on the row of the views, which are in the middle */
+@media(min-width:900px){#nav{margin-inline:calc(50% - 50vw + 16px)}#trail,#trail:empty{display:block;flex:1 1 0;order:0;margin-inline-end:calc(50% + 94px)}}
+#zoom{display:none}@media(hover:hover) and (min-width:1000px){.onstage #zoom{display:flex;position:fixed;right:16px;bottom:16px;background:var(--card);border-radius:20px;box-shadow:0 1px 4px #0004}#zoom button{width:40px;min-height:40px;padding:0;background:none;color:var(--soft);font-size:20px;line-height:1;border-radius:20px}#zoom button+button{margin-inline-start:-4px}#zoom button:hover{color:var(--hot)}}
 /* The stage: a full-screen view, such as the map. The controls float over it, and it gets the touches between them */
 main{position:relative;z-index:1}
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -81,11 +85,10 @@ main{position:relative;z-index:1}
 body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{display:none}
 .onstage main{pointer-events:none;height:100vh;height:100dvh;padding-top:max(10px,env(safe-area-inset-top))}
 .onstage button,.onstage textarea{pointer-events:auto}
-.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>*{box-shadow:0 1px 4px #0004}.onstage #home{display:none}.onstage #nav #in,.onstage #nav #out2{font-size:20px}
+.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>:not(#trail){box-shadow:0 1px 4px #0004}.onstage #home{display:none}
 .onstage #bar{pointer-events:auto}.onstage #bar:not(.talk){background:none}.onstage #bar::before{display:none}.onstage #form:not(:focus-within){box-shadow:0 1px 4px #0004}.onstage #bar.talk{box-shadow:0 -2px 10px #0004}
 .onstage #bar{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 22px))}
 .onstage #msg{margin:8px auto 0;pointer-events:auto}.onstage #msg:not(:empty){background:var(--card);color:var(--ink);border-radius:20px;padding:8px 16px}.onstage .msg button{display:inline-block;margin:0 -8px 0 10px;background:var(--chip);min-height:36px;padding:0 14px}
-@media(hover:none),(max-width:560px){.onstage #in,.onstage #out2{display:none}}
 /* A diory on the stage: a small card */
 
 .d{position:absolute;left:0;top:0;padding:0;min-height:0;background:var(--card);border-radius:12px;box-shadow:0 2px 6px #0005;text-align:start;overflow:visible;will-change:transform}
@@ -106,7 +109,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1.year{width:calc(var(--u)*var(--yw))}.d.date1 .line{display:flex;align-items:center;gap:12px}.d.date1 .mk{font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
 .d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
-@media(max-width:480px){#nav{gap:3px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}.onstage #back:not([hidden])~#update{display:none}}
+@media(max-width:480px){#nav{gap:3px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}}
 /* The graph */
 .d.face{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px}.d.face::after{content:"";position:absolute;inset:-4px;border-radius:50%}.d.face img{width:100%;height:100%;object-fit:cover;border-radius:50%}.d.face b{margin:0}
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
@@ -116,10 +119,10 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 #hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}#nav #home{display:none}}
 
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" aria-label="Start" title="Start" hidden><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Start</span></button><button id="all" class="onlystage" type="button">All</button><button id="out2" class="onlystage" type="button" aria-label="Zoom out">−</button><button id="in" class="onlystage" type="button" aria-label="Zoom in">+</button>
+<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" aria-label="Start" title="Start" hidden><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Start</span></button><div id="trail"></div>
 <div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div>
-<button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button id="update" type="button" aria-label="Update" title="Get the newest diories from Drive">↻</button></nav>
-<div id="trail" class="onlystage"></div>
+<button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></nav>
+<div id="zoom" class="onlystage" role="group" aria-label="Zoom"><button id="out2" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
 <h1 id="title">Diory</h1>
 <div id="out"></div><p id="msg" class="msg" role="status"></p>
 <div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
@@ -422,13 +425,16 @@ const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/),t=i.match(/^\d{4}-(\d\d)-(\d\d
 function way(id){
   const g=graph(),w=[];for(let i=id;;w.unshift(i)){const l=above(i).filter(x=>known.has(x)||g.out.has(x));i=l.findLast(x=>g.out.get(x)?.has(i))??l.at(-1);if(!i)return w}
 }
-const path=id=>steps([...way(id).map(i=>[short(i),()=>open({id:i})]),[short(id)]]);
-// The same path in every view: [name, what a press does], the last is where the person is. When there is no room, the first ones are left out and … leads to the nearest of them
-function steps(l){
-  const n=el('nav','path'),box=el('div');n.setAttribute('aria-label','Path');n.append(box);const step=(t,go)=>{const b=el('button','',t),i=el('i','','›');b.type='button';b.onclick=go;i.ariaHidden='true';return[b,i]};
-  const P=l.slice(0,-1).map(x=>step(...x)),more=step('…',()=>{});more[0].setAttribute('aria-label','Upper level');const c=el('span','',l.at(-1)[0]);c.setAttribute('aria-current','page');box.append(...more,...P.flat(),c);
-  const cut=k=>{P.forEach((p,i)=>p.forEach(e=>e.hidden=i<k));more.forEach(e=>e.hidden=!k);if(k)more[0].onclick=l[k-1][1]};cut(0);
-  new ResizeObserver(()=>{for(let k=0;k<=P.length;k++){cut(k);if(c.scrollWidth<=c.clientWidth)break}}).observe(n);return n;
+const pathOf=id=>showPath([...way(id).map(i=>[short(i),()=>open({id:i}),i]),[short(id),null,id]],'cards');
+// The same path in the same place in every view: [name, what a press does, id], the last is where the person is. In a view of all diories the first one shows the whole. When there is no room, the first one is only its picture, those after it are left out, and … leads to the nearest of them
+let path0='';
+function showPath(l,view){
+  const key=JSON.stringify([view,l.map(([t,,i])=>[t,i,!!known.get(i)?.image])]);if(key===path0)return;path0=key;if(!l.length)return $('trail').replaceChildren();
+  const n=el('nav','path'),box=el('div');n.setAttribute('aria-label','Path');n.append(box);
+  const level=([t,go,id])=>{const e=el(go?'button':'span','level'),d=known.get(id),p=d&&img(d);if(go){e.type='button';e.onclick=go}if(p){p.draggable=false;e.append(p)}e.append(el('span','',t));return e},next=()=>{const i=el('i','next');i.ariaHidden='true';return i};
+  const P=l.slice(0,-1).map(x=>[level(x),next()]),more=[level(['…',()=>{}]),next()],[t,go,id]=l.at(-1),c=level([t,l.length<2?go:null,id]),name=c.querySelector('span');more[0].setAttribute('aria-label','Upper level');c.setAttribute('aria-current','page');c.style.flex='0 1 auto';box.append(...P.slice(0,1).flat(),...more,...P.slice(1).flat(),c);
+  const first=P[0]?.[0],cut=k=>{P.forEach((p,i)=>p.forEach(e=>e.hidden=i>0&&i<k));if(first?.querySelector('img')){first.lastChild.hidden=k>0;first.setAttribute('aria-label',l[0][0])}more.forEach(e=>e.hidden=k<2);if(k>1)more[0].onclick=l[k-1][1]};cut(0);
+  new ResizeObserver(()=>{for(let k=0;k<=P.length;k++){cut(k);if(name.scrollWidth<=name.clientWidth)break}}).observe(n);$('trail').replaceChildren(n);
 }
 function row(d){
   const b=el('button','row');b.dataset.go=d.id;b.type='button';const p=img(d);if(p)b.append(p);
@@ -500,16 +506,21 @@ function route(){const n=+(location.hash.match(/^#v(\d+)$/)||[])[1]||0;at=views[
 addEventListener('hashchange',route);
 $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
 $('home').onclick=()=>{location.hash='start'};
-// Update: forget everything read so far and read this view again, so that also changed and deleted memories are right
-$('update').onclick=async()=>{
-  const b=$('update');b.disabled=true;b.classList.add('turn');let ok=false;
-  try{
-    if(!mcp||!FOLDER)return await start();
-    known.clear();files.clear();gone.clear();asked.clear();whole=allRead=false;titles=null;
-    await show(views[at]);
-    ok=!$('msg').querySelector('button');
-  }finally{b.classList.remove('turn');b.textContent=ok?'✓':'↻';await wait(ok?2000:0);b.textContent='↻';b.disabled=false}
-};
+// Coming back to the page gets what has changed, at most once a minute, and only the changed files are read. What is shown is drawn again in its place, and only if something changed. What is being written, a proposal and the options stay as they are
+let looked1=Date.now(),redo=()=>{};
+async function refresh(){
+  const v=views[at];if(document.hidden||!mcp||!FOLDER||ctl||v.busy||Date.now()-looked1<60000)return;
+  const since=new Date(looked1-120000).toISOString(),me=turn,marks1=()=>[...files].map(([i,f])=>i+f.stamp).join(),was=marks1();looked1=Date.now();
+  try{await readAll(null,allRead?'':since)}catch{return}
+  if(me===turn&&marks1()!==was)redo();
+}
+document.addEventListener('visibilitychange',refresh);addEventListener('focus',refresh);
+// Update in Options: forget everything read so far and read it again
+async function updateAll(b){
+  b.disabled=true;b.textContent='Updating…';let ok=false;
+  try{if(!mcp||!FOLDER)await start();else{known.clear();files.clear();gone.clear();asked.clear();whole=allRead=false;titles=null;ok=!await readAll();looked1=Date.now()}}catch{}
+  b.textContent=ok?'Updated':'Try again';b.disabled=false;
+}
 
 let recalled=Promise.resolve();
 const ownOf=d=>[...new Set([...inside(d),...timed(d)])].map(i=>known.get(i)).filter(Boolean);
@@ -529,10 +540,11 @@ async function showAt(k,d,to){ // from one diory to where it is in another view
   if(views[to].list&&(views[to].q||views[to].ids)){views[to].list=false;views[to].all=true}
   location.hash=to?'v'+to:'start';
 }
-async function readAll(step){ // every file that has changed, the places first
+async function readAll(step,since){ // every file that has changed, the places first. With `since`: only those read before, and the newer ones
   const all=await find('',{max:5000}),here=new Set(all.map(f=>f.id)),box=all.find(f=>f.title.toLowerCase()==='places.md')?.parentId;
   for(const [f,o] of [...files])if(!here.has(f)){for(const d of o.list)if(known.get(d.id)===d)known.delete(d.id);files.delete(f)}
   for(const f of [...index.keys()])if(!here.has(f)){index.delete(f);maps=null;dirty=true}
+  if(since){const m=await loadAll(all.filter(f=>files.has(f.id)||f.modifiedTime>since));keep().catch(()=>{});return m}
   const miss=await loadAll([...all.filter(f=>f.parentId===box),...all.filter(f=>f.parentId!==box)],step);
   if(!miss)whole=true;allRead=true;keep().catch(()=>{});return miss;
 }
@@ -558,7 +570,7 @@ async function show(v){
   const scene=!v.id&&!v.draft&&!v.options&&!v.list&&SCENES[look];document.body.classList.toggle('onstage',!!scene);if(scene)$('title').hidden=true;STAGE.use(scene||null);
   document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===look)));
   $('out').textContent='';
-  let draw=()=>{};
+  let draw=()=>{};redo=()=>{if(scene){if(!v.ids&&!v.q||v.shown)scene.set(v.ids||v.q?v.shown:null,false)}else if(!v.draft&&!v.options)draw()};if(!scene&&!v.id&&!v.draft)showPath([],'');
   try{
     if(v.draft){
       const d=v.draft,D=[d.id,...above(d.id),d.attach?.id,...d.links,...d.change?.remove||[],...d.stories,d.up||d.under||d.day,d.move?.to].filter(Boolean);
@@ -568,7 +580,7 @@ async function show(v){
     }else if(v.id){
       const id=v.id;gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id)||(isDate(id)?{id,text:day(id),date:'',links:[],inner:[],body:''}:null),none=d&&!known.has(id),o=document.createDocumentFragment();
-        o.append(path(id),d?card(d):el('h1','',nameOf(id)));
+        pathOf(id);o.append(d?card(d):el('h1','',nameOf(id)));
         const to=d?ownOf(d):[];
         o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         $('out').replaceChildren(o);offer(v,document.querySelectorAll('#out .row').length)};
@@ -597,7 +609,7 @@ async function show(v){
       say(miss?`${miss} ${'files could not be read.'}`:$('out').children.length?'':'Nothing found. Try a shorter word or the start of a word.');
     }else{
       say('Getting the newest diories…',true);let got=[];
-      draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',got.flatMap(f=>files.get(f.id)?.list||[])
+      draw=()=>{if(live())$('out').replaceChildren(rows('Saved last',[...files.values()].flatMap(f=>f.list)
         .filter(d=>known.get(d.id)===d).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,12)))};
       got=(await find('',{order:'modifiedTime desc',max:1})).slice(0,24);if(!live())return;
       await loadAll(got,draw);draw();if(live())say($('out').children.length?'':'No diories found.');
@@ -862,7 +874,8 @@ function options(pick={color:opt('color'),style:opt('style')||'thin'}){
   const same=()=>pick.color===opt('color')&&pick.style===(opt('style')||'thin');yes.disabled=same();
   yes.onclick=()=>{yes.disabled=true;m.textContent='Saving…';queue=queue.then(async()=>{
     try{await savePictures(pick.color,pick.style);m.textContent='Saved.'}catch(e){yes.disabled=false;m.textContent='Not saved. '+(FATAL[e&&e.code]||e&&e.message||'Drive did not answer.')}})};
-  w.append(yes);b.append(w,m);a.append(b);return a;
+  w.append(yes);b.append(w,m,el('h2','','Update'));
+  const g=el('div','do'),all=el('button','','Update now');all.type='button';all.id='update';all.onclick=()=>updateAll(all);g.append(all);b.append(g,el('div','note','The newest diories come by themselves when you open this page or come back to it. This reads all of them again.'));a.append(b);return a;
 }
 $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Options'})};
 
@@ -1010,7 +1023,7 @@ function proposal(d){
   const o=document.createDocumentFragment(),old=(d.change||d.attach)&&known.get(d.id);if((d.change||d.attach)&&!old){o.append(el('p','msg busy','Getting the diory…'));return o}
   const c=d.change||{},add=d.attach?[d.attach.id]:c.add||[],off=c.remove||[];
   const x=old?{...old,...Object.fromEntries(['text','date','image','body'].filter(k=>c[k]!=null).map(k=>[k,c[k]])),links:[...new Set([...old.links,...add])],src:''}:{...d,body:d.body||''};
-  o.append(path(d.id),card(x,old),fold([['Memories',[...inside(x),...timed(x)].map(i=>known.get(i)).filter(Boolean)],['Stories',old?linked(d.id):d.stories.map(i=>known.get(i)).filter(Boolean)]]));
+  pathOf(d.id);o.append(card(x,old),fold([['Memories',[...inside(x),...timed(x)].map(i=>known.get(i)).filter(Boolean)],['Stories',old?linked(d.id):d.stories.map(i=>known.get(i)).filter(Boolean)]]));
   o.querySelectorAll('[data-go]').forEach(b=>{const k=add.includes(b.dataset.go)?'new':off.includes(b.dataset.go)?'old':'';if(k){b.classList.add(k);const f=b.closest('.fold');if(f)f.open=true}});
   return o;
 }
@@ -1128,8 +1141,8 @@ if(vv)vv.onresize=vv.onscroll=()=>{if(vv.scale<1.01)$('bar').style.setProperty('
 $('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q').value.trim();if(!q||!mcp||!FOLDER)return;$('q').value='';$('q').blur();$('q').oninput();kinds(false);const a=adding;if(a)setAdding(null);if(sample)a?answerTo(q,added(a,q)):answerTo(q);else open({q})};
 // ---- The stage: a full-screen view with a camera, a drawing under and small cards over it. A scene, such as the map, tells what is there
 const {STAGE,SCENES}=(()=>{
-const stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d');
-let S=null,only=null,W=0,H=0,LOW=112,q=0,raf=0,pins=[],full=null,trail0='',rev=0,moved=false,kept=false;   // only: the diories that are shown after a search
+const stage=$('stage'),cv=$('cv'),behind=document.createElement('canvas');let cx=cv.getContext('2d');
+let S=null,only=null,W=0,H=0,LOW=112,q=0,raf=0,pins=[],full=null,rev=0,moved=false,kept=false;   // only: the diories that are shown after a search
 const TOP=()=>only?156:104;   // room for the controls above, LOW below
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 const px=p=>[(p[0]-S.v.x)/S.v.z+W/2,(p[1]-S.v.y)/S.v.z+H/2];
@@ -1138,12 +1151,12 @@ const seenBox=b=>{const w=W*S.v.z/2,h=H*S.v.z/2;return b[0]<S.v.x+w&&b[2]>S.v.x-
 function draw(){
   q=0;if(!S||!S.v||!W)return;const dp=cv.width/W,c=dark()?S.night:S.day,z=S.v.z;
   cx.setTransform(1,0,0,1,0,0);cx.fillStyle=c.ground;cx.fillRect(0,0,cv.width,cv.height);cx.lineJoin=cx.lineCap='round';cx.setLineDash([]);
-  const key=S.key()+'|'+rev,out=S.out?S.out():'All',a=$('all');if(a.textContent!==out){a.textContent=out;a.hidden=!out}
+  const key=S.key()+'|'+rev;
   if(full!==key){full=key;pins=S.cards();$('pins').replaceChildren(...pins.map(p=>p.el));for(const p of pins)p.w=p.el.offsetWidth}
   // on: the next press opens the diory, and the arrow tells that. both: then it has the diory's own numbers, and otherwise those of all that is under it. list: it opens a list
   for(const p of pins){const see=!p.see||p.see(z),on=!p.list&&(!p.to||there(p.to(),p.at));if(on===p.on&&see===p.shown)continue;p.on=on;p.shown=see;p.el.style.display=see?'':'none';if(!see)continue;
     p.el.classList.toggle('there',on);const m=p.both&&p.el.querySelector('.mk');if(m){if(on)delete m.dataset.all;else m.dataset.all=1;mark(m)}p.el.title=(on?'Open: ':'Show: ')+p.name;p.w=p.el.offsetWidth}
-  const way=S.path(),w0=S.label+'|'+way.map(x=>x[0]).join('|')+'|'+way.length;if(w0!==trail0){trail0=w0;$('trail').replaceChildren(steps(way))}
+  showPath(S.path(),S.label);
   const used=pins.filter(p=>p.shown).map(p=>{let [x,y]=px(p.at);x+=p.dx||-p.w/2;y+=p.dy;p.el.style.transform=`translate(${x}px,${y}px)`;return[x-4,y-4,x+p.w+4,y+p.h+12]});
   S.draw(c,z,dp,used);
 }
@@ -1167,7 +1180,8 @@ function glide(){const a=trail[0],b=trail.at(-1),t=performance.now();if(!a||a===
   const go=n=>{if(S!==s||Math.abs(v)<.03)return;const d=Math.min(40,Math.max(0,n-was));was=n;S.v.y-=v*d*S.v.z;v*=Math.exp(-d/325);clamp();draw();raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
 stage.addEventListener('wheel',e=>{e.preventDefault();if(!S?.v)return;cancelAnimationFrame(raf);if(S.scroll?.()&&!e.ctrlKey){S.still=false;S.v.y+=e.deltaY*(e.deltaMode?30:1)*S.v.z;clamp();return redraw()}if(S.step){const t=performance.now();if(t-stepped>700&&Math.abs(e.deltaY)>1){stepped=t;S.step(e.deltaY<0?1:-1)}return}zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.005),e.clientX,e.clientY)},{passive:false});
 cv.addEventListener('dblclick',e=>S?.v&&!S.step&&zoom(.5,e.clientX,e.clientY));
-$('in').onclick=()=>S.step?S.step(1):fly({...S.v,z:Math.max(S.limits()[0],S.v.z/2)});$('out2').onclick=()=>S.step?S.step(-1):fly({...S.v,z:Math.min(S.limits()[1],S.v.z*2)});$('all').onclick=()=>S.step?S.step(-1):whole1();
+$('in').onclick=()=>S.step?S.step(1):fly({...S.v,z:Math.max(S.limits()[0],S.v.z/2)});$('out2').onclick=()=>S.step?S.step(-1):fly({...S.v,z:Math.min(S.limits()[1],S.v.z*2)});
+addEventListener('keydown',e=>{const b={'+':'in','=':'in','-':'out2'}[e.key];if(b&&S?.v&&STAGE.on()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName))$(b).click()});
 const whole1=()=>{kept=true;S.reset?.();fly(S.all())};   // the whole view: the first part of the path
 new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||(w===W&&h===H))return;const d=Math.min(2,devicePixelRatio||1);W=w;H=h;cv.width=W*d;cv.height=H*d;use(S)}).observe(stage);
 new ResizeObserver(()=>{const h=$('bar').offsetHeight+30;document.body.style.setProperty('--low',h-30+'px');if(LOW===h)return;const by=h-LOW;LOW=h;full=null;if(!S?.v)return;if(S.still)S.v=S.start();else if(only&&!moved&&!kept)S.goal();else S.v.y+=by/2*S.v.z;redraw()}).observe($('bar'));
@@ -1262,7 +1276,7 @@ const home=d=>places().find(p=>p.id===d.id)||places().reverse().find(p=>where(p)
 const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',day:DAY,night:NIGHT,draw,all,goal,cards,own,inside:d=>{const l=[],go=d=>{l.push(d);for(const k of inner(d))go(k)};go(d);return l},has:d=>places().includes(d),
   key:()=>String(me.v.z<=100),
   path(){const t=tree(),up=d=>t.find(p=>p.d===d)?.up,line=d=>d?[...line(up(d)),d]:[],l=pins.filter(p=>p.on&&p.both).map(p=>({w:line(known.get(p.id)),n:Math.hypot(p.at[0]-me.v.x,p.at[1]-me.v.y)})).sort((a,b)=>b.w.length-a.w.length||a.n-b.n)[0];   // the place that the map is near, the innermost
-    return[['Diory',whole1],[nameOf('places'),whole1],...(l?.w||[]).map(d=>[head(d),()=>{const a=where(d);kept=true;if(a)fly(spot(d,a))}])]},
+    return[['Diory',whole1,'/'],[nameOf('places'),whole1,'places'],...(l?.w||[]).map(d=>[head(d),()=>{const a=where(d);kept=true;if(a)fly(spot(d,a))},d.id])]},
   limits:()=>D?.home&&all().z<6000?[.8,20000,-2e7,2e7,-1.5e7,1e7]:[.8,120000,-2e7,2e7,-1.5e7,1e7],
   count:ids=>{const l=inview().filter(where);return ids?ids.filter(i=>l.some(p=>p.id===i||shown(p.id).some(d=>d.id===i))).length:l.length},
   at:d=>{const p=home(d),a=p?where(p):point(d);return a?()=>goTo(me,()=>p?spot(p,a):{x:a[0],y:a[1],z:16}):null},
@@ -1404,8 +1418,8 @@ const goal=()=>{ // what was searched: one day, one month, or more
   hold(...a);const v=month(...a),low=Math.max(0,...[...days.keys()].map(k=>cell(k,inGrid)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;fly(v)};
 const newest=()=>{const l=[...days.keys()].sort();return l.filter(k=>k<=today()).pop()||l[0]||today()};
 const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,night:NIGHT,draw,cards,goal,step,dated,
-  path(){read();const r=middle();if(!r)return[['Diory']];const [y,m]=r.length===2?r:ym(r),years=()=>{holdMiddle();kept=true;fly(year(y))},l=[['Diory',years],[String(y),years]];if(level()!=='year')l.push([months[m-1],()=>toMonth(y,m)]);if(r.length!==2)l.push([String(+r.slice(8))]);return l},
-  scroll:()=>true,out:()=>{const L=level();return L==='day'?'Months':L==='month'?'Years':''},
+  path(){read();const r=middle();if(!r)return[['Diory',null,'/']];const [y,m]=r.length===2?r:ym(r),years=()=>{holdMiddle();kept=true;fly(year(y))},l=[['Diory',years,'/'],[String(y),years,String(y)]];if(level()!=='year')l.push([months[m-1],()=>toMonth(y,m),iso(y,m,1).slice(0,7)]);if(r.length!==2)l.push([String(+r.slice(8)),null,r]);return l},
+  scroll:()=>true,
   start(){read();const k=newest();hold(...ym(k),k);return month(...ym(k))},all(){return this.start()},
   snap(z0){const L=LV.indexOf(level()),was=LV.indexOf(lev0(z0)),k=z0/me.v.z,i=L!==was?L:Math.max(0,Math.min(2,was+(k>1.2?1:k<.83?-1:0)));const r=middle();if(!r)return;const [y,m]=r.length===2?r:ym(r);   // after a pinch: the level that is meant
     if(i===0){holdMiddle();fly(year(y))}else if(i===1)toMonth(y,m);else if(rows.length)toDay(r.length===2?closest(iso(y,m,15)):r)},
@@ -1427,10 +1441,10 @@ return me;
 // A press takes a diory to the middle. What it is linked with is around it as cards, and what those are linked with is around each of them as small points
 let N=new Map(),E=[],made0=null,whole0=false,rank=[],size=1,gen=0,shows=null;   // N: id -> its point {id,x,y,to}, at: where it is drawn now, rank: the most linked first, gen: changes with the network, shows: the scene that it is drawn for
 const net=kind=>{
-const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a241f',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
-const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef1f',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
+const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a242e',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
+const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef2e',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
 const Z=1/260;   // Z: the nearest view, about
-let focus=null,spots=new Map(),leaf=new Map(),dot=3,more=0,skip=0,next=0,made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false;   // focus: the chosen diory, spots: where the cards are, leaf: the small points around them {own: what each is linked with, to: its place}, more: how many have no room, skip: how many are passed when more are asked for
+let focus=null,spots=new Map(),leaf=new Map(),dot=3,more=0,skip=0,next=0,made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false,back=0;   // back: 0 when the whole network is in front, 1 when it is faint behind the chosen one, focus: the chosen diory, spots: where the cards are, leaf: the small points around them {own: what each is linked with, to: its place}, more: how many have no room, skip: how many are passed when more are asked for
 const people=()=>{const g=graph(),l=[...g.out.keys()].filter(i=>/^people-/.test(i)&&N.has(i)),s=new Set(l.filter(i=>g.out.get('people')?.has(i)));for(const i of l.sort((a,b)=>a.length-b.length)){const p=i.split('-');if(!p.some((x,n)=>n>1&&s.has(p.slice(0,n).join('-'))))s.add(i)}return s};   // not what a person has under them
 const mine=()=>kind==='people'?people():kind==='things'?graph().things:null;
 function found(){ // after a search: the diories that were found, or the people or things that are found or are in them
@@ -1449,7 +1463,7 @@ function read(){
       if(fresh&&N.size>2){const e=k=>{const l=[...N.values()].map(n=>n[k]);return Math.max(...l)-Math.min(...l)||1},s=(H-TOP()-LOW)/W/(e('y')/e('x'));for(const n of N.values())if(s>1)n.y*=Math.min(1.5,s);else n.x*=Math.min(1.5,1/s)}
       rank=[...N.values()].sort((a,b)=>most(a.id,b.id));size=Math.max(2,...rank.map(n=>Math.hypot(n.x,n.y)));gen++}
     else E=e}
-  if(gen1!==gen||rev1!==rev||shows!==me){gen1=gen;rev1=rev;shows=me;made.clear();if(focus&&!N.has(focus))focus=nullplace1();settled()}
+  if(gen1!==gen||rev1!==rev||shows!==me){gen1=gen;rev1=rev;shows=me;made.clear();if(focus&&!N.has(focus))focus=null;place1();settled()}
 }
 function start0(ids){ // a first place for every point: rings around the root, every branch on its own side
   const seen=new Set(),tree=new Map(),roots=[];for(const r of[...(N.has('/')?['/']:[]),...ids]){if(seen.has(r))continue;seen.add(r);roots.push(r);const l=[r];for(const i of l){const k=N.get(i).to.filter(j=>!seen.has(j));tree.set(i,k);for(const j of k){seen.add(j);l.push(j)}}
@@ -1505,10 +1519,10 @@ function points(Q,C,P,v,y0,h){
     for(const o of I){const e=o.own.length>1?18:9;for(const p of[C,...P,...faces]){const x=o.x-p.x,y=o.y-p.y,a=p.w-5+e-Math.abs(x),b=(p===C?24:20)+e-Math.abs(y);if(a>0&&b>0){if(b<=a)o.y+=y<0?-b:b;else o.x+=x<0?-a:a}}o.x=Math.max(10-W/2,Math.min(W/2-10,o.x));o.y=Math.max(8-h,Math.min(h-8,o.y))}}
   dot=Math.max(2.2,Math.min(4,gap*.19));for(const o of[...I,...faces])leaf.set(o.id,{own:o.own,face:o.face,to:[v.x+o.x*v.z,y0+o.y*v.z]});
 }
-const settled=()=>{turn++;going=false;for(const n of N.values())n.at=[...aim(n)]};
+const settled=()=>{turn++;going=false;back=+!!focus;for(const n of N.values())n.at=[...aim(n)]};
 function move(){ // all points go softly to their places
-  going=true;const was=[...N.values()].map(n=>[n,[...n.at]]),t0=performance.now(),me1=++turn,calm=S!==me||matchMedia('(prefers-reduced-motion:reduce)').matches;full=null;
-  const step=t=>{if(me1!==turn)return;const k=calm?1:Math.max(0,Math.min(1,(t-t0)/600)),e=k*k*(3-2*k);for(const [n,o] of was){const a=aim(n);n.at[0]=o[0]+(a[0]-o[0])*e;n.at[1]=o[1]+(a[1]-o[1])*e}redraw();if(k<1)requestAnimationFrame(step);else going=false};step(t0);
+  going=true;const was=[...N.values()].map(n=>[n,[...n.at]]),t0=performance.now(),me1=++turn,b0=back,calm=S!==me||matchMedia('(prefers-reduced-motion:reduce)').matches;full=null;
+  const step=t=>{if(me1!==turn)return;const k=calm?1:Math.max(0,Math.min(1,(t-t0)/600)),e=k*k*(3-2*k);back=b0+(!!focus-b0)*e;for(const [n,o] of was){const a=aim(n);n.at[0]=o[0]+(a[0]-o[0])*e;n.at[1]=o[1]+(a[1]-o[1])*e}redraw();if(k<1)requestAnimationFrame(step);else going=false};step(t0);
 }
 const choose=id=>{read();if(id&&!N.has(id))return;skip=0;focus=id;place1();move()};
 const go=id=>{choose(id);kept=true;const v=me.all();if(Math.abs(Math.log(S.v.z/v.z))>.05||Math.hypot(S.v.x-v.x,S.v.y-v.y)>20*v.z)fly(v);S.still=true};
@@ -1529,12 +1543,16 @@ function cards(){
 }
 function draw(c,z,dp){
   read();cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);const at=new Map();for(const n of N.values())at.set(n.id,px(n.at));
-  const line=(l,col,w)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=at.get(a),q=at.get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
+  const line=(l,col,w,get=i=>at.get(i))=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=get(a),q=get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
+  const r0=Math.max(1.6,Math.min(7,.09/z)),points=(l,col,k=1,get=i=>at.get(i))=>{cx.fillStyle=col;cx.beginPath();for(const n of l){const [x,y]=get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*k;cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()};
   const card=E.filter(e=>spots.has(e[0])&&spots.has(e[1]));
-  if(focus){const all=[...[...leaf].flatMap(([i,d])=>d.own.map(o=>[o,i])),...card],own=e=>e.includes(focus);line(all.filter(e=>!own(e)),c.leaf,1);line(all.filter(own),c.near,2.4);   // the links of the chosen one stand out, the others are faint
+  if(focus){const key=[S.v.x,S.v.y,z,cv.width,cv.height,gen,c.ground].join();   // the whole network stays in its place behind, and gets faint. It is drawn once for each view and then copied
+    if(key!==behind.key){behind.key=key;behind.width=cv.width;behind.height=cv.height;const main=cx,home=new Map([...N.values()].map(n=>[n.id,px([n.x,n.y])])),get=i=>home.get(i);cx=behind.getContext('2d');cx.setTransform(dp,0,0,dp,0,0);line(E,c.line,1,get);points(N.values(),c.dim,1,get);cx=main}
+    cx.globalAlpha=1-.65*back;cx.drawImage(behind,0,0,W,H);cx.globalAlpha=1;
+    const all=[...[...leaf].flatMap(([i,d])=>d.own.map(o=>[o,i])),...card],own=e=>e.includes(focus);line(all.filter(e=>!own(e)),c.leaf,1);line(all.filter(own),c.near,2.4);   // the links of the chosen one stand out, the others are faint
     cx.fillStyle=c.dot;cx.beginPath();for(const i of leaf.keys()){const [x,y]=at.get(i);cx.moveTo(x+dot,y);cx.arc(x,y,dot,0,7)}return cx.fill()}
-  line(E,c.line,1);line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),r0=Math.max(1.6,Math.min(7,.09/z));
-  for(const on of[false,true]){cx.fillStyle=on?c.dot:c.dim;cx.beginPath();for(const n of N.values()){if((!lit||lit.has(n.id))!==on||spots.has(n.id))continue;const [x,y]=at.get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*(lit&&on?1.4:1);cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}
+  cx.globalAlpha=1-.65*back;line(E,c.line,1);cx.globalAlpha=1;line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),l=[...N.values()].filter(n=>!spots.has(n.id)),on=n=>!lit||lit.has(n.id);
+  points(l.filter(n=>!on(n)),c.dim);points(l.filter(on),c.dot,lit?1.4:1);
   if(kind!=='graph'&&allRead&&!mine().size){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText(`No ${kind} yet. Press + to add one.`,W/2,H/2)}
 }
 // A press on a point takes it to the middle as a press on a card does, and a mouse over it shows its name
@@ -1547,7 +1565,7 @@ const me=scene({label:{graph:'Graph of the diories and their links',people:'The 
   start(){read();return me.all()},
   goal(){read();const l=found();choose(l.length===1?l[0]:null);cancelAnimationFrame(raf);me.v=me.all();me.still=true},
   reset(){choose(null)},
-  path:()=>(read(),[['Diory',whole1],...(focus&&focus!=='/'?[...way(focus),focus]:[]).filter(i=>i!=='/'&&N.has(i)).map(i=>[short(i),()=>go(i)])]),
+  path:()=>(read(),[['Diory',whole1,'/'],...(focus&&focus!=='/'?[...way(focus),focus]:[]).filter(i=>i!=='/'&&N.has(i)).map(i=>[short(i),()=>go(i),i])]),
   key:()=>[focus,skip,Math.round(Math.log2(S.v.z)*2),Math.round(S.v.x/(W*S.v.z*.4)),Math.round(S.v.y/(H*S.v.z*.4)),N.size].join(),
   limits(){read();return[Z*.7,Math.max(Z*2,me.all().z*1.4),-size,size,-size-2,size+2]},
   count:ids=>{read();return ids?found().length:mine()?.size??N.size},
