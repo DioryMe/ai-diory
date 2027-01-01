@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="54">
+<meta name="diory-version" content="55">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1451,8 +1451,8 @@ function found(){ // after a search: the diories that were found, or the people 
   const g=graph(),m=mine();return[...new Set([...only].flatMap(d=>!m||m.has(d)?[d]:[...g.out.get(d)||[],...(/^\d{4}-/.test(d)?g.into.get(d)||[]:[])].filter(i=>m.has(i))))].filter(i=>N.has(i));
 }
 const links=i=>N.get(i).to.length,most=(a,b)=>links(b)-links(a)||(a<b?-1:1);
-// Who has a card with a name when nothing is chosen: the upper ones first
-const named=()=>{const m=mine(),root=kind==='people'?'people':'/';return only?found().sort(most):m?[...(N.has(root)?[root]:[]),...[...m].filter(i=>N.has(i)).sort((a,b)=>above(a).length-above(b).length||most(a,b))]:null};
+// Who has a card with a name when nothing is chosen: the upper ones first. Of the things only those that Diory itself links to, and the ones under them get a card when theirs is chosen
+const named=()=>{const all=mine(),top=graph().out.get('/'),high=kind==='things'?[...all].filter(i=>top?.has(i)):[],m=high.length?new Set(high):all,root=kind==='people'?'people':'/';return only?found().sort(most):m?[...(N.has(root)?[root]:[]),...[...m].filter(i=>N.has(i)).sort((a,b)=>above(a).length-above(b).length||most(a,b))]:null};
 function read(){
   const g=graph();if(g!==made0||whole0!==allRead){made0=g;
     const ids=[...g.out.keys()].filter(i=>!allRead||known.has(i)).sort(),fresh=!N.size||allRead&&!whole0&&me.still;whole0=allRead;const has=new Set(ids),s=new Set();for(const a of ids)for(const b of g.out.get(a))if(a!==b&&has.has(b))s.add(a<b?a+'\n'+b:b+'\n'+a);const e=[...s].sort().map(x=>x.split('\n'));
