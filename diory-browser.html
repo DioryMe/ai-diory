@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="35">
+<meta name="diory-version" content="36">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -99,10 +99,12 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 /* The calendar */
 .d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny:not(.opens) .arrow,.d.cell .arrow{display:none!important}
 .d.pill:disabled{opacity:1;cursor:default;background:none;box-shadow:none;color:var(--on)}.d.pill:disabled .arrow{display:none}
-.who{display:grid;min-width:0;line-height:1.3}.d.pill .who b{margin:0}.who:first-child{margin-inline-start:8px}.d .mk{font-size:13px;line-height:1.25;gap:9px}.d .mi{width:15px;height:15px}.range{display:flex;gap:10px;font-size:13px;line-height:1.25;color:var(--soft);min-width:0}.range>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range .mk{flex:none}.d.wide{width:calc(var(--day,360px)*.92)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
+.who{display:grid;min-width:0;line-height:1.3}.d.pill .who b{margin:0}.who:first-child{margin-inline-start:8px}.d .mk{font-size:13px;line-height:1.25;gap:9px}.d .mi{width:15px;height:15px}.range{display:flex;gap:10px;font-size:13px;line-height:1.25;color:var(--soft);min-width:0}.range>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range .mk{flex:none}.d.wide{width:var(--day,360px)}.d.wide b{overflow:hidden;text-overflow:ellipsis}.d.wide .arrow{margin-inline-start:auto}
 .d.cell{width:calc(var(--u)*.92);height:calc(var(--u)*1.2);margin:calc(var(--u)*.04);border-radius:calc(var(--u)*.16);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.03);padding:calc(var(--u)*.07) 0 0;font-size:calc(var(--u)*.27);line-height:1.15;background:light-dark(#fff,#365342)}
 .d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
-.d.pill img{flex:none}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
+.d.pill img{flex:none}.d.entry{display:flex;height:88px;margin:0;padding:12px}.d.entry .mk{margin-top:4px;font-size:14px}.d.entry small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d.entry b{font-size:16px}
+.d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1 span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
+.d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
 @media(max-width:480px){#nav{gap:3px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}.onstage #back:not([hidden])~#update{display:none}}
 /* The graph */
@@ -1278,12 +1280,13 @@ const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
 const many=d=>{const s=dates(d),n=s&&s[1]?.length===10&&s[0].length===10?(Date.parse(s[1])-Date.parse(s[0]))/864e5:0;return n>0&&n<93?n:0};   // how many days after the first, up to about three months
 // How near each level is: the width of a day on the screen
-const width=l=>l==='day'?Math.min(W*.94,440):l==='month'?Math.max(30,Math.min(110,W*.96/7,(H-178)/(HEAD+6*CH))):Math.max(9,Math.min(16.5,W*.96/YW,(H-178)/(YH-2)));
+const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(30,Math.min(110,W*.96/7,(H-178)/(HEAD+6*CH))):Math.max(9,Math.min(16.5,W*.96/YW,(H-178)/(YH-2)));
 const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':'year'};
 const part=(a,b)=>{if(!me.v)return 0;const k=Math.max(0,Math.min(1,(Math.log(1/me.v.z/width(a))/Math.log(width(b)/width(a))-.08)/.84));return k*k*(3-2*k)};
 const stacked=()=>pin?part('year','month'):0,listed=()=>pinDay?part('month','day'):0;   // 0: in the order of the upper level, 1: under each other
 const isOpen=(k,t)=>folds.get(k+t)??parts.get(k)[0][0]===t;   // as in an opened diory: the first list is open
-const tall=k=>62+(parts.get(k)||[]).reduce((n,[t,l])=>n+40+(isOpen(k,t)?l.length*54:0),0);
+const TITLE=66,PART=44,ROW=98,GAP=34;   // the heights of a day's name, a heading and a diory, and the room between two days
+const tall=k=>TITLE+(parts.get(k)||[]).reduce((n,[t,l])=>n+PART+(isOpen(k,t)?l.length*ROW:0),0);
 function turnOver(k,t){const a=dayAt(k)[1],y=me.v.y;folds.set(k+t,!isOpen(k,t));rev0=-1;read();me.v.y=y+dayAt(k)[1]-a;full=null;clamp();redraw()}   // the day that was pressed stays where it is
 function read(){
   const size=W+'x'+H;if(dims!==size){dims=size;if(me.v)me.v.z=1/width(lev)}
@@ -1299,7 +1302,7 @@ function read(){
   for(const l of [...days.values(),...[...parts.values()].flatMap(p=>p.map(x=>x[1]))])l.sort((a,b)=>sortKey(b).localeCompare(sortKey(a)));   // the same order as in every list
   yrs=[...y].map(Number).sort((a,b)=>a-b);tops.clear();at0.clear();let n=0;
   for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,n);n+=HEAD+weeks(Y,m)*CH+.7}
-  rows=[...new Set([...days.keys(),...(only?[]:[today()])])].sort();n=0;for(const k of rows){at0.set(k,n);n+=tall(k)+20}
+  rows=[...new Set([...days.keys(),...(only?[]:[today()])])].sort();n=0;for(const k of rows){at0.set(k,n);n+=tall(k)+GAP}
   if(pin&&!yrs.includes(pin[0]))pin=null;if(pinDay&&!at0.has(pinDay))pinDay=closest(pinDay);
   if(ref&&(ref.length===2?yrs.includes(ref[0]):at0.has(ref)||(rows.length&&yrs.includes(ym(ref)[0])))){const n=place(ref.length===2||at0.has(ref)?ref:closest(ref));me.v.x+=n[0]-old[0];me.v.y+=n[1]-old[1]}   // new diories move the others, and the view goes along
 }
@@ -1312,7 +1315,7 @@ const dayAt=k=>{const a=cell(k),n=listed();if(!n||!at0.has(k))return a;const p=c
 const place=r=>r.length===2?monthAt(...r):dayAt(r);
 // What is in the middle of the screen: a month [year, month], or a day where the days are
 function middle(){const {x,y,z}=me.v,L=level();let best=null,n=1e9;
-  if(L==='day'&&rows.length){const t=y-(H/2-TOP()-40)*z;for(const k of rows){const a=dayAt(k)[1],h=(tall(k)+20)*z,d=t<a?a-t:t>a+h?t-a-h:0;if(d<n){n=d;best=k}}return best}
+  if(L==='day'&&rows.length){const t=y-(H/2-TOP()-40)*z;for(const k of rows){const a=dayAt(k)[1],h=(tall(k)+GAP)*z,d=t<a?a-t:t>a+h?t-a-h:0;if(d<n){n=d;best=k}}return best}
   for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+(HEAD+weeks(Y,m)*CH)/2-y-up()*z);if(d<n){n=d;best=[Y,m]}}return best}
 function hold(y,m,k=pinDay){ // from now on this month and day stay in their places. Nothing moves on the screen
   k=k&&at0.has(k)?k:rows.length?closest(k||iso(y,m,15)):'';if(k&&listed())[y,m]=ym(k);if(pin&&pin[0]===y&&pin[1]===m&&pinDay===k)return;
@@ -1333,17 +1336,23 @@ const dated=k=>{read();return(k.length===10?days.get(k)||[]:k.length===7?[...(lo
 const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
 const lists=l=>!!only&&new Set(l).size>1;
 // A year, a month and a day are diories too: this is their card. In a search it opens what was found there
-function own(k,l,was=''){
-  const d=known.get(k),e=mini(d||{id:k},only?l.length||'':was?null:'',was+nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
+// The name of a day, above what it has
+function title(k,l){
+  const d=known.get(k),e=el('button','d wide date1'+(k===today()?' now':'')),p=d&&img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}
+  w.append(el('b','',nameOf(k)),el('small','',new Date(k+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'})+(k===today()?', today':'')+(only&&l.length?`, ${l.length} found`:'')));e.append(w);
+  e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
+}
+function own(k,l){
+  const d=known.get(k),e=mini(d||{id:k},only?l.length||'':'',nameOf(k),' low');e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
 }
 function cards(){
   read();const L=level(),z=me.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<me.v.x+w&&x+a>me.v.x-w&&y<me.v.y+h&&y+b>me.v.y-h;
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:48,dy:0,...o})};
   if(L==='day'){for(const k of rows){const [x,t]=dayAt(k),l=days.get(k)||[],n=day(k),at=[x+.5,t];if(!see(x,t,1,tall(k)*z))continue;
-      if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,list:lists(l),dy:5,h:40},()=>own(k,l,WD[(new Date(k+'T12:00:00Z').getUTCDay()+6)%7]+' '));
-      let o=54;const still=listed()===1,row=(id,name,h,make)=>{const y=t+o/width('day');if(see(x,y,1,h*z))put(id,still?[x+.5,y]:at,{name,h,dy:still?0:o,...(h<48&&{list:true})},make);o+=h===48?54:40};
+      if(k!==pinDay&&listed()<1)continue;put('h'+k,at,{name:n,list:lists(l),dy:2,h:56},()=>title(k,l));
+      let o=TITLE;const still=listed()===1,row=(id,name,h,make)=>{const y=t+o/width('day');if(see(x,y,1,h*z))put(id,still?[x+.5,y]:at,{name,h,dy:still?0:o,...(h<48&&{list:true})},make);o+=h<48?PART:ROW};
       for(const [T,l] of parts.get(k)||[]){const open1=isOpen(k,T);row('t'+k+T,T,36,()=>{const e=el('button','d wide part');e.type='button';e.setAttribute('aria-expanded',String(open1));e.append(sign(T),el('b','',T),el('small','',l.length));e.onclick=()=>turnOver(k,T);return e});
-      if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),48,()=>{const e=mini(d,null,head(d),' wide');e.querySelector('b').textContent=head(d);if(many(d)){const m=e.querySelector('.mk'),r=el('span','range');m.replaceWith(r);r.append(el('span','',when(d)),m)}e.onclick=()=>open({id:d.id});return e}))}}
+      if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),88,()=>{const e=el('button','d wide entry row'),p=img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}w.append(el('b','',head(d)));if(many(d)){w.append(el('small','',when(d)));w.firstChild.style.webkitLineClamp=1}w.append(marks(d.id));e.append(w);e.onclick=()=>open({id:d.id});return e}))}}
     return out}
   for(const y of yrs){
     if(L==='year'){const [x,t]=[YW/2,yrs.indexOf(y)*YH];if(see(0,t,YW,3)){const l=inYear(y),n=String(y);put('y'+y,[x,t],{name:n,list:lists(l),dy:-14,h:40},()=>own(n,l));}}
@@ -1365,7 +1374,8 @@ function draw(c,z,dp){
     for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),n=days.get(k);if(n2&&at0.has(k))continue;const [x,t]=px(cell(k));if(x>W||t>H||x+u<0||t+CH*u<0)continue;
       cx.fillStyle=n?c.full:c.cell;box(x,t,u*(CH-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.min(17,u*.3),c.ink,k===now?700:500)}}
   cx.globalAlpha=1;
-  if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(CH-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.fillStyle=c.cell;box(x,t,h,k)}
+  if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(CH-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.globalAlpha=1-n2;cx.fillStyle=c.cell;box(x,t,h,k)}
+  cx.globalAlpha=1;
   if(L!=='day'&&!n2){cx.fillStyle=c.soft;for(const d of new Set([...days.values()].flat())){if(!many(d))continue;const [a,b]=dates(d);   // a diory of many days, such as a trip: it is on its first day, and a thin line is under all its days
     for(let t=Date.parse(a+'T12:00:00Z');;t+=864e5){const k=new Date(t).toISOString().slice(0,10);if(k>b||!yrs.includes(+k.slice(0,4)))break;const [x,y]=px(cell(k));if(x<W&&x+u>0&&y<H&&y+CH*u>0)cx.fillRect(x+(k===a?u*.08:-1),y+u*(CH-.1),u*(k===a||k===b?.92:1)+(k===a?0:1),Math.max(1.5,Math.min(4,u*.05)))}}}
 }
