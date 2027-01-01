@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="56">
+<meta name="diory-version" content="57">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -107,7 +107,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.cell img{width:calc(var(--u)*.5);height:calc(var(--u)*.5);object-fit:cover;border-radius:calc(var(--u)*.08)}.d.cell small{font-size:calc(var(--u)*.24);line-height:1;color:var(--ink)}.d.cell.now{outline:2px solid var(--hot)}.d.cell.now b{color:var(--hot)}
 .d.pill img{flex:none}.d.entry{display:flex;height:88px;margin:0;padding:12px}.d.entry .mk{margin-top:4px;font-size:14px}.d.entry small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d.entry b{font-size:16px}
 .d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1.year{width:calc(var(--u)*var(--yw))}.d.date1 .line{display:flex;align-items:center;gap:12px}.d.date1 .mk{font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
-.d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
+.d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.date1.year.wide{width:var(--day,360px)}.d.date1.down::after{display:none}.d.date1 i{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--card);color:var(--soft);font-style:normal;font-size:20px;flex:none}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
 @media(max-width:480px){#nav{gap:3px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}}
 /* The graph */
@@ -1292,23 +1292,23 @@ const me=scene({label:'Map of the places in Diory',scale:true,here:'on the map',
   }});
 return me;
 })();
-// ---- The calendar. It has three levels, and each is scrolled up and down: years (a grid of months), months (a grid of weeks) and days (the diories of each day).
+// ---- The calendar. It has four levels, and each is scrolled up and down: the years that have something (only their names), a year (a grid of months), months (a grid of weeks) and days (the diories of each day).
 // One unit is the width of a day. Between the levels the months and the days move from one order to the other, and `pin` and `pinDay` stay where they are
 const calendar=(()=>{
 const DAY={ground:'#8fbc8f',cell:'#a9cda6',full:'#ffffff',ink:'#1b2a24',soft:'#3f5a4a',line:'#c43400'};
 const NIGHT={ground:'#12241a',cell:'#1a2f23',full:'#5f8a70',ink:'#eef4ef',soft:'#a9bab0',line:'#ff8a5c'};
-const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,TOPY=5,LV=['year','month','day'];   // a day's height, the room for a month's name, a month, a year
+const CH=1.4,HEAD=2.4,MW=8,MH=HEAD+6*CH+1,TOPY=5,LV=['years','year','month','day'];   // a day's height, the room for a month's name, a month, a year
 let COLS,YW,YH;const cols=n=>{COLS=n;YW=n*MW-1;YH=12/n*MH+TOPY+2};cols(3);   // the months beside each other in a year
 const WD='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
-let rev0=-1,days,parts,loose,yrs,rows,pin=null,pinDay='',dims='',lev='month',tops=new Map(),at0=new Map(),made=new Map();   // days: day -> its diories, parts: day -> the same as Memories and Stories, loose: month or year -> diories without a day, rows: the days that have something, tops, at0: how far down a month and a day are, made: the small cards that are ready
+let rev0=-1,days,parts,loose,yrs,rows,pin=null,pinDay='',dims='',lev='month',tops=new Map(),at0=new Map(),made=new Map(),full1=[],off=0;   // days: day -> its diories, parts: day -> the same as Memories and Stories, loose: month or year -> diories without a day, rows: the days that have something, tops, at0: how far down a month and a day are, made: the small cards that are ready, full1: the years that have something, off: how many empty ones are passed above the one that stays in its place
 const iso=(y,m,d)=>`${y}-${two(m)}-${two(d)}`,ym=k=>k.split('-').slice(0,2).map(Number),len=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(y,m)=>(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;   // months are 1 to 12, weeks start on Monday
 const weeks=(y,m)=>Math.ceil((lead(y,m)+len(y,m))/7);
 const dates=d=>{const s=String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}(?=-)/)||[''])[0]).split('/').map(x=>x.slice(0,10)),ok=/^\d{4}(-(0[1-9]|1[0-2])(-([0-2]\d|3[01]))?)?$/;return ok.test(s[0])?s:null};
 const many=d=>{const s=dates(d),n=s&&s[1]?.length===10&&s[0].length===10?(Date.parse(s[1])-Date.parse(s[0]))/864e5:0;return n>0&&n<93?n:0};   // how many days after the first, up to about three months
 // How near each level is: the width of a day on the screen. On a wide screen a month of five weeks fills the height
-const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(W<600?30:40,W<600?Math.min((W-32)/7,(H-216)/(HEAD+6*CH)):Math.min(104,(W-32)/7,(H-280)/(5*CH))):Math.max(9,Math.min(24,W*.96/YW,(H-216)/(YH-2)));
+const width=l=>l==='day'?Math.min(W-32,608):l==='month'?Math.max(W<600?30:40,W<600?Math.min((W-32)/7,(H-216)/(HEAD+6*CH)):Math.min(104,(W-32)/7,(H-280)/(5*CH))):l==='years'?76/YH:Math.max(9,Math.min(24,W*.96/YW,(H-216)/(YH-2)));
 const yearGap=()=>Math.max(8,84-TOPY*width('year'));   // the name of a year needs this much room over it
-const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':'year'};
+const level=()=>{const u=1/me.v.z;return u>Math.sqrt(width('day')*width('month'))?'day':u>Math.sqrt(width('month')*width('year'))?'month':u>Math.sqrt(width('year')*width('years'))?'year':'years'};
 const part=(a,b)=>{if(!me.v)return 0;const k=Math.max(0,Math.min(1,(Math.log(1/me.v.z/width(a))/Math.log(width(b)/width(a))-.08)/.84));return k*k*(3-2*k)};
 const stacked=()=>pin?part('year','month'):0,listed=()=>pinDay?part('month','day'):0;   // 0: in the order of the upper level, 1: under each other
 const isOpen=(k,t)=>folds.get(k+t)??parts.get(k)[0][0]===t;   // as in an opened diory: the first list is open
@@ -1318,8 +1318,8 @@ function turnOver(k,t){const a=dayAt(k)[1],y=me.v.y;folds.set(k+t,!isOpen(k,t));
 function read(){
   let turned=0;const size=W+'x'+H;if(dims!==size){dims=size;
     const n=W<600?3:Math.min((W*.96+1)/(4*MW),(H-216)/(3*MH+TOPY))>Math.min((W*.96+1)/(6*MW),(H-216)/(2*MH+TOPY))?4:6;   // three on a phone, and on a wider screen four or six, whichever makes the months larger
-    if(n!==COLS){const r=me.v&&yrs&&middle(),o=r&&place(r);cols(n);if(r&&lev==='year')turned=r[0];else if(r){const p=place(r);me.v.x+=p[0]-o[0];me.v.y+=p[1]-o[1]}}
-    if(me.v){me.v=turned?year(turned):{...me.v,z:1/width(lev)};full=null;redraw()}}
+    if(n!==COLS){const r=me.v&&yrs&&middle(),o=r&&place(r);cols(n);if(r&&(lev==='year'||lev==='years'))turned=r[0];else if(r){const p=place(r);me.v.x+=p[0]-o[0];me.v.y+=p[1]-o[1]}}
+    if(me.v){me.v=turned?lev==='years'?years(turned):year(turned):{...me.v,z:1/width(lev)};full=null;redraw()}}
   if(rev0===rev)return;const ref=yrs&&me.v?middle():null,old=ref&&place(ref);rev0=rev;days=new Map();loose=new Map();made.clear();const y=new Set([today().slice(0,4)]);
   for(const i of graph().out.keys())if(/^\d{4}(-|$)/.test(i))y.add(i.slice(0,4));
   for(const d of known.values()){if(isDate(d.id)||d.id==='/')continue;const s=dates(d);if(!s)continue;y.add(s[0].slice(0,4));if(many(d))y.add(s[1].slice(0,4));if(only&&!only.has(d.id))continue;
@@ -1334,6 +1334,7 @@ function read(){
   yrs=[...y].map(Number).sort((a,b)=>a-b);tops.clear();at0.clear();let n=0;
   for(const Y of yrs)for(let m=1;m<13;m++){tops.set(Y*12+m,n);n+=HEAD+weeks(Y,m)*CH+.7}
   rows=[...new Set([...days.keys(),...(only?[]:[today()])])].sort();n=0;for(const k of rows){at0.set(k,n);n+=tall(k)+GAP}
+  full1=yrs.filter(y=>inYear(y).length);if(!full1.length)full1=yrs.slice(-1);
   if(pin&&!yrs.includes(pin[0]))pin=null;if(pinDay&&!at0.has(pinDay))pinDay=closest(pinDay);
   if(ref&&(ref.length===2?yrs.includes(ref[0]):at0.has(ref)||(rows.length&&yrs.includes(ym(ref)[0])))){const n=place(ref.length===2||at0.has(ref)?ref:closest(ref));me.v.x+=n[0]-old[0];me.v.y+=n[1]-old[1]}   // new diories move the others, and the view goes along
 }
@@ -1343,10 +1344,13 @@ const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 const monthAt=(y,m)=>{const a=inGrid(y,m),k=stacked();if(!k)return a;const p=inGrid(...pin);return mix(a,[p[0],p[1]+tops.get(y*12+m)-tops.get(pin[0]*12+pin[1])],k)};
 const cell=(k,f=monthAt)=>{const [y,m]=ym(k),[x,t]=f(y,m),i=lead(y,m)+ +k.slice(8)-1;return[x+i%7,t+HEAD+Math.floor(i/7)*CH]};
 const dayAt=k=>{const a=cell(k),n=listed();if(!n||!at0.has(k))return a;const p=cell(pinDay);return mix(a,[p[0],p[1]+(at0.get(k)-at0.get(pinDay))/width('day')],n)};
-const place=r=>r.length===2?monthAt(...r):dayAt(r);
+const inList=y=>full1.reduce((a,b,i)=>Math.abs(b-y)<Math.abs(full1[a]-y)?i:a,0),yearTop=y=>(inList(y)+off)*YH;
+const holdYear=y=>{const o=yrs.indexOf(y)-inList(y);if(me.v&&level()==='years')me.v.y+=(o-off)*YH;off=o};   // the same for a year, when it opens or closes
+const place=r=>level()==='years'?[0,yearTop(r[0])]:r.length===2?monthAt(...r):dayAt(r);
 // What is in the middle of the screen: a month [year, month], or a day where the days are
 function middle(){const {x,y,z}=me.v,L=level();let best=null,n=1e9;
   if(L==='day'&&rows.length){const t=y-(H/2-TOP()-40)*z;for(const k of rows){const a=dayAt(k)[1],h=(tall(k)+GAP)*z,d=t<a?a-t:t>a+h?t-a-h:0;if(d<n){n=d;best=k}}return best}
+  if(L==='years'){const [a,b]=ends(),Y=a===b&&pin?full1[inList(pin[0])]:full1[Math.max(0,Math.min(full1.length-1,Math.floor((y+up()*z)/YH-off)))];return[Y,pin?.[0]===Y?pin[1]:1]}
   for(const Y of yrs)for(let m=1;m<13;m++){const [a,b]=monthAt(Y,m),d=Math.hypot(a+3.5-x,b+(HEAD+weeks(Y,m)*CH)/2-y-up()*z);if(d<n){n=d;best=[Y,m]}}return best}
 function hold(y,m,k=pinDay){ // from now on this month and day stay in their places. Nothing moves on the screen
   k=k&&at0.has(k)?k:rows.length?closest(k||iso(y,m,15)):'';if(k&&listed())[y,m]=ym(k);if(pin&&pin[0]===y&&pin[1]===m&&pinDay===k)return;
@@ -1354,26 +1358,27 @@ function hold(y,m,k=pinDay){ // from now on this month and day stay in their pla
 const holdMiddle=()=>{const r=middle();if(r)r.length===2?hold(...r):hold(...ym(r),r)};
 const inMonth=k=>[...new Set(rows.filter(d=>d.startsWith(k)).flatMap(d=>days.get(d)||[]))];
 const inYear=y=>[...new Set([...(loose.get(String(y))||[]),...[1,2,3,4,5,6,7,8,9,10,11,12].flatMap(m=>{const k=iso(y,m,1).slice(0,7);return[...(loose.get(k)||[]),...inMonth(k)]})])];
-// The views of the three levels: the year, the month or the day is at the top
+// The views of the levels: the years, or the year, the month or the day is at the top
 const view=(x,t,l,gap)=>{const z=1/width(l);return{x,y:t+(H/2-TOP()-gap)*z,z}};
 const year=y=>view(YW/2,yrs.indexOf(y)*YH,'year',yearGap()),month=(y,m)=>{const [x,t]=inGrid(y,m);return view(x+3.5,t+HEAD,'month',90)},dayview=k=>{const [x,t]=cell(k,inGrid);return view(x+.5,t,'day',6)};
-const toMonth=(y,m)=>{hold(y,m);kept=true;fly(month(y,m))},toDay=k=>{hold(...ym(k),k);kept=true;fly(dayview(k))};
+const ends=()=>{const z=1/width('years'),a=off*YH+(H/2-TOP()-6)*z;return[a,Math.max(a,(off+full1.length)*YH-(H/2-LOW)*z)]},years=y=>{const z=1/width('years'),[a,b]=ends();return{x:YW/2,y:Math.max(a,Math.min(b,yearTop(y)+YH/2-up()*z)),z}};
+const toYear=y=>{holdYear(y);holdMiddle();kept=true;fly(year(y))},toYears=y=>{holdYear(y);holdMiddle();kept=true;fly(years(y))},toMonth=(y,m)=>{hold(y,m);kept=true;fly(month(y,m))},toDay=k=>{hold(...ym(k),k);kept=true;fly(dayview(k))};
 function step(n){ // one level nearer or farther
-  const L=level(),r=middle();if(!r)return;if(n>0){if(L==='year')toMonth(...r);else if(L==='month'&&rows.length){const k=iso(...r,1).slice(0,7);toDay(rows.find(d=>d.startsWith(k))||closest(k+'-15'))}}
-  else if(L==='day')toMonth(...ym(r));else if(L==='month'){holdMiddle();kept=true;fly(year(r[0]))}
+  const L=level(),r=middle();if(!r)return;if(n>0){if(L==='years')toYear(r[0]);else if(L==='year')toMonth(...r);else if(L==='month'&&rows.length){const k=iso(...r,1).slice(0,7);toDay(rows.find(d=>d.startsWith(k))||closest(k+'-15'))}}
+  else if(L==='day')toMonth(...ym(r));else if(L==='month')toYear(r[0]);else if(L==='year')toYears(r[0])
 }
 // The diories of a year, a month or a day that has no file of its own yet
 const dated=k=>{read();return(k.length===10?days.get(k)||[]:k.length===7?[...(loose.get(k)||[]),...inMonth(k)]:inYear(k)).filter(d=>k.length===10||!d.date||String(d.date).split('/')[0].slice(0,10)===k)};
 const list=(ids,title)=>{const l=[...new Set(ids)].filter(i=>known.has(i));if(l.length)open(l.length===1?{id:l[0]}:{ids:l,title,list:true})};
 const lists=l=>!!only&&new Set(l).size>1;
 // The name of a day, a month or a year, above what it has. A press opens the diory itself, so it has the diory's own numbers. In a search it opens what was found there. What leads a level down has the number of all that is under it
-function title(k,l){
+function title(k,l,to){
   const month=k.length<10;
-  const d=known.get(k),e=el('button','d date1'+(month?k.length<5?' month year':' month':' wide')+(k===today()?' now':'')),p=d&&img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}
+  const d=known.get(k),e=el('button','d date1'+(month?k.length<5?' month year':' month':' wide')+(k===today()?' now':'')+(to?' wide down':'')),p=d&&img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}else if(to)e.append(el('i','',k.slice(2)));
 const found=only&&l.length?`${l.length} found`:'',now=k===today();
 const line=el('span','line'),t=[!month&&new Date(k+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'}),now&&'today',found].filter(Boolean).join(', ');
-  if(t)line.append(el('small','',t));if(!found)line.append(marks(k));w.append(el('b','',nameOf(k)),line);e.append(w);
-  e.onclick=()=>only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
+  if(t)line.append(el('small','',t));if(!found)line.append(to?el('small','',l.length):marks(k));w.append(el('b','',nameOf(k)),line);e.append(w);
+  e.onclick=()=>to?to():only&&l.length?list(l.map(d=>d.id),nameOf(k)):open({id:k});return e;
 }
 function cards(){
   read();const L=level(),z=me.v.z,out=[],w=W*z,h=H*z,see=(x,y,a,b)=>x<me.v.x+w&&x+a>me.v.x-w&&y<me.v.y+h&&y+b>me.v.y-h;
@@ -1384,8 +1389,10 @@ function cards(){
       for(const [T,l] of parts.get(k)||[]){const open1=isOpen(k,T);row('t'+k+T,T,36,()=>{const e=el('button','d wide part');e.type='button';e.setAttribute('aria-expanded',String(open1));e.append(sign(T),el('b','',T),el('small','',l.length));e.onclick=()=>turnOver(k,T);return e});
       if(open1)l.forEach(d=>row('d'+k+T+d.id,head(d),88,()=>{const e=el('button','d wide entry row'),p=img(d),w=el('span');e.type='button';if(p){p.draggable=false;e.append(p)}w.append(el('b','',head(d)));if(many(d)){w.append(el('small','',when(d)));w.firstChild.style.webkitLineClamp=1}w.append(marks(d.id));e.append(w);e.onclick=()=>open({id:d.id});return e}))}}
     return out}
+  const k=part('years','year'),u=1/z,name={dx:(1-k)*(YW*u-width('day'))/2+.001,dy:(TOPY*u-78)*k,h:56};   // between the two levels a name moves to its place over the months
+  if(L==='years'){for(const y of full1){const t=yearTop(y),l=inYear(y),n=String(y);if(see(0,t,YW,YH))put('Y'+y,[0,t],{name:n,to:()=>year(y),...name},()=>title(n,l,()=>toYear(y)))}return out}
   for(const y of yrs){
-    if(L==='year'){const t=yrs.indexOf(y)*YH;if(see(0,t-3,YW,TOPY+3)){const l=inYear(y),n=String(y);put('y'+y,[0,t+TOPY],{name:n,list:lists(l),dx:.001,dy:-78,h:56},()=>title(n,l));}}
+    if(L==='year'){const t=yrs.indexOf(y)*YH;if(see(0,t-3,YW,TOPY+3)){const l=inYear(y),n=String(y);put('y'+y,[0,t],{name:n,list:lists(l),...name},()=>title(n,l));}}
     for(let m=1;m<13;m++){const [a,b]=monthAt(y,m);if(!see(a,b,MW,MH))continue;const k=iso(y,m,1).slice(0,7),l=[...new Set([...(loose.get(k)||[]),...inMonth(k)])],n=day(k);
       if(L==='year'){if(l.length)put('s'+k,[a+3.5,b+.9],{name:n,to:()=>month(y,m),dy:-15,h:34},()=>{const e=mini({id:''},l.length,months[m-1].slice(0,3),' tiny');e.onclick=()=>toMonth(y,m);return e});continue}
       put('m'+k,[a,b+HEAD],{name:n,list:lists(l),dx:.001,dy:-82,h:56},()=>title(k,l));
@@ -1398,16 +1405,18 @@ function draw(c,z,dp){
   read();const L=lev=level(),u=1/z,n2=listed(),now=today();$('pins').style.setProperty('--u',u+'px');$('pins').style.setProperty('--yw',YW);$('pins').style.setProperty('--day',width('day')+'px');cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);cx.textAlign='center';cx.textBaseline='middle';
   const text=(t,x,y,size,col,w=600)=>{cx.font=`${w} ${size}px Inter,system-ui,sans-serif`;cx.fillStyle=col;cx.fillText(t,x,y)},g=u*.04,r=Math.min(14,u*.16);
   const box=(x,t,h,k)=>{cx.beginPath();cx.roundRect(x+g,t+g,u-2*g,h-2*g,r);cx.fill();if(k===now){cx.strokeStyle=c.line;cx.lineWidth=Math.min(3,u*.05+.8);cx.stroke()}};
-  if(n2<1)for(const y of yrs)for(let m=1;m<13;m++){const [X,Y]=px(monthAt(y,m));if(X>W||Y>H||X+7*u<0||Y+MH*u<0)continue;const k0=iso(y,m,1).slice(0,7);cx.globalAlpha=1-n2;
+  const seen=part('years','year');   // the days are not seen where only the years are
+  if(n2<1&&seen)for(const y of yrs)for(let m=1;m<13;m++){const [X,Y]=px(monthAt(y,m));if(X>W||Y>H||X+7*u<0||Y+MH*u<0)continue;const k0=iso(y,m,1).slice(0,7);cx.globalAlpha=(1-n2)*seen;
     if(L==='year'&&!made.has('s'+k0))text(months[m-1].slice(0,3),X+3.5*u,Y+1.05*u,Math.min(15,u*1.1),c.soft);
     if(L==='month')WD.forEach((w,i)=>text(w,X+(i+.5)*u,Y+HEAD*u-11,Math.min(13,u*.3),c.soft));
     for(let d=1;d<=len(y,m);d++){const k=iso(y,m,d),n=days.get(k);if(n2&&at0.has(k))continue;const [x,t]=px(cell(k));if(x>W||t>H||x+u<0||t+CH*u<0)continue;
       cx.fillStyle=n?c.full:c.cell;box(x,t,u*(CH-.12),k);if(L==='month'&&!n)text(d,x+u/2,t+u*.3,Math.max(u*.27,Math.min(17,u*.3)),c.ink,k===now?700:500)}}
   cx.globalAlpha=1;
   if(n2)for(const k of rows){const [x,t]=px(dayAt(k)),h=u*(CH-.12)*(1-n2)+tall(k)*u/width('day')*n2;if(t>H||t+h<0||x>W||x+u<0)continue;cx.globalAlpha=1-n2;cx.fillStyle=c.cell;box(x,t,h,k)}
-  cx.globalAlpha=1;
-  if(L!=='day'&&!n2){cx.fillStyle=c.soft;for(const d of new Set([...days.values()].flat())){if(!many(d))continue;const [a,b]=dates(d);   // a diory of many days, such as a trip: it is on its first day, and a thin line is under all its days
+  cx.globalAlpha=seen;
+  if(L!=='day'&&!n2&&seen){cx.fillStyle=c.soft;for(const d of new Set([...days.values()].flat())){if(!many(d))continue;const [a,b]=dates(d);   // a diory of many days, such as a trip: it is on its first day, and a thin line is under all its days
     for(let t=Date.parse(a+'T12:00:00Z');;t+=864e5){const k=new Date(t).toISOString().slice(0,10);if(k>b||!yrs.includes(+k.slice(0,4)))break;const [x,y]=px(cell(k));if(x<W&&x+u>0&&y<H&&y+CH*u>0)cx.fillRect(x+(k===a?u*.08:-1),y+u*(CH-.1),u*(k===a||k===b?.92:1)+(k===a?0:1),Math.max(1.5,Math.min(4,u*.05)))}}}
+  cx.globalAlpha=1;
 }
 // A press on a month that has no card
 cv.addEventListener('click',e=>{if(S!==me||moved||level()!=='year')return;for(const y of yrs)for(let m=1;m<13;m++){const [x,t]=px(monthAt(y,m)),u=1/me.v.z;if(e.clientX>x&&e.clientX<x+7*u&&e.clientY>t&&e.clientY<t+(HEAD+6*CH)*u)return toMonth(y,m)}});
@@ -1418,19 +1427,20 @@ const goal=()=>{ // what was searched: one day, one month, or more
   hold(...a);const v=month(...a),low=Math.max(0,...[...days.keys()].map(k=>cell(k,inGrid)[1]))+CH+.3,end=v.y+(H/2-LOW)*v.z;if(low>end)v.y+=low-end;fly(v)};
 const newest=()=>{const l=[...days.keys()].sort();return l.filter(k=>k<=today()).pop()||l[0]||today()};
 const me=scene({label:'Calendar of the diories',here:'in the calendar',day:DAY,night:NIGHT,draw,cards,goal,step,dated,
-  path(){read();const r=middle();if(!r)return[['Diory',null,'/']];const [y,m]=r.length===2?r:ym(r),years=()=>{holdMiddle();kept=true;fly(year(y))},l=[['Diory',years,'/'],[String(y),years,String(y)]];if(level()!=='year')l.push([months[m-1],()=>toMonth(y,m),iso(y,m,1).slice(0,7)]);if(r.length!==2)l.push([String(+r.slice(8)),null,r]);return l},
+  path(){read();const r=middle();if(!r)return[['Diory',null,'/']];const [y,m]=r.length===2?r:ym(r),L=level(),l=[['Diory',()=>toYears(y),'/']];if(L!=='years')l.push([String(y),()=>toYear(y),String(y)]);if(L!=='years'&&L!=='year')l.push([months[m-1],()=>toMonth(y,m),iso(y,m,1).slice(0,7)]);if(r.length!==2)l.push([String(+r.slice(8)),null,r]);return l},
   scroll:()=>true,
   start(){read();const k=newest();hold(...ym(k),k);return month(...ym(k))},all(){return this.start()},
-  snap(z0){const L=LV.indexOf(level()),was=LV.indexOf(lev0(z0)),k=z0/me.v.z,i=L!==was?L:Math.max(0,Math.min(2,was+(k>1.2?1:k<.83?-1:0)));const r=middle();if(!r)return;const [y,m]=r.length===2?r:ym(r);   // after a pinch: the level that is meant
-    if(i===0){holdMiddle();fly(year(y))}else if(i===1)toMonth(y,m);else if(rows.length)toDay(r.length===2?closest(iso(y,m,15)):r)},
-  key(){const L=level(),q=L==='day'?1:L==='month'?3:12;return[L,pin,pinDay,stacked(),listed(),Math.round(me.v.x/q),Math.round(me.v.y/q)].join()},
-  limits(){read();holdMiddle();const z=[1/width('day'),1/width('year')],L=level(),h=H*me.v.z,c=stacked(),n=listed(),lim=(x,a,b,gap)=>{const lo=a+(H/2-TOP()-gap)*me.v.z;return[...z,x,x,lo,Math.max(lo,b-(H/2-LOW)*me.v.z)]};
+  snap(z0){const L=LV.indexOf(level()),was=LV.indexOf(lev0(z0)),k=z0/me.v.z,i=L!==was?L:Math.max(0,Math.min(3,was+(k>1.2?1:k<.83?-1:0)));const r=middle();if(!r)return;const [y,m]=r.length===2?r:ym(r);   // after a pinch: the level that is meant
+    if(i===0)toYears(y);else if(i===1)toYear(y);else if(i===2)toMonth(y,m);else if(rows.length)toDay(r.length===2?closest(iso(y,m,15)):r)},
+  key(){const L=level(),q=L==='day'?1:L==='month'?3:L==='year'?12:YH;return[L,off,Math.round(part('years','year')*40),pin,pinDay,stacked(),listed(),Math.round(me.v.x/q),Math.round(me.v.y/q)].join()},
+  limits(){read();holdMiddle();const z=[1/width('day'),1/width('years')],L=level(),h=H*me.v.z,c=stacked(),n=listed(),lim=(x,a,b,gap)=>{const lo=a+(H/2-TOP()-gap)*me.v.z;return[...z,x,x,lo,Math.max(lo,b-(H/2-LOW)*me.v.z)]};
+    if(L==='years')return lim(YW/2,off*YH,(off+full1.length)*YH,6);
     if(n===1&&rows.length){const e=rows.at(-1);return lim(cell(pinDay)[0]+.5,dayAt(rows[0])[1],dayAt(e)[1]+tall(e)*me.v.z,6)}
     if(c===1&&!n){const e=yrs.at(-1),a=monthAt(yrs[0],1);return lim(a[0]+3.5,a[1]+HEAD,monthAt(e,12)[1]+HEAD+weeks(e,12)*CH,90)}
     if(!c)return lim(YW/2,0,yrs.length*YH-2,yearGap());return[...z,-9e9,9e9,-9e9,9e9]},
   count:ids=>{read();return ids?ids.filter(i=>{const d=known.get(i);return d&&!isDate(i)&&dates(d)}).length:days.size},
   at:d=>{const s=isDate(d.id)?[d.id]:dates(d);if(!s||d.id==='/')return null;return()=>{read();const [y,m]=ym(s[0]),k=s[0];if(!yrs.includes(y))return;const near=k.length===10&&at0.has(k);if(m)hold(y,m,near?k:undefined);goTo(me,()=>near?dayview(k):m?month(y,m):year(y))}},
-  says(){read();const r=middle(),ids=l=>l.map(d=>d.id).join(', ')||'no diories';if(!r)return'the calendar';if(r.length!==2)return`the calendar on ${r}, with ${ids(days.get(r)||[])}`;
+  says(){read();const r=middle(),ids=l=>l.map(d=>d.id).join(', ')||'no diories';if(!r)return'the calendar';if(level()==='years')return`the calendar with the years ${full1.join(', ')}`;if(r.length!==2)return`the calendar on ${r}, with ${ids(days.get(r)||[])}`;
     const k=iso(...r,1).slice(0,7);return level()==='month'?`the calendar at ${k}, with ${ids([...(loose.get(k)||[]),...inMonth(k)])}`:`the calendar at the year ${r[0]}`}});
 const lev0=z=>LV.reduce((a,b)=>Math.abs(Math.log(width(b)*z))<Math.abs(Math.log(width(a)*z))?b:a);
 return me;
