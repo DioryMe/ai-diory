@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="47">
+<meta name="diory-version" content="48">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1461,8 +1461,14 @@ const aim=n=>spots.get(n.id)||leaf.get(n.id)?.to||[n.x,n.y];
 const of=id=>known.get(id)||{id,links:[],text:guess(id)};
 // Around a diory is what it is linked with, except what it is under: that is in the path. After a search what was found comes first
 const around=(id=focus)=>{const up=above(id);return N.get(id).to.filter(i=>!up.includes(i)).sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b))};
+// Around the chosen diory: what it is linked with. Among the people also the people who are in the same diories, and among the things the things: they come first
+function near(){
+  const a=around(),m=mine();if(!m)return a;const up=above(focus),n=new Map(),add=(i,k)=>{if(m.has(i)&&i!==focus&&!up.includes(i))n.set(i,(n.get(i)||0)+k)};
+  for(const d of a){add(d,1000);if(!m.has(d))for(const i of N.get(d).to)add(i,1)}
+  return[...[...n.keys()].sort((x,y)=>n.get(y)-n.get(x)||most(x,y)),...a.filter(i=>!n.has(i))];
+}
 function place1(){ // where the cards are. Without a chosen one they are as near their own points as there is room
-  spots=new Map();leaf=new Map();more=0;const all=focus?around():named();if(!all||!W)return;
+  spots=new Map();leaf=new Map();more=0;const all=focus?near():named();if(!all||!W)return;
   const v=me.all(),h=(H-TOP()-LOW)/2,wide=W>=700,y0=v.y+up()*v.z,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):Math.min(wide?30:13,Math.floor(W*h/8500))),n1=max-1;
   const l=all.length>max?[...all,...all].slice(skip%all.length,skip%all.length+n1):all,half=i=>i?(56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(of(i))).length*8)))/2+5:50;more=all.length-l.length;next=(skip+n1)%Math.max(1,all.length);
   const ring=l.map((x,i)=>l[i%2?l.length-(i+1)/2:i/2]);   // one with many links is beside one with few
