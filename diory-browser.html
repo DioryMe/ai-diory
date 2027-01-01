@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="38">
+<meta name="diory-version" content="39">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1133,9 +1133,9 @@ function draw(){
   cx.setTransform(1,0,0,1,0,0);cx.fillStyle=c.ground;cx.fillRect(0,0,cv.width,cv.height);cx.lineJoin=cx.lineCap='round';cx.setLineDash([]);
   const key=S.key()+'|'+rev,out=S.out?S.out():'All',a=$('all');if(a.textContent!==out){a.textContent=out;a.hidden=!out}
   if(full!==key){full=key;pins=S.cards();$('pins').replaceChildren(...pins.map(p=>p.el));for(const p of pins)p.w=p.el.offsetWidth}
-  // on: the next press opens the diory, and the arrow tells that. list: it opens a list
+  // on: the next press opens the diory, and the arrow tells that. both: then it has the diory's own numbers, and otherwise those of all that is under it. list: it opens a list
   for(const p of pins){const see=!p.see||p.see(z),on=!p.list&&(!p.to||there(p.to(),p.at));if(on===p.on&&see===p.shown)continue;p.on=on;p.shown=see;p.el.style.display=see?'':'none';if(!see)continue;
-    p.el.classList.toggle('there',on);p.el.title=(on?'Open: ':'Show: ')+p.name;p.w=p.el.offsetWidth}
+    p.el.classList.toggle('there',on);const m=p.both&&p.el.querySelector('.mk');if(m){if(on)delete m.dataset.all;else m.dataset.all=1;mark(m)}p.el.title=(on?'Open: ':'Show: ')+p.name;p.w=p.el.offsetWidth}
   const used=pins.filter(p=>p.shown).map(p=>{let [x,y]=px(p.at);x+=p.dx||-p.w/2;y+=p.dy;p.el.style.transform=`translate(${x}px,${y}px)`;return[x-4,y-4,x+p.w+4,y+p.h+12]});
   S.draw(c,z,dp,used);
 }
@@ -1243,7 +1243,7 @@ function cards(){
   for(const d of inview()){const at=where(d),l=shown(d.id),far=belongs(d.id,false).filter(d=>!only||only.has(d.id)).filter(m=>{const a=point(m);return a&&(!at||Math.hypot(a[0]-at[0],a[1]-at[1])>500)});
     if(at){const e=mini(d,only?l.length||'':null,head(d),' place',true),to=()=>spot(d,at),up=tree().find(p=>p.d===d)?.up;
       e.onclick=press(to,at,()=>open(!only||!l.length?{id:d.id}:l.length===1?{id:l[0].id}:{ids:l.map(m=>m.id),title:head(d),list:true}));add(e,at,head(d));
-      Object.assign(l1.at(-1),{to,list:!!only&&l.length>1,see:up&&where(up)?z=>z<=spot(up,where(up)).z*1.5:null})}
+      Object.assign(l1.at(-1),{to,both:true,list:!!only&&l.length>1,see:up&&where(up)?z=>z<=spot(up,where(up)).z*1.5:null})}
     if(close||!at)for(const m of far){const e=mini(m,null,head(m),' place');e.onclick=()=>open({id:m.id});add(e,point(m),head(m))}}
   return l1;
 }
