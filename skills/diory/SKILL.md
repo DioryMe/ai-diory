@@ -5,7 +5,7 @@ description: "The user's own digital memory (Diory) in their own folder. Always 
 
 # Diory
 
-Version 0.65.
+Version 0.67.
 
 Diory is the user's own memory. You only write and find. Answer briefly, in the user's language and everyday words, and write memories in the language they are told in. The user doesn't need to know anything about files.
 
@@ -22,7 +22,7 @@ This first part tells what Diory is. The second part, Working with files, tells 
 ## What a diory is
 
 1. **A diory is a memory the user wants to keep, and the meaning is in the links.** A link can point to any diory. A story links to the memories it is made of, and a memory to the people, places and things in it.
-2. **A diory goes where it belongs.** A memory goes to the day it happened, a photo to the day it was taken, and a document to the thing it is about, or if there is none, to the day it was made. Things, people and places have their own folders. A longer story goes to the month, year, thing, person or place it is about.
+2. **A diory goes where it belongs.** A memory goes to the day it happened, a photo to the day it was taken, and a document to the thing it is about, or if there is none, to the day it was made. Things, people and places have their own folders. A longer story goes to the month, year, thing, person or place it is about. The user's own diory is the root, `Diory.md`: its `text` is "Diory", and what lasts about the user, such as their name, home and work, goes in its free text. Don't add the user to `People`.
 3. **A memory is saved at once. Everything else is made and linked only when the user asks or accepts.**
 
 ## What to remember
@@ -48,7 +48,7 @@ When the user has done or experienced something good, say it is saved and add so
 A story can start as one sentence.
 
 - **A memory grows.** The memory itself becomes the story and stays the same diory. A photo and a story about it are the same diory too.
-- **Composed from memories.** A story over a longer time is a new diory. Find the fitting memories, show a list and link only the ones the user picks. The memories stay where they are. A month and a year are stories too: for "Compose December", list the memories whose `date` is in that month. You can suggest this when the month changes.
+- **Composed from memories.** A story over a longer time is a new diory. Find the fitting memories, show a list and link only the ones the user picks. The memories stay where they are. A month and a year are stories too. A month links to its stories and most important memories, and a year to its months and most important events. For "Compose December", suggest the 3–7 most important memories whose `date` is in that month. You can suggest this when the month changes.
 - **Attached.** A story can also go under another diory, such as a ski trip under a holiday. Then the holiday links to it.
 
 ## Remembering
@@ -78,7 +78,7 @@ Two files in the root are not diories:
   # Options
 
   - Storage: Google Drive
-  - My own diory: `people-anna`
+  - My own diory: `/`
   - Pictures: thin line drawings, royalblue
   - Browser: https://claude.ai/artifact/…
   ```
@@ -89,13 +89,13 @@ Two files in the root are not diories:
 1. **A memory has no md of its own, a story has.**
 2. **The `id` is the upper diory's `id`, a hyphen and the diory's own name, and it never changes**, even if the diory moves or its name or time becomes more exact. In the root it is just the folder's name. The same `id` is always the same diory. It is whole in only one place, and everywhere else there is only the `id`.
 3. **A diory grows as needed: link, md, folder.** A memory starts in the links of its day's md. A thing, person or place gets its own md at once. A folder is made only when the diory has files of its own or lower mds, and the md then moves into it.
-4. **Every folder has an md, and the md above links to it.** Make what is missing for these. Link also everything else from the md above, for example a person from `People.md`.
+4. **Every folder has an md, and the md above links to it.** Make what is missing for these. Link also everything else from the md above, for example a person from `People.md`. Only a day is not linked from its month, because its date already tells its place.
 
 The root has only folders and the files `Diory.md`, `AGENTS.md` and `Options.md`. Never remove anything from it without asking. File and folder names start with a capital letter. Write dates in full and other names short:
 
 ```
 Diory/                             id
-  Diory.md                         /
+  Diory.md                         /, the user's own diory
   AGENTS.md                        no id: a copy of this skill
   Options.md                       no id: the user's own choices
   Work/
@@ -284,7 +284,7 @@ After you have saved a memory, check at most once in a chat whether there is a n
 
 **Sending.** Make the diory's card. The user sees it first. Don't send it yourself unless asked.
 
-1. Share only the diory the user picked, with the user's own diory (`Options.md`): below the text their name, such as "– Anna", and their picture as a small one.
+1. Share only the diory the user picked, with the sender: below the text the user's name, such as "– Anna", and the picture of `Diory.md` as a small one. The name is in the free text of `Diory.md`. If it isn't there, ask for it. Share nothing else from `Diory.md`.
 2. Under a thin line one sentence in the receiver's language: "Save this to your Diory: give this picture to your AI."
 3. Put the public address of Diory, https://github.com/DioryMe/ai-diory, on the card and also as text to copy under the picture, because a link in a picture can't be tapped. Never share the user's own `AGENTS.md` or folder in its place.
 4. The links go along only as names. Tell the user if the card shows a place, a route or the names of other people.
