@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="59">
+<meta name="diory-version" content="60">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -28,9 +28,10 @@ input::placeholder{color:var(--soft);opacity:1}
 .in{padding:20px 24px 22px}
 .card h1{color:var(--ink);font-size:26px;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
 .date{color:var(--soft)}.date button{position:relative;background:none;color:inherit;font:inherit;padding:0;min-height:0;min-width:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.date button::after{content:"";position:absolute;inset:-9px -8px}.date button:hover{color:var(--hot)}.card p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.path>div{display:flex;align-items:center;width:fit-content;max-width:100%;height:44px;padding:0 6px;border-radius:22px;background:var(--card);font-size:15px;white-space:nowrap}.onstage .path>div{pointer-events:auto;box-shadow:0 1px 4px #0004}
-.path .level{display:flex;align-items:center;gap:7px;height:44px;min-height:0;min-width:36px;padding:0 6px;background:none;color:var(--soft);font-weight:500}.path .level img{width:22px;height:22px;flex:none;object-fit:cover;border-radius:5px}.path .level span{overflow:hidden;text-overflow:ellipsis;max-width:11em}
-.path .level[aria-current]{color:var(--ink);font-weight:700}.path .level[aria-current] span{max-width:none}@media(hover:hover){.path button:hover{color:var(--hot)}}.path .next{flex:none;width:7px;height:7px;margin:0 3px 0 0;border:solid var(--soft);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);opacity:.55}
+.path>div{display:flex;align-items:center;gap:5px;width:fit-content;max-width:100%;height:44px;font-size:14px;white-space:nowrap;color:var(--on)}
+.path .level{height:44px;min-height:0;min-width:28px;padding:0 5px;background:none;color:inherit;font-weight:400;opacity:.78;line-height:44px}.path .level:first-child{padding-inline-start:0}.path .level span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:11em}
+.path .level[aria-current]{font-weight:600;opacity:1}.path .level[aria-current] span{max-width:none}@media(hover:hover){.path button:hover{color:var(--hot);opacity:1}}.path .next{flex:none;width:6px;height:6px;margin:0 3px 0 0;border:solid;border-width:1px 1px 0 0;transform:rotate(45deg);opacity:.6}
+.onstage .path .level,.onstage #back{text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 8px var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .chip{background:none;padding:4px 0;max-width:100%}
 .chip>span{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;white-space:nowrap}.chip>span>span:first-child{overflow:hidden;text-overflow:ellipsis}.chip .mk{gap:8px;flex:none}
@@ -74,12 +75,14 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 .card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
-#nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#look{display:flex;background:var(--card);border-radius:22px;margin-inline:auto}#look button{min-width:44px;border-radius:22px;color:var(--ink)}#look button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-#nav #back{font-size:21px}#trail{flex:1 0 100%;order:1;margin-top:0}#trail:empty{display:none}
-@media(min-width:380px){#nav{position:relative;min-height:44px}#look{position:absolute;top:0;left:50%;transform:translateX(-50%)}#options{margin-inline-start:auto}}
-/* With room for it the path is in the upper left corner, on the row of the views, which are in the middle */
-@media(min-width:900px){#nav{margin-inline:calc(50% - 50vw + 16px)}#trail,#trail:empty{display:block;flex:1 1 0;order:0;margin-inline-end:calc(50% + 94px)}}
+#nav{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:8px}#back{min-width:36px;padding:0;background:none;color:var(--on);font-size:19px;text-align:start}#trail{flex:1}
+@media(min-width:900px){.onstage #nav{margin-inline:calc(50% - 50vw + 20px)}}
+/* The views, as lenses to the same diories, and Options: one light row over the conversation */
+#lens{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 -4px 4px}#look{display:flex;flex:0 1 320px}#lens button{position:relative;flex:1;min-width:0;max-width:52px;height:44px;padding:0;background:none;color:var(--on);opacity:.68}#options{flex:0 0 44px!important}#lens svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#look button[aria-pressed=true]{opacity:1}#look button[aria-pressed=true] svg{stroke-width:2.3}#look button[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}@media(hover:hover){#lens button:hover{color:var(--hot);opacity:1}}
+.onstage #bar:not(.talk) #lens svg{filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg))}
+/* What the conversation offers is in the place of the lenses while the person writes */
+#bar:not(.asking) #hint,#bar.asking:has(#hint:not([hidden])) #lens,#bar:has(#kinds:not([hidden])) #lens{display:none!important}
 #zoom{display:none}@media(hover:hover) and (min-width:1000px){.onstage #zoom{display:flex;position:fixed;right:16px;bottom:16px;background:var(--card);border-radius:20px;box-shadow:0 1px 4px #0004}#zoom button{width:40px;min-height:40px;padding:0;background:none;color:var(--soft);font-size:20px;line-height:1;border-radius:20px}#zoom button+button{margin-inline-start:-4px}#zoom button:hover{color:var(--hot)}}
 /* The stage: a full-screen view, such as the map. The controls float over it, and it gets the touches between them */
 main{position:relative;z-index:1}
@@ -88,7 +91,7 @@ main{position:relative;z-index:1}
 body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{display:none}
 .onstage main{pointer-events:none;height:100vh;height:100dvh;padding-top:max(10px,env(safe-area-inset-top))}
 .onstage button,.onstage textarea{pointer-events:auto}
-.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>:not(#trail){box-shadow:0 1px 4px #0004}
+.onstage #nav{margin-bottom:0;pointer-events:none}.onstage #nav button{pointer-events:auto}
 .onstage #bar{pointer-events:auto}.onstage #bar:not(.talk){background:none}.onstage #bar::before{display:none}.onstage #form:not(:focus-within){box-shadow:0 1px 4px #0004}.onstage #bar.talk{box-shadow:0 -2px 10px #0004}
 .onstage #bar{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 22px))}
 .onstage #msg{margin:8px auto 0;pointer-events:auto}.onstage #msg:not(:empty){background:var(--card);color:var(--ink);border-radius:20px;padding:8px 16px}.onstage .msg button{display:inline-block;margin:0 -8px 0 10px;background:var(--chip);min-height:36px;padding:0 14px}
@@ -105,9 +108,9 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 /* A diory that is opened from a scene is in a window over it */
 #sheet{display:contents}#above,#shade{display:none}
 .modal #shade{display:block;position:fixed;inset:0;background:#0007;animation:dim .25s ease-out}
-.modal #sheet{display:block;position:fixed;inset:calc(max(10px,env(safe-area-inset-top)) + 54px) 0 0;max-width:640px;margin-inline:auto;padding:0 16px calc(var(--low,90px) + 12px);background:var(--bg);border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;outline:0;animation:rise .28s ease-out}
-.modal #above{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1;margin:0 -16px;padding:10px 16px;background:var(--bg)}#way{flex:1}#way .path>div{box-shadow:none}#close{flex:none;width:44px;padding:10px;border-radius:22px;background:var(--card);color:var(--ink)}#close svg{display:block;width:24px;height:24px}
-.modal #trail,.modal #credit{visibility:hidden}.modal #zoom,.modal #scale{display:none}.modal #bar:not(.talk){background:var(--bg)}.modal #bar::before{display:block}.modal #bar.talk::before{display:none}
+.modal #sheet{display:block;position:fixed;inset:calc(max(10px,env(safe-area-inset-top)) + 26px) 0 0;max-width:640px;margin-inline:auto;padding:0 16px calc(var(--low,90px) + 12px);background:var(--bg);border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;outline:0;animation:rise .28s ease-out}
+.modal #above{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1;margin:0 -16px;padding:10px 16px;background:var(--bg)}#way{flex:1}.modal #way .level{text-shadow:none}#close{flex:none;width:44px;padding:10px;border-radius:22px;background:var(--card);color:var(--ink)}#close svg{display:block;width:24px;height:24px}
+.modal #nav,.modal #credit{visibility:hidden}.modal #zoom,.modal #scale{display:none}.modal #bar:not(.talk){background:var(--bg)}.modal #bar::before{display:block}.modal #bar.talk::before{display:none}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}@keyframes dim{from{opacity:0}}@media(prefers-reduced-motion:reduce){.modal #shade,.modal #sheet{animation:none}}
 /* The calendar */
 .d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny:not(.opens) .arrow,.d.cell .arrow{display:none!important}
@@ -119,24 +122,21 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1.year{width:calc(var(--u)*var(--yw))}.d.date1 .line{display:flex;align-items:center;gap:12px}.d.date1 .mk{font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
 .d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.date1.year.wide{width:var(--day,360px)}.d.date1.down::after{display:none}.d.date1 i{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--card);color:var(--soft);font-style:normal;font-size:20px;flex:none}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
-@media(max-width:480px){#nav{gap:3px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}}
 /* The graph */
 .d.spot{width:14px;height:14px;min-width:0;min-height:0;padding:0;border-radius:50%;pointer-events:none;background:light-dark(#fff,#a9c9b4)}
-.d.face{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px}.d.face::after{content:"";position:absolute;inset:-4px;border-radius:50%}.d.face img{width:100%;height:100%;object-fit:cover;border-radius:50%}.d.face b{margin:0}
+.d.face{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px}.d.face::after{content:"";position:absolute;inset:-4px;border-radius:50%}.d.face img{width:100%;height:100%;object-fit:cover;border-radius:50%}.d.face b{margin:0}.d.face.far{opacity:.45}
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
-#hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}}
+#hint:not([hidden]),#kinds:not([hidden]){display:flex;gap:8px;margin-bottom:4px;min-height:44px}#kinds:not([hidden]){flex-wrap:wrap;margin-bottom:10px}#hint{overflow-x:auto;scrollbar-width:none}#hint button{flex:none;min-height:38px;height:38px;margin:3px 0;white-space:nowrap}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}}
 
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><div id="trail"></div>
-<div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div>
-<button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></nav>
+<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><div id="trail"></div></nav>
 <div id="zoom" class="onlystage" role="group" aria-label="Zoom"><button id="out2" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
 <h1 id="title">Diory</h1>
 <section id="sheet" tabindex="-1"><header id="above"><div id="way"></div><button id="close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="out"></div><p id="msg" class="msg" role="status"></p></section>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
+<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><div id="lens"><div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div><button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
 <div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div><div id="shade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
@@ -445,14 +445,14 @@ function way(id){
   const g=graph(),w=[];for(let i=id;;w.unshift(i)){const l=above(i).filter(x=>known.has(x)||g.out.has(x));i=l.findLast(x=>g.out.get(x)?.has(i))??l.at(-1);if(!i)return w}
 }
 const isOver=()=>document.body.classList.contains('modal'),pathOf=id=>showPath([...way(id).map(i=>[short(i),()=>open({id:i}),i]),[short(id),null,id]],'cards',isOver()?$('way'):$('trail'));
-// The same path in the same place in every view: [name, what a press does, id], the last is where the person is. In a view of all diories the first one shows the whole. When there is no room, the first one is only its picture, those after it are left out, and … leads to the nearest of them
+// The same path in the same place in every view: [name, what a press does, id], the last is where the person is. The first one is always Diory. When there is no room, those after it are left out, and … leads to the nearest of them
 function showPath(l,view,to=$('trail')){
-  const key=JSON.stringify([view,!!at,l.map(([t,,i])=>[t,i,!!known.get(i)?.image])]);if(key===to.path0)return;to.path0=key;if(!l.length)return to.replaceChildren();
-  if(at){const [t,go,id]=l[0];l=[[t,()=>{if(to===$('trail')&&STAGE.on())go?.();toStart()},id],...l.slice(1)]}   // Diory leads to the start
+  const key=JSON.stringify([view,l.map(([t,,i])=>[t,i])]);if(key===to.path0)return;to.path0=key;if(!l.length)return to.replaceChildren();
+  {const [t,go,id]=l[0];l=[[t,()=>{if(isOver())STAGE.start();else if(STAGE.on())go?.();scrollTo(0,0);toStart()},id],...l.slice(1)]}   // Diory leads to the start of the same view
   const n=el('nav','path'),box=el('div');n.setAttribute('aria-label','Path');n.append(box);
-  const level=([t,go,id])=>{const e=el(go?'button':'span','level'),d=known.get(id),p=d&&img(d);if(go){e.type='button';e.onclick=go}if(p){p.draggable=false;e.append(p)}e.append(el('span','',t));return e},next=()=>{const i=el('i','next');i.ariaHidden='true';return i};
-  const P=l.slice(0,-1).map(x=>[level(x),next()]),more=[level(['…',()=>{}]),next()],[t,go,id]=l.at(-1),c=level([t,l.length<2?go:null,id]),name=c.querySelector('span');more[0].setAttribute('aria-label','Upper level');c.setAttribute('aria-current','page');c.style.flex='0 1 auto';box.append(...P.slice(0,1).flat(),...more,...P.slice(1).flat(),c);
-  const first=P[0]?.[0],cut=k=>{P.forEach((p,i)=>p.forEach(e=>e.hidden=i>0&&i<k));if(first?.querySelector('img')){first.lastChild.hidden=k>0;first.setAttribute('aria-label',l[0][0])}more.forEach(e=>e.hidden=k<2);if(k>1)more[0].onclick=l[k-1][1]};cut(0);
+  const level=([t,go])=>{const e=el(go?'button':'span','level');if(go){e.type='button';e.onclick=go}e.append(el('span','',t));return e},next=()=>{const i=el('i','next');i.ariaHidden='true';return i};
+  const P=l.slice(0,-1).map(x=>[level(x),next()]),more=[level(['…',()=>{}]),next()],[t,go,id]=l.at(-1),c=level([t,l.length<2?go:null]),name=c.querySelector('span');more[0].setAttribute('aria-label','Upper level');c.setAttribute('aria-current','page');c.style.flex='0 1 auto';box.append(...P.slice(0,1).flat(),...more,...P.slice(1).flat(),c);
+  const cut=k=>{P.forEach((p,i)=>p.forEach(e=>e.hidden=i>0&&i<k));more.forEach(e=>e.hidden=k<2);if(k>1)more[0].onclick=l[k-1][1]};cut(0);
   new ResizeObserver(()=>{for(let k=0;k<=P.length;k++){cut(k);if(name.scrollWidth<=name.clientWidth)break}}).observe(n);to.replaceChildren(n);
 }
 function row(d){
@@ -526,7 +526,7 @@ addEventListener('hashchange',route);
 $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
 const toStart=()=>{location.hash='start'};   // all diories of the view, without a search, a list or the options
 // From a scene, such as the map or the graph, a diory opens in a window over it. The scene stays as it was, and closing the window leads back to it
-const ground=()=>{let i=at;while(views[i].id||views[i].draft)i=views[i].from||0;return i};   // the view that is under the opened diory
+const ground=()=>{let i=at;while(views[i].id||views[i].draft||views[i].options)i=views[i].from||0;return i};   // the view that is under the opened diory
 const close=()=>{const i=ground();location.hash=i?'v'+i:'start'};
 $('close').onclick=$('shade').onclick=close;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOver()&&!e.isComposing)close()});
@@ -591,12 +591,13 @@ async function onStage(v,scene,live){ // all diories, or only what was searched 
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
   scrollTo(0,0);$('back').hidden=at===0;$('title').hidden=!!(v.id||v.draft);drawBar();$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');
-  const g=views[ground()],under1=!g.options&&!g.list&&SCENES[look],scene=!v.id&&!v.draft&&under1,over=!scene&&!v.options&&!v.list&&under1,was=isOver();
+  const g=views[ground()],under1=!g.list&&SCENES[look],scene=!v.id&&!v.draft&&!v.options&&under1,over=!scene&&under1,was=isOver();
   document.body.classList.toggle('onstage',!!under1);document.body.classList.toggle('modal',!!over);if(under1)$('title').hidden=true;STAGE.use(under1||null);
-  const win=over?$('sheet'):document.scrollingElement;if(over){win.scrollTop=0;win.setAttribute('role','dialog');win.setAttribute('aria-label',v.draft?'Proposal':nameOf(v.id));if(!was){showPath([],'',$('way'));if(!$('bar').contains(document.activeElement))win.focus({preventScroll:true})}}else{$('sheet').removeAttribute('role');$('sheet').removeAttribute('aria-label')}
+  const f1=views[v.from||0];(over?$('above'):$('nav')).prepend($('back'));if(over)$('back').hidden=!(at&&(f1.id||f1.draft||f1.options));   // in the window it leads to the diory that was there before
+  const win=over?$('sheet'):document.scrollingElement;if(over){win.scrollTop=0;win.setAttribute('role','dialog');win.setAttribute('aria-label',v.draft?'Proposal':v.title||nameOf(v.id));if(!was){showPath([],'',$('way'));if(!$('bar').contains(document.activeElement))win.focus({preventScroll:true})}}else{$('sheet').removeAttribute('role');$('sheet').removeAttribute('aria-label')}
   document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===look)));
   $('out').textContent='';
-  let draw=()=>{};redo=()=>{if(scene){if(!v.ids&&!v.q||v.shown)scene.set(v.ids||v.q?v.shown:null,false)}else if(!v.draft&&!v.options)draw()};if(!scene&&!v.id&&!v.draft)showPath([['Diory',()=>open({id:'/'}),'/']],'');if(!scene&&!over&&!at)$('title').hidden=true;
+  let draw=()=>{};redo=()=>{if(scene){if(!v.ids&&!v.q||v.shown)scene.set(v.ids||v.q?v.shown:null,false)}else if(!v.draft&&!v.options)draw()};if(!scene&&!v.id&&!v.draft)showPath([['Diory',null,'/'],...(v.options?[['Options',null,'options']]:[])],'',over?$('way'):$('trail'));if(!at||v.options)$('title').hidden=true;
   try{
     if(v.draft){
       const d=v.draft,D=[d.id,...above(d.id),d.attach?.id,...d.links,...d.change?.remove||[],...d.stories,d.up||d.under||d.day,d.move?.to].filter(Boolean);
@@ -900,7 +901,7 @@ function options(pick={color:opt('color'),style:opt('style')||'thin'}){
   const same=()=>pick.color===opt('color')&&pick.style===(opt('style')||'thin');yes.disabled=same();
   yes.onclick=()=>{yes.disabled=true;m.textContent='Saving…';queue=queue.then(async()=>{
     try{await savePictures(pick.color,pick.style);m.textContent='Saved.'}catch(e){yes.disabled=false;m.textContent='Not saved. '+(FATAL[e&&e.code]||e&&e.message||'Drive did not answer.')}})};
-  w.append(yes);b.append(w,m,el('h2','','Update'));
+  w.append(yes);b.append(w,m,el('h2','','My own diory'),chips([opt('me')||'/']),el('h2','','Update'));
   const g=el('div','do'),all=el('button','','Update now');all.type='button';all.id='update';all.onclick=()=>updateAll(all);g.append(all);b.append(g,el('div','note','The newest diories come by themselves when you open this page or come back to it. This reads all of them again.'));a.append(b);return a;
 }
 $('options').onclick=()=>{if(!views[at]?.options)open({options:true,title:'Options'})};
@@ -1099,7 +1100,7 @@ function reveal(v){ // Claude's answer above; a changed proposal takes the place
 }
 const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try again later.',session_expired:'Sign in to Claude again.',refused:'Claude could not answer this. Try other words.',prompt_too_large:'There is too much to remember at once. Open the page again.'};
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
-const seen=v=>STAGE.on()&&!v.id&&!v.draft?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
+const seen=v=>STAGE.on()&&!v.id&&!v.draft&&!v.options?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
   const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);sendAs('Stop');
   const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('');hint()}};
@@ -1138,9 +1139,11 @@ function hint(){
     if(d&&SCENES.map.at(d))l.push(['Show on the map',()=>showAt('map',d,0)]);
     if(sample&&d&&free)l.push(['Add to this',()=>{setAdding({to:id});tell(`What do you want to add to “${cut(head(d),40)}”?`,true);$('q').focus()}]);
   }
-  $('hint').hidden=!l.length;$('hint').replaceChildren(...l.slice(0,2).map(([t,go])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(!ctl)go()};return b}));
+  $('hint').hidden=!l.length;$('hint').replaceChildren(...l.slice(0,2).map(([t,go])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(ctl)return;$('q').blur();go()};return b}));
 }
 function sendAs(name){const b=$('send');b.setAttribute('aria-label',name);b.classList.toggle('busy',name==='Stop');b.classList.toggle('empty',name!=='Stop'&&!$('q').value.trim())} // an arrow, or a square that stops the answer
+$('hint').onmousedown=e=>e.preventDefault();   // a press there does not take the writing away first
+for(const e of['focusin','focusout'])$('bar').addEventListener(e,()=>setTimeout(()=>$('bar').classList.toggle('asking',!!document.activeElement?.closest('#q,#hint'))));
 $('q').oninput=()=>sendAs($('send').getAttribute('aria-label'));
 // The + button: the person chooses what to add, and tells the rest in the conversation. The diory that is open gets linked to the new one
 const KINDS={
@@ -1169,7 +1172,7 @@ $('form').onsubmit=e=>{e.preventDefault();if(ctl)return ctl.abort();const q=$('q
 const {STAGE,SCENES}=(()=>{
 const stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d');
 let S=null,only=null,W=0,H=0,LOW=112,q=0,raf=0,pins=[],full=null,rev=0,moved=false,kept=false;   // only: the diories that are shown after a search
-const TOP=()=>only?156:104;   // room for the controls above, LOW below
+const TOP=()=>only?114:62;   // room for the controls above, LOW below
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 const px=p=>[(p[0]-S.v.x)/S.v.z+W/2,(p[1]-S.v.y)/S.v.z+H/2];
 const T=(o,u)=>{const s=u/S.v.z*cv.width/W,[x,y]=px(o),k=cv.width/W;cx.setTransform(s,0,0,s,x*k,y*k)};
@@ -1480,7 +1483,7 @@ const net=kind=>{
 const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a242e',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
 const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef2e',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
 const Z=1/260;   // Z: the nearest view, about
-let focus=null,spots=new Map(),leaf=new Map(),near=null,opened=[],made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false,back=0;   // back: 0 when the whole network is in front, 1 when it is faint behind the chosen one, focus: the chosen diory, spots: where the cards are, leaf: the linked ones that have no room for a card, as larger points, and the round pictures {face, to: its place}, near: the view that shows the chosen one, opened: the points that were pressed, the newest first. They get a card before others
+let focus=null,spots=new Map(),leaf=new Map(),near=null,opened=[],made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false,back=0;   // back: 0 when the whole network is in front, 1 when it is faint behind the chosen one, focus: the chosen diory, spots: where the cards are, leaf: the linked ones that have no room for a card, as larger points, and the round pictures {face, far: not linked with what is shown, to: its place}, near: the view that shows the chosen one, opened: the points that were pressed, the newest first. They get a card before others
 const people=()=>{const g=graph(),l=[...g.out.keys()].filter(i=>/^people-/.test(i)&&N.has(i)),s=new Set(l.filter(i=>g.out.get('people')?.has(i)));for(const i of l.sort((a,b)=>a.length-b.length)){const p=i.split('-');if(!p.some((x,n)=>n>1&&s.has(p.slice(0,n).join('-'))))s.add(i)}return s};   // not what a person has under them
 const mine=()=>kind==='people'?people():kind==='things'?graph().things:null;
 function found(){ // after a search: the diories that were found, or the people or things that are found or are in them
@@ -1520,20 +1523,22 @@ const of=id=>known.get(id)||{id,links:[],text:guess(id)};
 // Around a diory is all that it is linked with, also its day and the others that it is under. After a search what was found comes first
 const around=(id=focus)=>N.get(id).to.slice().sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b));
 function place1(most1=99){ // where the cards are: as near their own points as there is room, and only as many as have room
-  spots=new Map();leaf=new Map();near=null;opened=opened.filter(i=>N.has(i)&&i!==focus);const all=focus?around():named();if(!all||!W)return;
+  spots=new Map();leaf=new Map();near=null;opened=opened.filter(i=>N.has(i)&&i!==focus);const m=mine(),all=focus?around().sort((a,b)=>m?m.has(b)-m.has(a):0):named();if(!all||!W)return;   // the people, or the things, come first
   const h=(H-TOP()-LOW)/2,wide=W>=700,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):Math.min(wide?30:13,Math.floor(W*h/8500)));
   const l=[...new Set([...opened,...all])].slice(0,Math.min(max,most1)),half=i=>(56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(of(i))).length*8)))/2+5;
-  const ids=focus?[focus,...l]:l,m=focus&&mine(),faces=m?[...new Set([focus,...all.slice(0,max)].flatMap(i=>around(i)))].filter(i=>m.has(i)&&known.has(i)&&i!==focus&&!all.includes(i)):[];   // among the people a person that the cards are linked with is a small round picture, and among the things a thing is
+  const ids=focus?[focus,...l]:l,faces=focus&&m?[...new Set([focus,...all.slice(0,max)].flatMap(i=>around(i)))].filter(i=>m.has(i)&&known.has(i)&&i!==focus&&!all.includes(i)):[];   // among the people a person that the cards are linked with is a small round picture, and among the things a thing is
   const whole=me.all();let C=null;if(focus){near=fit([focus,...all,...faces].map(i=>[N.get(i).x,N.get(i).y]),Math.max(Z*1.5,whole.z*.3),W<600?.66:.8,.84);if(near.z>whole.z)near=whole}
   const v=near||whole,y0=v.y+up()*v.z,w0=W/2,P=[],lines=[];   // P: what has a place, from the middle of the free room
   let tight=false;const put=(id,w,t)=>{const [a,b]=[(N.get(id).x-v.x)/v.z,(N.get(id).y-y0)/v.z],X=Math.abs(a)>w0?Math.abs(a):Math.max(0,w0-w),Y=Math.abs(b)>h?Math.abs(b):h-(t<20?20:edge),x0=Math.max(-X,Math.min(X,a)),y1=Math.max(-Y,Math.min(Y,b));let best=null;   // the free place that is the nearest to its own. A round picture is not on a line of the chosen one either
     const see=(x,y)=>{let c=Math.hypot(x-a,y-b);if(best&&c>=best.c)return;for(const p of P){const d=Math.max(0,p.w+w-Math.abs(x-p.x)),e=Math.max(0,p.t+t-Math.abs(y-p.y));if(d&&e)c+=900+d*e}if(t>15&&t<20)for(const [p,q] of lines){const i=q.x-p.x,j=q.y-p.y,k=Math.max(0,Math.min(1,((x-p.x)*i+(y-p.y)*j)/(i*i+j*j||1)));if(Math.hypot(x-p.x-i*k,y-p.y-j*k)<20)c+=25}if(!best||c<best.c)best={x,y,c}};
     see(x0,y1);if(best.c>Math.hypot(x0-a,y1-b)+.1)for(let y=-Y;y<=Y;y+=6)for(let x=-X;x<=X;x+=6)see(x,y);
-    if(t>20&&best.c>=900)tight=true;const o={x:best.x,y:best.y,w,t};P.push(o);return o},to=p=>[v.x+p.x*v.z,y0+p.y*v.z];
+    if(t>15&&best.c>=900)tight=true;const o={x:best.x,y:best.y,w,t};P.push(o);return o},to=p=>[v.x+p.x*v.z,y0+p.y*v.z];
   for(const id of ids){const c=id===focus,o=put(id,half(id)+(c?15:0),c?33:24.5);spots.set(id,to(o));if(focus&&!c)lines.push([C,o]);else if(c)C=o}
-  if(tight&&l.length>3)return place1(l.length-1);
-  for(const id of faces)if(!spots.has(id))leaf.set(id,{face:true,to:to(put(id,19,19))});
-  for(const id of all)if(!spots.has(id))leaf.set(id,{to:to(put(id,12,12))});
+  const face=(id,far)=>{if(spots.has(id)||leaf.has(id)||!N.has(id)||!known.has(id))return;const [a,b]=[(N.get(id).x-v.x)/v.z,(N.get(id).y-y0)/v.z],out=Math.abs(a)>w0||Math.abs(b)>h;leaf.set(id,{face:true,far,to:out?[N.get(id).x,N.get(id).y]:to(put(id,19,19))})};
+  for(const id of faces)face(id);if(m){for(const id of all)if(m.has(id))face(id);if(!focus&&!only)for(const id of m)face(id)}
+  if(tight&&l.length>3)return place1(l.length-1);   // a person is never only a point among the people, nor a thing among the things
+  for(const id of all)if(!spots.has(id)&&!leaf.has(id))leaf.set(id,{to:to(put(id,12,12))});
+  for(const id of m||[])face(id,true);
 }
 const view=()=>near||me.all(),refit=()=>{const key=[W,H,LOW,TOP()].join();if(key!==room){room=key;place1();going?move():settled()}};
 const settled=()=>{turn++;going=false;back=+!!focus;for(const n of N.values())n.at=[...aim(n)]};
@@ -1549,23 +1554,23 @@ function cards(){
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:38,dy:-19,to:()=>({z:0}),...o})},small=id=>put('n'+id,N.get(id).at,{name:head(of(id)),card:id},()=>{const e=mini(of(id),null,head(of(id)),' tiny link',true);e.onclick=()=>go(id);return e});
   if(me.still)refit();
   if(spots.size){
-    for(const [id,o] of leaf)if(!o.face)put('s'+id,N.get(id).at,{name:head(of(id)),dy:-7,h:14},()=>{const e=el('button','d spot');e.type='button';e.setAttribute('aria-label',head(of(id)));e.onclick=()=>press(id);return e});else put('p'+id,N.get(id).at,{name:head(of(id)),dy:-14,h:28},()=>{const d=of(id),e=el('button','d face');e.type='button';e.setAttribute('aria-label',head(d));const p=img(d);if(p)p.draggable=false;e.append(p||el('b','',[...head(d)][0]));e.onclick=()=>press(id);return e});
+    for(const [id,o] of leaf)if(!o.face)put('s'+id,N.get(id).at,{name:head(of(id)),dy:-7,h:14},()=>{const e=el('button','d spot');e.type='button';e.setAttribute('aria-label',head(of(id)));e.onclick=()=>press(id);return e});else put('p'+id+!!o.far,N.get(id).at,{name:head(of(id)),dy:-14,h:28},()=>{const d=of(id),e=el('button','d face'+(o.far?' far':''));e.type='button';e.setAttribute('aria-label',head(d));const p=img(d);if(p)p.draggable=false;e.append(p||el('b','',[...head(d)][0]));e.onclick=()=>press(id);return e});
     for(const i of spots.keys())if(i!==focus)small(i);
     if(focus){const id=focus,d=of(id);put('f'+id,N.get(id).at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id});return e})}
     return out}
   if(kind!=='graph'||only)return out;
-  const q=2**(Math.round(Math.log2(z)*2)/2),used=[],few=z<me.all().z*.7?0:3;   // the diories that have the most links get a card where there is room for it
-  for(const n of[...opened.map(i=>N.get(i)),...rank.filter(n=>!opened.includes(n.id))]){if(!known.has(n.id)||n.to.length<few&&!opened.includes(n.id))continue;const s=cutName(head(known.get(n.id))),a=(Math.max(10,s.length)*4+40)*q,h=28*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1]))continue;used.push(b);if(see([n.x,n.y]))small(n.id)}
+  const q=2**(Math.round(Math.log2(z)*2)/2),used=[],v0=me.all(),far=z>v0.z*.9;   // the diories that have the most links get a card where there is room for it
+  for(const n of[...opened.map(i=>N.get(i)),...rank.filter(n=>!opened.includes(n.id))]){if(!known.has(n.id))continue;const s=cutName(head(known.get(n.id))),a=(Math.max(10,s.length)*4+40)*q,h=28*q,b=[n.x-a,n.y-h,n.x+a,n.y+h];if(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1])||far&&!opened.includes(n.id)&&Math.abs(n.x-v0.x)+a>W/2*v0.z)continue;used.push(b);if(see([n.x,n.y]))small(n.id)}
   return out;
 }
 function draw(c,z,dp){
   read();cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);const at=new Map();for(const n of N.values())at.set(n.id,px(n.at));
   const line=(l,col,w,get=i=>at.get(i))=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=get(a),q=get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
   const r0=Math.max(1.6,Math.min(7,.09/z)),points=(l,col,k=1,get=i=>at.get(i))=>{cx.fillStyle=col;cx.beginPath();for(const n of l){const [x,y]=get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*k;cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()};
-  const has=i=>spots.has(i)||leaf.has(i),card=E.filter(e=>has(e[0])&&has(e[1])&&(spots.has(e[0])||spots.has(e[1])));
-  if(focus){const see=i=>spots.has(i)||leaf.has(i),own=e=>e.includes(focus),l=E.filter(e=>see(e[0])&&see(e[1]));
-    cx.globalAlpha=1-.65*back;line(E,c.line,1);points([...N.values()].filter(n=>!see(n.id)),c.dim);cx.globalAlpha=back;line(l.filter(e=>!own(e)),c.leaf,1);line(l.filter(own),c.near,2.4);cx.globalAlpha=1;return}   // the links of the chosen one stand out, the others are faint
-  cx.globalAlpha=1-.65*back;line(E,c.line,1);cx.globalAlpha=1;line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),l=[...N.values()].filter(n=>!has(n.id)),on=n=>!lit||lit.has(n.id);
+  const has=i=>spots.has(i)||leaf.has(i)&&!leaf.get(i).far,card=E.filter(e=>has(e[0])&&has(e[1])&&(spots.has(e[0])||spots.has(e[1])));
+  if(focus){const see=has,own=e=>e.includes(focus),l=E.filter(e=>see(e[0])&&see(e[1]));
+    cx.globalAlpha=1-.65*back;line(E,c.line,1);points([...N.values()].filter(n=>!see(n.id)&&!leaf.has(n.id)),c.dim);cx.globalAlpha=back;line(l.filter(e=>!own(e)),c.leaf,1);line(l.filter(own),c.near,2.4);cx.globalAlpha=1;return}   // the links of the chosen one stand out, the others are faint
+  cx.globalAlpha=1-.65*back;line(E,c.line,1);cx.globalAlpha=1;line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),l=[...N.values()].filter(n=>!spots.has(n.id)&&!leaf.has(n.id)),on=n=>!lit||lit.has(n.id);
   points(l.filter(n=>!on(n)),c.dim);points(l.filter(on),c.dot,lit?1.4:1);
   if(kind!=='graph'&&allRead&&!mine().size){cx.fillStyle=c.ring;cx.textAlign='center';cx.font='600 16px Inter,system-ui,sans-serif';cx.fillText(`No ${kind} yet. Press + to add one.`,W/2,H/2)}
 }
@@ -1588,7 +1593,7 @@ const me=scene({label:{graph:'Graph of the diories and their links',people:'The 
 return me;
 };
 const web=net('graph'),people=net('people'),things=net('things');
-return{STAGE:{use,on:()=>document.body.classList.contains('onstage')?S:null},SCENES:{map,calendar,graph:web,people,things}};
+return{STAGE:{use,start:()=>S.path()[0][1]?.(),on:()=>document.body.classList.contains('onstage')?S:null},SCENES:{map,calendar,graph:web,people,things}};
 })();
 start();
 }
