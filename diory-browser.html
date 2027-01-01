@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="58">
+<meta name="diory-version" content="59">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -36,7 +36,8 @@ input::placeholder{color:var(--soft);opacity:1}
 .chip>span{display:flex;align-items:center;gap:9px;background:var(--chip);border-radius:17px;padding:5px 14px;font-size:15px;white-space:nowrap}.chip>span>span:first-child{overflow:hidden;text-overflow:ellipsis}.chip .mk{gap:8px;flex:none}
 @media(hover:hover){.chip:hover>span{box-shadow:inset 0 0 0 2px var(--hot)}}
 .text{margin-top:12px;overflow-wrap:anywhere}.text>:first-child{margin-top:0}.text>:last-child{margin-bottom:0}
-.text h1,.text h2,.text h3,.text h4{color:inherit;font-size:18px;line-height:1.3;margin:20px 0 6px;letter-spacing:0}.text h1{font-size:21px}
+.card .text,.card p{font-size:15px}.long{position:relative}.long.cut{max-height:138px;overflow:hidden;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}.all{display:block;background:none;padding:0;color:var(--soft);font-size:14px;font-weight:600}.all:hover{color:var(--hot)}
+.text h1,.text h2,.text h3,.text h4{color:inherit;font-size:16px;line-height:1.3;margin:20px 0 6px;letter-spacing:0}.text h1{font-size:18px}
 .text p,.text ul,.text ol{margin:0 0 10px;white-space:normal}.text ul,.text ol{padding-inline-start:22px}.text a{color:var(--hot)}
 .text table{display:block;overflow-x:auto;border-collapse:collapse;font-size:14px}.text td,.text th{border:1px solid var(--line);padding:6px 8px;text-align:start;min-width:90px;overflow-wrap:normal}
 .text pre{overflow-x:auto;background:var(--chip);border-radius:8px;padding:12px;font-size:13px;line-height:1.45}.text blockquote{margin:0 0 10px;padding-inline-start:14px;color:var(--soft)}
@@ -48,6 +49,8 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 .row i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:15px;line-height:1.4;overflow-wrap:anywhere;margin-top:2px}
 .src{border-top:1px solid var(--line);margin-top:14px;padding-top:8px;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}
 .src a{color:var(--soft);padding:10px 0}
+/* The file itself: one quiet line at the end */
+.foot{border-top:1px solid var(--line);margin:16px 0 -10px;font-size:13px;color:var(--soft)}.foot .src{float:inline-end;border:0;margin:0;padding:0;font-size:13px;justify-content:end;max-width:65%}.foot .src a{padding:12px 0}.foot details{border:0;margin:0}.foot summary{font-weight:400;padding:12px 0}.foot .text{clear:both}.foot .text pre{font-size:12px}
 .row{display:flex;gap:14px;align-items:center;width:100%;text-align:start;padding:12px;margin-bottom:10px;min-height:72px}
 @media(hover:hover){.row:hover b{color:var(--hot)}}
 .row img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
@@ -71,7 +74,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 .card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pick{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--chip);text-align:start;overflow-wrap:anywhere;min-width:0;font-size:15px}.pick img{width:32px;height:32px;flex:none}.pick[aria-pressed=true]{outline:3px solid var(--ink)}.card .in>h2{color:var(--ink)}.card .in>h2:first-child{margin-top:0}.picks+.note{margin-top:18px}
 [hidden]{display:none!important}
-#nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav #home>svg{display:none}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}#nav button{background:none;color:var(--on);font-weight:600;padding:0 6px;min-width:36px}#nav svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #look{display:flex;background:var(--card);border-radius:22px;margin-inline:auto}#look button{min-width:44px;border-radius:22px;color:var(--ink)}#look button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 #nav #back{font-size:21px}#trail{flex:1 0 100%;order:1;margin-top:0}#trail:empty{display:none}
 @media(min-width:380px){#nav{position:relative;min-height:44px}#look{position:absolute;top:0;left:50%;transform:translateX(-50%)}#options{margin-inline-start:auto}}
@@ -85,7 +88,7 @@ main{position:relative;z-index:1}
 body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{display:none}
 .onstage main{pointer-events:none;height:100vh;height:100dvh;padding-top:max(10px,env(safe-area-inset-top))}
 .onstage button,.onstage textarea{pointer-events:auto}
-.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>:not(#trail){box-shadow:0 1px 4px #0004}.onstage #home{display:none}
+.onstage #nav{margin-bottom:0}.onstage #nav>button{background:var(--card);color:var(--ink);border-radius:22px;min-width:44px}.onstage #nav>:not(#trail){box-shadow:0 1px 4px #0004}
 .onstage #bar{pointer-events:auto}.onstage #bar:not(.talk){background:none}.onstage #bar::before{display:none}.onstage #form:not(:focus-within){box-shadow:0 1px 4px #0004}.onstage #bar.talk{box-shadow:0 -2px 10px #0004}
 .onstage #bar{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 22px))}
 .onstage #msg{margin:8px auto 0;pointer-events:auto}.onstage #msg:not(:empty){background:var(--card);color:var(--ink);border-radius:20px;padding:8px 16px}.onstage .msg button{display:inline-block;margin:0 -8px 0 10px;background:var(--chip);min-height:36px;padding:0 14px}
@@ -99,6 +102,13 @@ body:not(.onstage) #stage{visibility:hidden}body:not(.onstage) .onlystage{displa
 #scale{position:absolute;right:12px;bottom:calc(var(--low,72px) + 6px);font-size:12px;line-height:1.35;font-weight:600;text-align:center;border-bottom:2px solid;pointer-events:none}
 .onstage #bar::after{content:"";height:9px;margin-top:8px;display:block;flex:none}.onstage #bar:has(#credit:not([hidden]))::after{display:none}
 body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;margin:8px 0 0;text-align:center;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px var(--bg),0 0 2px var(--bg)}#credit a{color:inherit;text-decoration:none}
+/* A diory that is opened from a scene is in a window over it */
+#sheet{display:contents}#above,#shade{display:none}
+.modal #shade{display:block;position:fixed;inset:0;background:#0007;animation:dim .25s ease-out}
+.modal #sheet{display:block;position:fixed;inset:calc(max(10px,env(safe-area-inset-top)) + 54px) 0 0;max-width:640px;margin-inline:auto;padding:0 16px calc(var(--low,90px) + 12px);background:var(--bg);border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;outline:0;animation:rise .28s ease-out}
+.modal #above{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1;margin:0 -16px;padding:10px 16px;background:var(--bg)}#way{flex:1}#way .path>div{box-shadow:none}#close{flex:none;width:44px;padding:10px;border-radius:22px;background:var(--card);color:var(--ink)}#close svg{display:block;width:24px;height:24px}
+.modal #trail,.modal #credit{visibility:hidden}.modal #zoom,.modal #scale{display:none}.modal #bar:not(.talk){background:var(--bg)}.modal #bar::before{display:block}.modal #bar.talk::before{display:none}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}@keyframes dim{from{opacity:0}}@media(prefers-reduced-motion:reduce){.modal #shade,.modal #sheet{animation:none}}
 /* The calendar */
 .d.low{height:40px;padding:4px 14px 4px 7px;border-radius:20px}.d.tiny{height:32px;padding:2px 10px 2px 3px;border-radius:16px;font-size:14px;gap:6px}.d.tiny small{font-size:13px}.d.tiny:not(.opens) .arrow,.d.cell .arrow{display:none!important}
 .d.pill:disabled{opacity:1;cursor:default;background:none;box-shadow:none;color:var(--on)}.d.pill:disabled .arrow{display:none}
@@ -109,7 +119,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.date1{display:flex;align-items:center;gap:12px;height:56px;padding:0;background:none;box-shadow:none;color:var(--on)}.d.date1.month{width:calc(var(--u)*7)}.d.date1.year{width:calc(var(--u)*var(--yw))}.d.date1 .line{display:flex;align-items:center;gap:12px}.d.date1 .mk{font-size:14px}.d.date1 img{width:52px;height:52px;padding:5px;border-radius:12px;background:var(--card);flex:none}.d.date1>span{display:grid;line-height:1.25;min-width:0}.d.date1 b{font-size:min(22px,6vw);font-weight:700;white-space:nowrap}.d.date1 small{font-size:15px;color:var(--on)}.d.date1.now small{font-weight:700}
 .d.date1::after{content:"";width:10px;height:10px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-inline:auto 8px}.d.date1.year.wide{width:var(--day,360px)}.d.date1.down::after{display:none}.d.date1 i{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--card);color:var(--soft);font-style:normal;font-size:20px;flex:none}.d.part{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;background:none;box-shadow:none;color:var(--on);font-size:17px}.d.part small{font-size:15px}.d.part .mi{width:19px;height:19px;margin-inline-end:-3px}
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
-@media(max-width:480px){#nav{gap:3px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}}
+@media(max-width:480px){#nav{gap:3px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}}
 /* The graph */
 .d.spot{width:14px;height:14px;min-width:0;min-height:0;padding:0;border-radius:50%;pointer-events:none;background:light-dark(#fff,#a9c9b4)}
 .d.face{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px}.d.face::after{content:"";position:absolute;inset:-4px;border-radius:50%}.d.face img{width:100%;height:100%;object-fit:cover;border-radius:50%}.d.face b{margin:0}
@@ -117,18 +127,18 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
-#hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}#nav #home{display:none}}
+#hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}}
 
 </style></head><body><main>
-<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><button id="home" type="button" aria-label="Start" title="Start" hidden><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg><span>Start</span></button><div id="trail"></div>
+<nav id="nav"><button id="back" type="button" aria-label="Back" title="Back" hidden>←</button><div id="trail"></div>
 <div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div>
 <button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></nav>
 <div id="zoom" class="onlystage" role="group" aria-label="Zoom"><button id="out2" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
 <h1 id="title">Diory</h1>
-<div id="out"></div><p id="msg" class="msg" role="status"></p>
+<section id="sheet" tabindex="-1"><header id="above"><div id="way"></div><button id="close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="out"></div><p id="msg" class="msg" role="status"></p></section>
 <div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
-<div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div>
+<div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div><div id="shade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
@@ -392,28 +402,36 @@ const inside=d=>d.links.filter(i=>under(d.id,i));
 const timed=d=>d.links.filter(i=>!under(d.id,i)&&/^\d{4}(-|$)/.test(i)).sort();
 const others=d=>d.links.filter(i=>!under(d.id,i)&&!/^\d{4}(-|$)/.test(i));
 const rowIds=d=>[...inside(d),...timed(d)];
-function card(d,was){ // was: the diory before a correction; then the changes are shown in their places
+const longs=new Set();   // the diories whose long text is open
+function long(box,id){ // a long text shows its first lines, and a press shows the rest in the same place
+  const a=el('div'),b=el('button','all');b.type='button';box.classList.add('long');a.append(box,b);
+  const set=()=>{const on=longs.has(id),is=box.scrollHeight>210;box.classList.toggle('cut',is&&!on);b.hidden=!is;b.textContent=on?'Show less':'Show more';b.setAttribute('aria-expanded',String(on))};
+  b.onclick=()=>{longs.has(id)?longs.delete(id):longs.add(id);set();if(!longs.has(id))a.scrollIntoView({block:'nearest'})};
+  b.hidden=true;box.classList.toggle('cut',!longs.has(id));new ResizeObserver(set).observe(box);return a;
+}
+function card(d,was,open1){ // was: the diory before a correction; then the changes are shown in their places. open1: an opened diory, not a proposal
   const a=el('article','card'),full=/^data:image\/svg/.test(d.image||'')&&/<path d="M0 0h/.test(d.image);
   const p=img(d,'pic'+(full?'':' small')+(was&&was.image!==d.image?' new':''));if(p)a.append(p);
   const b=el('div','in'),[,rest]=split(d.text);b.append(was?words(head(was),head(d),'h1'):el('h1','',head(d)));
   const w=when(d),w0=was?when(was):w,e=el('div','date diff');if(w0!==w){if(w0)e.append(el('del','',w0),' ');e.append(el('ins','',w))}else e.append(was?w:dayLinks(d));if(w&&!isDate(d.id))b.append(e);b.append(marks(d.id));
-  const rest0=was?split(was.text)[1]:rest;if(rest||rest0)b.append(was?words(rest0,rest):el('p','',rest));
-  if(d.body){const x=prose(d.body);if(was&&was.body!==d.body)blocks(prose(was.body),x);b.append(x)}
+  const rest0=was?split(was.text)[1]:rest;t=el('div');if(rest||rest0)t.append(was?words(rest0,rest):el('p','',rest));
+  if(d.body){const x=prose(d.body);if(was&&was.body!==d.body)blocks(prose(was.body),x);t.append(x)}
+  if(t.firstChild)b.append(open1?long(t,d.id):t);
   const data=(Array.isArray(d.data)?d.data:[]).filter(x=>x&&fileId(x.contentUrl)),isPic=x=>/^image\/(png|jpe?g|webp|gif)$/.test(x.encodingFormat);
   data.filter(isPic).forEach(x=>{const q=picture(x);if(q.dataset.ok)a.querySelector('.pic.small')?.remove();b.append(q)});
   const docs=data.filter(x=>!isPic(x)&&!/^(image|audio|video)\/|zip|octet-stream/.test(x.encodingFormat));
   const l=others(d);if(l.length)b.append(chips(l));
   docs.forEach(x=>b.append(part(x,titles?.get(fileId(x.contentUrl))||(docs.length===1&&/\.\w{2,4}$/.test(d.text)?d.text:''),docs.length===1)));
-  // the md file itself, as it is; only the long picture data is cut short
+  const foot=el('div','foot');   // the md file itself, as it is; only the long picture data is cut short
   if(d.src){const key='md:'+d.url;let m=parts.get(key);
     if(!m){m=el('details');m.append(el('summary','',d.file),el('div','text'));parts.set(key,m)}
-    m.lastChild.replaceChildren(el('pre','md',d.src.replace(/(data:image\/[\w+.-]+[;,])[^\n]{60,}/g,(x,h)=>h+'…'+(/['"]$/.exec(x)||[''])[0])));b.append(m)}
+    m.lastChild.replaceChildren(el('pre','md',d.src.replace(/(data:image\/[\w+.-]+[;,])[^\n]{60,}/g,(x,h)=>h+'…'+(/['"]$/.exec(x)||[''])[0])));foot.append(m)}
   const s=el('div','src'),link=(u,t)=>{if(!/^https:\/\//.test(u||''))return;const x=el('a','',t);x.href=u;x.target='_blank';x.rel='noopener';s.append(x)};
   const seen=new Set();
   (Array.isArray(d.data)?d.data:[]).forEach(x=>{if(!x||seen.has(x.contentUrl))return;seen.add(x.contentUrl);let h='';try{h=new URL(x.contentUrl).hostname.replace(/^www\./,'')}catch{return}
     link(x.contentUrl,({'strava.com':'Strava','flow.polar.com':'Polar','drive.google.com':'Original in Drive','claude.ai':'Claude'})[h]||h)});
   if(!s.children.length)link(d.url,'File in Drive');
-  if(s.children.length)b.append(s);
+  if(s.children.length)foot.prepend(s);if(foot.firstChild)b.append(foot);
   a.append(b);return a;
 }
 // The path comes from the id: the upper diories that exist
@@ -426,16 +444,16 @@ const short=i=>{const m=i.match(/^\d{4}-(\d\d)$/),t=i.match(/^\d{4}-(\d\d)-(\d\d
 function way(id){
   const g=graph(),w=[];for(let i=id;;w.unshift(i)){const l=above(i).filter(x=>known.has(x)||g.out.has(x));i=l.findLast(x=>g.out.get(x)?.has(i))??l.at(-1);if(!i)return w}
 }
-const pathOf=id=>showPath([...way(id).map(i=>[short(i),()=>open({id:i}),i]),[short(id),null,id]],'cards');
+const isOver=()=>document.body.classList.contains('modal'),pathOf=id=>showPath([...way(id).map(i=>[short(i),()=>open({id:i}),i]),[short(id),null,id]],'cards',isOver()?$('way'):$('trail'));
 // The same path in the same place in every view: [name, what a press does, id], the last is where the person is. In a view of all diories the first one shows the whole. When there is no room, the first one is only its picture, those after it are left out, and … leads to the nearest of them
-let path0='';
-function showPath(l,view){
-  const key=JSON.stringify([view,l.map(([t,,i])=>[t,i,!!known.get(i)?.image])]);if(key===path0)return;path0=key;if(!l.length)return $('trail').replaceChildren();
+function showPath(l,view,to=$('trail')){
+  const key=JSON.stringify([view,!!at,l.map(([t,,i])=>[t,i,!!known.get(i)?.image])]);if(key===to.path0)return;to.path0=key;if(!l.length)return to.replaceChildren();
+  if(at){const [t,go,id]=l[0];l=[[t,()=>{if(to===$('trail')&&STAGE.on())go?.();toStart()},id],...l.slice(1)]}   // Diory leads to the start
   const n=el('nav','path'),box=el('div');n.setAttribute('aria-label','Path');n.append(box);
   const level=([t,go,id])=>{const e=el(go?'button':'span','level'),d=known.get(id),p=d&&img(d);if(go){e.type='button';e.onclick=go}if(p){p.draggable=false;e.append(p)}e.append(el('span','',t));return e},next=()=>{const i=el('i','next');i.ariaHidden='true';return i};
   const P=l.slice(0,-1).map(x=>[level(x),next()]),more=[level(['…',()=>{}]),next()],[t,go,id]=l.at(-1),c=level([t,l.length<2?go:null,id]),name=c.querySelector('span');more[0].setAttribute('aria-label','Upper level');c.setAttribute('aria-current','page');c.style.flex='0 1 auto';box.append(...P.slice(0,1).flat(),...more,...P.slice(1).flat(),c);
   const first=P[0]?.[0],cut=k=>{P.forEach((p,i)=>p.forEach(e=>e.hidden=i>0&&i<k));if(first?.querySelector('img')){first.lastChild.hidden=k>0;first.setAttribute('aria-label',l[0][0])}more.forEach(e=>e.hidden=k<2);if(k>1)more[0].onclick=l[k-1][1]};cut(0);
-  new ResizeObserver(()=>{for(let k=0;k<=P.length;k++){cut(k);if(name.scrollWidth<=name.clientWidth)break}}).observe(n);$('trail').replaceChildren(n);
+  new ResizeObserver(()=>{for(let k=0;k<=P.length;k++){cut(k);if(name.scrollWidth<=name.clientWidth)break}}).observe(n);to.replaceChildren(n);
 }
 function row(d){
   const b=el('button','row');b.dataset.go=d.id;b.type='button';const p=img(d);if(p)b.append(p);
@@ -506,7 +524,12 @@ function open(v){v.from=at;views.push(v);location.hash='v'+(views.length-1)}
 function route(){const n=+(location.hash.match(/^#v(\d+)$/)||[])[1]||0;at=views[n]?n:0;return show(views[at])}
 addEventListener('hashchange',route);
 $('back').onclick=()=>{const f=views[at].from||0;location.hash=f?'v'+f:'start'};
-$('home').onclick=()=>{location.hash='start'};
+const toStart=()=>{location.hash='start'};   // all diories of the view, without a search, a list or the options
+// From a scene, such as the map or the graph, a diory opens in a window over it. The scene stays as it was, and closing the window leads back to it
+const ground=()=>{let i=at;while(views[i].id||views[i].draft)i=views[i].from||0;return i};   // the view that is under the opened diory
+const close=()=>{const i=ground();location.hash=i?'v'+i:'start'};
+$('close').onclick=$('shade').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isOver()&&!e.isComposing)close()});
 // Coming back to the page gets what has changed, at most once a minute, and only the changed files are read. What is shown is drawn again in its place, and only if something changed. What is being written, a proposal and the options stay as they are
 let looked1=Date.now(),redo=()=>{};
 async function refresh(){
@@ -567,21 +590,23 @@ async function onStage(v,scene,live){ // all diories, or only what was searched 
 }
 async function show(v){
   const me=++turn,live=()=>me===turn;parts.clear();
-  scrollTo(0,0);$('back').hidden=$('home').hidden=at===0;$('title').hidden=!!(v.id||v.draft);drawBar();$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');
-  const scene=!v.id&&!v.draft&&!v.options&&!v.list&&SCENES[look];document.body.classList.toggle('onstage',!!scene);if(scene)$('title').hidden=true;STAGE.use(scene||null);
+  scrollTo(0,0);$('back').hidden=at===0;$('title').hidden=!!(v.id||v.draft);drawBar();$('title').textContent=v.title||(v.q?`Search: ${v.q}`:'Diory');
+  const g=views[ground()],under1=!g.options&&!g.list&&SCENES[look],scene=!v.id&&!v.draft&&under1,over=!scene&&!v.options&&!v.list&&under1,was=isOver();
+  document.body.classList.toggle('onstage',!!under1);document.body.classList.toggle('modal',!!over);if(under1)$('title').hidden=true;STAGE.use(under1||null);
+  const win=over?$('sheet'):document.scrollingElement;if(over){win.scrollTop=0;win.setAttribute('role','dialog');win.setAttribute('aria-label',v.draft?'Proposal':nameOf(v.id));if(!was){showPath([],'',$('way'));if(!$('bar').contains(document.activeElement))win.focus({preventScroll:true})}}else{$('sheet').removeAttribute('role');$('sheet').removeAttribute('aria-label')}
   document.querySelectorAll('#look button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===look)));
   $('out').textContent='';
-  let draw=()=>{};redo=()=>{if(scene){if(!v.ids&&!v.q||v.shown)scene.set(v.ids||v.q?v.shown:null,false)}else if(!v.draft&&!v.options)draw()};if(!scene&&!v.id&&!v.draft)showPath([],'');
+  let draw=()=>{};redo=()=>{if(scene){if(!v.ids&&!v.q||v.shown)scene.set(v.ids||v.q?v.shown:null,false)}else if(!v.draft&&!v.options)draw()};if(!scene&&!v.id&&!v.draft)showPath([['Diory',()=>open({id:'/'}),'/']],'');if(!scene&&!over&&!at)$('title').hidden=true;
   try{
     if(v.draft){
       const d=v.draft,D=[d.id,...above(d.id),d.attach?.id,...d.links,...d.change?.remove||[],...d.stories,d.up||d.under||d.day,d.move?.to].filter(Boolean);
       draw=()=>{if(live())$('out').replaceChildren(proposal(d))};say('');draw();
-      const see=()=>{const y=$('out').querySelector('.new,.old,ins,del,.ins,.del')?.getBoundingClientRect().top;if(live()&&y>innerHeight*.45)scrollBy(0,y-innerHeight*.25)}; // the first change is seen above the conversation
-      see();const top=scrollY;await resolve(D);draw();if(live())drawBar();if(scrollY===top)see();
+      const see=()=>{const y=$('out').querySelector('.new,.old,ins,del,.ins,.del')?.getBoundingClientRect().top;if(live()&&y>innerHeight*.45)win.scrollBy(0,y-innerHeight*.25)}; // the first change is seen above the conversation
+      see();const top=win.scrollTop;await resolve(D);draw();if(live())drawBar();if(win.scrollTop===top)see();
     }else if(v.id){
       const id=v.id;gone.delete(id);above(id).forEach(i=>gone.delete(i));
       draw=()=>{if(!live())return;const d=known.get(id)||(isDate(id)?{id,text:day(id),date:'',links:[],inner:[],body:''}:null),none=d&&!known.has(id),o=document.createDocumentFragment();
-        pathOf(id);o.append(d?card(d):el('h1','',nameOf(id)));
+        pathOf(id);o.append(d?card(d,null,true):el('h1','',nameOf(id)));
         const to=d?ownOf(d):[];
         o.append(fold(none?[['Memories',SCENES.calendar.dated(id)]]:[['Memories',to],['Stories',linked(id)]]));   // a day, a month or a year without a file: what has that date
         $('out').replaceChildren(o);offer(v,document.querySelectorAll('#out .row').length)};
@@ -1074,7 +1099,7 @@ function reveal(v){ // Claude's answer above; a changed proposal takes the place
 }
 const SAMPLE={rate_limited:'Claude is busy or your usage limit is full. Try again later.',session_expired:'Sign in to Claude again.',refused:'Claude could not answer this. Try other words.',prompt_too_large:'There is too much to remember at once. Open the page again.'};
 const NEVER=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'];
-const seen=v=>STAGE.on()?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
+const seen=v=>STAGE.on()&&!v.id&&!v.draft?STAGE.on().says()+(v.shown?`. Only this list is shown: ${v.shown.slice(0,60).join(', ')}`:''):v.draft?`your proposal of ${v.draft.id}, not saved`:v.id?`the diory ${v.id}`:v.ids||v.q?`a list${v.q?` found with “${v.q}”`:''}: ${[...new Set([...document.querySelectorAll('#out .row')].map(b=>b.dataset.go))].filter(Boolean).slice(0,60).join(', ')}`:'';
 async function answerTo(q,said=q){
   const from=views[at],on=seen(from),last=log[log.length-1],own=ctl=new AbortController();let done=false,text='',mark=0,input={};const wait1=from.draft?from:views.findLast(v=>v.draft&&!v.busy);sendAs('Stop');
   const end=()=>{if(ctl===own){ctl=null;sendAs(sample?'Send':'Search');state('');hint()}};
@@ -1182,7 +1207,7 @@ function glide(){const a=trail[0],b=trail.at(-1),t=performance.now();if(!a||a===
 stage.addEventListener('wheel',e=>{e.preventDefault();if(!S?.v)return;cancelAnimationFrame(raf);if(S.scroll?.()&&!e.ctrlKey){S.still=false;S.v.y+=e.deltaY*(e.deltaMode?30:1)*S.v.z;clamp();return redraw()}if(S.step){const t=performance.now();if(t-stepped>700&&Math.abs(e.deltaY)>1){stepped=t;S.step(e.deltaY<0?1:-1)}return}zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.005),e.clientX,e.clientY)},{passive:false});
 cv.addEventListener('dblclick',e=>S?.v&&!S.step&&zoom(.5,e.clientX,e.clientY));
 $('in').onclick=()=>S.step?S.step(1):fly({...S.v,z:Math.max(S.limits()[0],S.v.z/2)});$('out2').onclick=()=>S.step?S.step(-1):fly({...S.v,z:Math.min(S.limits()[1],S.v.z*2)});
-addEventListener('keydown',e=>{const b={'+':'in','=':'in','-':'out2'}[e.key];if(b&&S?.v&&STAGE.on()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName))$(b).click()});
+addEventListener('keydown',e=>{const b={'+':'in','=':'in','-':'out2'}[e.key];if(b&&S?.v&&STAGE.on()&&!isOver()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName))$(b).click()});
 const whole1=()=>{kept=true;S.reset?.();fly(S.all())};   // the whole view: the first part of the path
 new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||(w===W&&h===H))return;const d=Math.min(2,devicePixelRatio||1);W=w;H=h;cv.width=W*d;cv.height=H*d;use(S)}).observe(stage);
 new ResizeObserver(()=>{const h=$('bar').offsetHeight+30;document.body.style.setProperty('--low',h-30+'px');if(LOW===h)return;const by=h-LOW;LOW=h;full=null;if(!S?.v)return;if(S.still)S.v=S.start();else if(only&&!moved&&!kept)S.goal();else S.v.y+=by/2*S.v.z;redraw()}).observe($('bar'));
@@ -1465,6 +1490,7 @@ const links=i=>N.get(i).to.length,most=(a,b)=>links(b)-links(a)||(a<b?-1:1);
 // Who has a card with a name when nothing is chosen: the upper ones first. Of the things only those that Diory itself links to, and the ones under them get a card when theirs is chosen
 const named=()=>{const all=mine(),top=graph().out.get('/'),high=kind==='things'?[...all].filter(i=>top?.has(i)):[],m=high.length?new Set(high):all,root=kind==='people'?'people':'/';return only?found().sort(most):m?[...(N.has(root)?[root]:[]),...[...m].filter(i=>N.has(i)).sort((a,b)=>above(a).length-above(b).length||most(a,b))]:null};
 function read(){
+  if(isOver()&&N.size)return;   // under an opened diory everything stays as it is
   const g=graph();if(g!==made0||whole0!==allRead){made0=g;
     const ids=[...g.out.keys()].filter(i=>!allRead||known.has(i)).sort(),fresh=!N.size||allRead&&!whole0&&me.still;whole0=allRead;const has=new Set(ids),s=new Set();for(const a of ids)for(const b of g.out.get(a))if(a!==b&&has.has(b))s.add(a<b?a+'\n'+b:b+'\n'+a);const e=[...s].sort().map(x=>x.split('\n'));
     if(fresh||ids.length!==N.size||e.length!==E.length||!ids.every(i=>N.has(i))){
