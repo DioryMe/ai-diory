@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="48">
+<meta name="diory-version" content="49">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -1420,8 +1420,8 @@ return me;
 // A press takes a diory to the middle. What it is linked with is around it as cards, and what those are linked with is around each of them as small points
 let N=new Map(),E=[],made0=null,whole0=false,rank=[],size=1,gen=0,shows=null;   // N: id -> its point {id,x,y,to}, at: where it is drawn now, rank: the most linked first, gen: changes with the network, shows: the scene that it is drawn for
 const net=kind=>{
-const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a2440',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
-const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef45',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
+const DAY={ground:'#8fbc8f',line:'#1b2a2433',leaf:'#1b2a241f',near:'#1b2a2499',dot:'#ffffff',dim:'#b4d3b0',ring:'#1b2a24'};
+const NIGHT={ground:'#12241a',line:'#eef4ef38',leaf:'#eef4ef1f',near:'#eef4ef99',dot:'#a9c9b4',dim:'#30463a',ring:'#eef4ef'};
 const Z=1/260;   // Z: the nearest view, about
 let focus=null,spots=new Map(),leaf=new Map(),dot=3,more=0,skip=0,next=0,made=new Map(),gen1=-1,rev1=-1,room='',turn=0,going=false;   // focus: the chosen diory, spots: where the cards are, leaf: the small points around them {own: what each is linked with, to: its place}, more: how many have no room, skip: how many are passed when more are asked for
 const people=()=>{const g=graph(),l=[...g.out.keys()].filter(i=>/^people-/.test(i)&&N.has(i)),s=new Set(l.filter(i=>g.out.get('people')?.has(i)));for(const i of l.sort((a,b)=>a.length-b.length)){const p=i.split('-');if(!p.some((x,n)=>n>1&&s.has(p.slice(0,n).join('-'))))s.add(i)}return s};   // not what a person has under them
@@ -1521,7 +1521,7 @@ function draw(c,z,dp){
   read();cx.setTransform(dp,0,0,dp,0,0);cx.setLineDash([]);const at=new Map();for(const n of N.values())at.set(n.id,px(n.at));
   const line=(l,col,w)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();for(const [a,b] of l){const p=at.get(a),q=at.get(b);if(Math.max(p[0],q[0])<0||Math.min(p[0],q[0])>W||Math.max(p[1],q[1])<0||Math.min(p[1],q[1])>H)continue;cx.moveTo(...p);cx.lineTo(...q)}cx.stroke()};
   const card=E.filter(e=>spots.has(e[0])&&spots.has(e[1]));
-  if(focus){line([...leaf].flatMap(([i,d])=>d.own.map(o=>[o,i])),c.leaf,1);line(card.filter(e=>!e.includes(focus)),c.leaf,1);line(card.filter(e=>e.includes(focus)),c.near,1.6);
+  if(focus){const all=[...[...leaf].flatMap(([i,d])=>d.own.map(o=>[o,i])),...card],own=e=>e.includes(focus);line(all.filter(e=>!own(e)),c.leaf,1);line(all.filter(own),c.near,2.4);   // the links of the chosen one stand out, the others are faint
     cx.fillStyle=c.dot;cx.beginPath();for(const i of leaf.keys()){const [x,y]=at.get(i);cx.moveTo(x+dot,y);cx.arc(x,y,dot,0,7)}return cx.fill()}
   line(E,c.line,1);line(card,c.near,1.6);const lit=only&&new Set([...only,...spots.keys()]),r0=Math.max(1.6,Math.min(7,.09/z));
   for(const on of[false,true]){cx.fillStyle=on?c.dot:c.dim;cx.beginPath();for(const n of N.values()){if((!lit||lit.has(n.id))!==on||spots.has(n.id))continue;const [x,y]=at.get(n.id);if(x<-9||y<-9||x>W+9||y>H+9)continue;const r=r0*Math.min(2.2,.8+Math.sqrt(n.to.length)*.14)*(lit&&on?1.4:1);cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}
