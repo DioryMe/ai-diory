@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="43">
+<meta name="diory-version" content="44">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -110,7 +110,6 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 /* The graph */
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
-.d.top{background:var(--bg);box-shadow:none;border-color:transparent}.d.top b{font-size:20px;font-weight:700}
 /* The button that adds a diory, and what can be added */
 #add{flex:none;width:44px;height:48px;padding:0 0 0 6px;background:none;color:var(--ink)}#add svg{display:block;width:24px;height:24px;margin:auto;transition:transform .15s}#add[aria-expanded=true] svg{transform:rotate(45deg)}#add:not([hidden])+#q{padding-inline-start:4px}
 #hint:not([hidden]),#kinds:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#hint button,#kinds button{background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;font-weight:600}#q::placeholder{white-space:nowrap}#hint button,.onstage #kinds button{box-shadow:0 1px 4px #0004}@media(max-width:375px){#kinds:not([hidden]){gap:6px}#kinds button{padding:0 11px}}@media(max-width:350px){#kinds button{padding:0 9px;font-size:15px}#hint button{padding:0 11px;font-size:14px}#nav #home{display:none}}
@@ -1472,15 +1471,9 @@ const around=()=>{if(kin){const u=upper(focus),l=N.get(focus).to.filter(i=>i!==u
 function place1(){ // the chosen diory stands in the middle and its neighbors around it, as many as there is room for. The others stay where they are
   spots=new Map();spots.more=0;if(!focus)return;const v=me.all(),l=around(),top=TOP(),h=(H-top-LOW)/2,wide=W>=700,max=Math.max(4,Math.min(wide?20:12,Math.floor(h/20))),show=l.length>max?l.slice(0,max-1):l;
   const size=i=>i?56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(known.get(i)||{id:i,text:guess(i)})).length*8)):90,P=[...show,...(l.length>max?['']:[])].map((id,i,a)=>{const w=size(id)/2+5,t=((i+(a.length%2||a.length<3?0:.5))/a.length-.25)*6.2832;return{id,w,x:Math.cos(t)*Math.min(W/2-w,440),y:Math.sin(t)*(h-26)}}),C={w:size(focus)/2+20,x:0,y:0};
-  if(kin){ // the level above is always on top, and what is under the one in the middle is below it: in one row if they fit, otherwise in an arc, where no line goes behind a card
-    const u=upper(focus)&&P.shift(),n=P.length,all=P.reduce((s,p)=>s+2*p.w,0),y=C.y=24-h+(u?Math.min(92,h*.45):0),low=h-22-y;if(u){u.x=0;u.y=24-h}
-    if(all<=W-16){const gap=Math.min(40,(W-16-all)/(n||1));let x=-(all+gap*(n-1))/2;for(const p of P){p.x=x+p.w;p.y=y+Math.max(Math.min(64,low),Math.min(230,low*.5));x+=2*p.w+gap}}
-    else{P.forEach((p,i)=>{const t=(1-(i+.5)/n)*3.1416;p.x=Math.cos(t)*Math.min(W/2-p.w,440);p.y=y+Math.sin(t)*low});part(y+Math.min(60,low*.4))}
-    if(u)P.unshift(u)}
-  else part();
-  function part(roof){for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?58:49)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
-    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)push(P[i],P[j]);if(roof===undefined)for(const p of P)push(C,p,true);for(const p of P){const w=W/2-p.w;p.x=Math.max(-w,Math.min(w,p.x));p.y=Math.max(roof??22-h,Math.min(h-22,p.y))}if(!any)break}}
-  const y0=v.y+up()*v.z;spots.set(focus,[v.x,y0+C.y*v.z]);for(const p of P)spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);spots.more=l.length-show.length;
+  for(let t=0;t<300;t++){let any=false;const push=(p,q,fix)=>{const x=q.x-p.x,y=q.y-p.y,a=p.w+q.w-Math.abs(x),b=(fix?kin?Math.min(86,h*.45):58:49)-Math.abs(y);if(a<1||b<1)return;any=true;if(b<a*.7||fix){const m=(fix?b:b/2)*(y<0?-1:1);if(!fix)p.y-=m;q.y+=m}else{const m=a/2*(x<0?-1:1);p.x-=m;q.x+=m}};
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)push(P[i],P[j]);for(const p of P)push(C,p,true);for(const p of P){const w=W/2-p.w;p.x=Math.max(-w,Math.min(w,p.x));p.y=Math.max(22-h,Math.min(h-22,p.y))}if(!any)break}
+  const y0=v.y+up()*v.z;spots.set(focus,[v.x,y0]);for(const p of P)spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);spots.more=l.length-show.length;
 }
 function move(){ // all points go softly to their places
   const was=new Map([...N.values()].map(n=>[n,[...n.at]])),t0=performance.now(),me1=++turn1,calm=S!==me||matchMedia('(prefers-reduced-motion:reduce)').matches;full=null;
@@ -1498,9 +1491,9 @@ function cards(){
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:40,dy:-20,to:()=>({z:0}),...o})},of=id=>known.get(id)||{id,links:[],image:id==='things'?THINGS:''};
   if(focus){if(me.still){const key=[W,H,LOW,TOP()].join();if(key!==room){room=key;place1();turn1++;for(const n of N.values())n.at=[...aim(n)]}}
     const n=N.get(focus),d=of(focus),id0=focus;
-    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-19,h:38},()=>{const e=mini(of(i),null,head(of(i)),' tiny link'+(known.has(i)?'':' top'),kin);e.onclick=()=>go(i);return e});
+    for(const [i] of spots)if(i&&i!==focus)put('n'+i,N.get(i).at,{name:head(of(i)),dy:-19,h:38},()=>{const e=mini(of(i),null,head(of(i)),' tiny link',kin);e.onclick=()=>go(i);return e});
     if(spots.more)put('more'+focus+spots.more,spots.get(''),{name:head(d),to:null,list:!known.has(id0),dy:-16,h:32},()=>{const e=mini({id:''},'',spots.more+' more',' tiny link opens');e.onclick=()=>known.has(id0)?open({id:id0}):open({ids:tops(),title:head(d),list:true});return e});
-    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),list:!known.has(id),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen'+(known.has(id)?'':' top'),!known.has(id));e.onclick=()=>known.has(id)?open({id}):open({ids:under(id),title:head(d),list:true});return e});return out}
+    const id=focus;put('f'+id,n.at,{name:head(d),to:()=>({z:S.v.z}),list:!known.has(id),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen',!known.has(id));e.onclick=()=>known.has(id)?open({id}):open({ids:under(id),title:head(d),list:true});return e});return out}
   // The diories that have the most links get a card where there is room for it, the others are points
   const q=2**(Math.round(Math.log2(z)*2)/2),used=[],few=folk||only||z<me.all().z*.7?0:3;
   const own=folk&&N.get(mid);if(own&&bright(own)&&known.has(own.id)){const d=of(own.id),a=95*z,h=30*z;used.push([own.x-a,own.y-h,own.x+a,own.y+h]);   // the person is in the middle, and the card opens at once
