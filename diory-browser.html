@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="62">
+<meta name="diory-version" content="63">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -68,10 +68,11 @@ details[open]{padding-bottom:6px}.fold{border:0;margin-top:14px}.fold[open]{padd
 .msg{color:var(--on);margin:14px 0}.msg button{display:block;margin-top:10px;background:var(--card);color:var(--ink);border-radius:22px;padding:0 20px;font-weight:600}
 .busy::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:10px;vertical-align:-2px;border:2px solid;border-inline-end-color:transparent;border-radius:50%;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){.busy::before,#bar.talk{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.busy::before,#bar.talk #log{animation:none!important}}
 textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height:48px;max-height:140px;resize:none;padding:12px 18px;border:0;border-radius:24px;background:var(--card);field-sizing:content;height:auto}textarea::placeholder{color:var(--soft);opacity:1}
 #form{align-items:end;gap:0;border-radius:24px;background:var(--card)}#form:has(#q:focus){box-shadow:0 0 0 2px var(--ink)}#q{background:none;outline:0;padding-inline-end:4px}#send{flex:none;width:48px;height:48px;padding:6px;background:none}#send svg{display:block;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--card)}#send.empty svg{opacity:.35}#send .stop,#send.busy .up{display:none}#send.busy .stop{display:inline}#send.busy::before{content:none}#log{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}#log:not(:empty){margin-bottom:10px}#log>:first-child{margin-top:auto}
-#bar.talk{display:flex;flex-direction:column;max-height:min(var(--h,999px),calc(var(--vh,100vh)*.45));animation:up .25s ease-out;padding-top:0}#bar.talk>:not(#log){flex:none}@keyframes up{from{transform:translateY(40%);opacity:0}}#grip{display:block;width:100%;min-height:40px;padding:0;background:none;touch-action:none}#grip::before{content:"";display:block;width:12px;height:12px;margin:-6px auto 0;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}#grip[aria-expanded=false]::before{margin-top:6px;transform:rotate(-135deg)}
+#bar.talk{display:flex;flex-direction:column;max-height:max(calc(var(--vh,100vh)*.5),min(340px,calc(var(--vh,100vh)*.8)));padding-top:6px}#bar.talk>:not(#log){flex:none}#bar:not(.talk) #log{display:none}#bar.talk #log{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}
+#form{position:relative}#news{position:absolute;top:1px;inset-inline-start:16px;width:10px;height:10px;border-radius:50%;background:var(--hot);overflow:hidden;color:transparent;font-size:1px;pointer-events:none}#news:empty{display:none}
 #ok{align-self:flex-end;flex:none;border-radius:22px;padding:0 22px;font-weight:600;background:none;color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
 .me,.they{max-width:85%;padding:8px 14px;border-radius:18px;flex:none;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:var(--chip)}.they{align-self:flex-start;background:var(--card)}
 .card+.card{margin-top:12px}.diff del,.del{color:var(--soft);text-decoration:line-through}.diff ins,.ins{text-decoration:none;background:var(--new);border-radius:4px}.diff ins{padding:0 3px;font-weight:600}.text .diff{white-space:pre-wrap}.row.new,.chip.new>span{box-shadow:inset 0 0 0 2px var(--hot)}.row.old,.chip.old{opacity:.6;text-decoration:line-through}.pic.new{outline:3px solid var(--new);outline-offset:6px}.do{display:flex;gap:8px;margin-top:18px}.do button{border-radius:24px;padding:0 20px;font-weight:600;background:var(--chip)}.do .go{background:var(--ink)}.do button:disabled{opacity:.5;cursor:default}.do+.note{margin-top:8px}
@@ -84,7 +85,7 @@ textarea{flex:1;font:inherit;font-size:16px;color:inherit;height:48px;min-height
 #look button[aria-pressed=true]{opacity:1}#look button[aria-pressed=true] svg{stroke-width:2.3}#look button[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}@media(hover:hover){#lens button:hover{color:var(--hot);opacity:1}}
 .onstage #bar:not(.talk) #lens svg{filter:drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 3px var(--bg))}
 /* What the conversation offers is in the place of the lenses while the person writes */
-#bar:not(.asking) #hint,#bar.asking:has(#hint:not([hidden])) #lens,#bar:has(#kinds:not([hidden])) #lens{display:none!important}
+#bar:not(.open) #hint{display:none!important}
 #zoom{display:none}@media(hover:hover) and (min-width:1000px){.onstage #zoom{display:flex;position:fixed;right:16px;bottom:16px;background:var(--card);border-radius:20px;box-shadow:0 1px 4px #0004}#zoom button{width:40px;min-height:40px;padding:0;background:none;color:var(--soft);font-size:20px;line-height:1;border-radius:20px}#zoom button+button{margin-inline-start:-4px}#zoom button:hover{color:var(--hot)}}
 /* The stage: a full-screen view, such as the map. The controls float over it, and it gets the touches between them */
 main{position:relative;z-index:1}
@@ -138,7 +139,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 <div id="zoom" class="onlystage" role="group" aria-label="Zoom"><button id="out2" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
 <h1 id="title" hidden>Diory</h1>
 <section id="sheet" tabindex="-1"><header id="above"><div id="way"></div><button id="close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="out"></div><p id="msg" class="msg" role="status"></p></section>
-<div id="bar"><button id="grip" type="button" hidden></button><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><div id="lens"><div id="prev"><button id="back" type="button" aria-label="Back" title="Back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5 4.5 12l6.5 6.5"/></svg></button></div><div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div><button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></div><form id="form" role="search"><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
+<div id="bar"><div id="lens"><div id="prev"><button id="back" type="button" aria-label="Back" title="Back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5 4.5 12l6.5 6.5"/></svg></button></div><div id="look" role="group" aria-label="View"><button type="button" value="cards" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></button><button type="button" value="map" aria-label="Map" title="Map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><button type="button" value="calendar" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></button><button type="button" value="graph" aria-label="Graph" title="Graph"><svg viewBox="0 0 24 24"><path d="M8.2 7.5l7.4 2.8M7.3 9l3.4 7M15.8 12.7l-2.5 3.3"/><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="12" cy="18.2" r="2.5"/></svg></button><button type="button" value="people" aria-label="People" title="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.2"/><path d="M3 19.5c0-3.6 2.6-5.7 6-5.7s6 2.1 6 5.7M15.4 5.4a3.2 3.2 0 0 1 0 5.6M17.6 14.3c2.1.8 3.4 2.6 3.4 5.2"/></svg></button><button type="button" value="things" aria-label="Things" title="Things"><svg viewBox="0 0 24 24"><path d="M12 3.5l8 4.5v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8"/></svg></button></div><button id="options" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></div><div id="log" role="log"></div><div id="hint" role="group" aria-label="Suggestions" hidden></div><div id="kinds" role="group" aria-label="Add" hidden></div><form id="form" role="search"><span id="news" role="status"></span><button id="add" type="button" aria-label="Add a diory" title="Add" aria-expanded="false" aria-controls="kinds" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><textarea id="q" rows="1" aria-label="Search Diory" placeholder="Search Diory" autocomplete="off" enterkeyhint="send"></textarea><button id="send" class="empty" aria-label="Search"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="up" d="M18 26V11M11.5 17.5L18 11l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect class="stop" x="12" y="12" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form><div id="credit" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a><span id="key" hidden> · Dashed: ski track, blue: slope</span></div></div>
 </main>
 <div id="stage"><canvas id="cv" role="img"></canvas><div id="pins"></div><div id="scale"></div></div><div id="shade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
@@ -554,7 +555,7 @@ const toStart=()=>{if(at)to(0)};   // all diories of the view, without a search,
 const ground=()=>{let i=at;while(views[i].id||views[i].draft||views[i].options)i=views[i].from||0;return i};   // the view that is under the opened diory
 const close=()=>{let n=0,i=here;const over=v=>v&&(v.id||v.draft||v.options);while(i!=null&&over(views[steps[i].at])){i=steps[i].before;n++}if(i!=null)leap(n,i);else to(ground())};
 $('close').onclick=$('shade').onclick=close;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&isOver()&&!e.isComposing)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(open1)wide(false);else if(isOver())close()}});
 // Coming back to the page gets what has changed, at most once a minute, and only the changed files are read. What is shown is drawn again in its place, and only if something changed. What is being written, a proposal and the options stay as they are
 let looked1=Date.now(),redo=()=>{};
 async function refresh(){
@@ -1098,28 +1099,27 @@ function dropIt(v){ // the diory as it was, or the view before a new one
   if(views[at]===v){if(v.id)show(v);else{const b=steps[here].before;if(b!=null&&steps[b].at===(v.from||0))leap(1,b);else to(v.from||0)}}else drawBar();
 }
 // ---- The conversation: it stays at the bottom, above the field, and the diories are shown above it
-let working='',closed=false;   // closed: the person has closed the conversation, so only the arrow and the field show. The next message opens it
+// It is open while the person is in it: it opens from the field and closes when they press something else. A keyboard that goes away, scrolling and looking at a proposal do not close it
+let working='',open1=false,news=false,log0='',top0=0;   // news: a message came while it was closed, log0 and top0: what was there and where it was read
+const inChat=e=>!!e?.closest?.('#log,#hint,#kinds,#form');
+function wide(on){if(on===open1)return;open1=on;if(on)news=false;else{kinds(false);if($('bar').contains(document.activeElement)&&inChat(document.activeElement))document.activeElement.blur()}drawBar()}
+const stays=e=>inChat(e)||!!views[at].draft&&!!e.closest?.('#sheet'),leave=e=>{if(!stays(e))wide(false)};
+$('bar').addEventListener('focusin',e=>{if(inChat(e.target))wide(true)});
+document.addEventListener('click',e=>{const c=inChat(e.target),s=stays(e.target);setTimeout(()=>c?wide(true):s||wide(false))},true);
+{let p0=null;document.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY]},true);   // a press on the empty ground, which is not always a click on a phone
+document.addEventListener('pointerup',e=>{const t=e.target;if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<9&&!t.closest?.('button,a,summary,#stage'))leave(t)},true)}
+addEventListener('keyup',e=>{if(e.key==='Tab')leave(document.activeElement)});
 const state=t=>{const was=working;working=t||'';if(was!==working)drawBar()};
-const unfold=()=>{if(closed){closed=false;height()}};
-function tell(t,wait){unfold();
+function tell(t,wait){if(!open1)news=true;
   log.push({they:t,wait});drawBar()}
 function drawBar(){
   const v=views[at],b=$('log'),l=log.map(e=>el('div',e.me?'me':'they',e.me||e.they));if(working)l.push(el('div','they busy',working));
-  b.replaceChildren(...(closed?[]:l));
-  if(v.draft&&!v.busy&&!working&&!closed){const y=el('button','','Ok');y.id='ok';y.type='button';y.onclick=()=>accept(v,'Ok');b.append(y)}b.scrollTop=b.scrollHeight;
-  $('grip').hidden=!log.length;$('grip').setAttribute('aria-label',closed?'Open the conversation':'Close the conversation');$('grip').setAttribute('aria-expanded',String(!closed));
-  $('bar').classList.toggle('talk',!!log.length);hint();
+  const now1=JSON.stringify([log,working,!!v.draft]);if(b.offsetParent)top0=b.scrollTop;b.replaceChildren(...l);
+  if(v.draft&&!v.busy&&!working){const y=el('button','','Ok');y.id='ok';y.type='button';y.onclick=()=>accept(v,'Ok');b.append(y)}
+  $('bar').classList.toggle('open',open1);$('bar').classList.toggle('talk',open1&&l.length>0);$('news').textContent=!open1&&(news||v.draft)?v.draft?'A proposal waits for your answer':'New message':'';
+  if(b.offsetParent){const m=b.querySelector(':scope>.they:last-of-type');b.scrollTop=now1===log0?top0:m&&!working?m.offsetTop-b.offsetTop-6:b.scrollHeight;log0=now1}hint();
 }
-const accept=(v,q)=>{if(ctl||v.busy)return;unfold();log.push({me:q});turns.push({role:'user',content:q});keepIt(v)};
-// The arrow closes and opens the conversation, and it can also be dragged to the wanted height
-const height=h=>h?$('bar').style.setProperty('--h',h+'px'):$('bar').style.removeProperty('--h');
-let drag=null;
-$('grip').onclick=()=>{if(drag?.moved){drag=null;return}closed=!closed;height();drawBar()};
-$('grip').onpointerdown=e=>{drag={y:e.clientY,h:$('bar').offsetHeight,closed};$('grip').setPointerCapture(e.pointerId)};
-$('grip').onpointermove=e=>{if(!drag||drag.done)return;const h=drag.h+drag.y-e.clientY;if(!drag.moved&&Math.abs(h-drag.h)<8)return;drag.moved=true;
-  if(closed&&h>drag.h){closed=false;drawBar()}if(!closed)height(Math.max(h,60));$('log').scrollTop=$('log').scrollHeight};
-$('grip').onpointerup=$('grip').onpointercancel=e=>{if(!drag?.moved||drag.done)return;drag.done=true;const up=drag.y-e.clientY;
-  if(up<-20&&(drag.closed||$('log').offsetHeight<50)){closed=true;height()}else if(drag.closed&&up>0)height();drawBar();setTimeout(()=>{drag=null})};
+const accept=(v,q)=>{if(ctl||v.busy)return;wide(true);log.push({me:q});turns.push({role:'user',content:q});keepIt(v)};
 function reveal(v){ // Claude's answer above; a changed proposal takes the place of the old one
   const k=v.draft?views.findLastIndex(e=>e.draft&&!e.busy&&(v.draft.replaces||(v.draft.change&&e.draft.change&&e.draft.id===v.draft.id))):v.id&&views[at].id===v.id?at:-1;
   if(k<0)return open(v);
@@ -1141,7 +1141,7 @@ async function answerTo(q,said=q){
     const w=q.toLowerCase().split(/\s+/).filter(Boolean); // one word that is found needs no thinking, except in the middle of a conversation
     if(w.length===1&&said===q&&!from.draft&&!last?.wait&&(await byWords(w)).length){if(!own.signal.aborted)open({q});return}
     if(own.signal.aborted)return;
-    unfold();log.push({me:q});working='Thinking…';drawBar();
+    wide(true);log.push({me:q});working='Thinking…';drawBar();
     turns.push({role:'user',content:(on?`[The person is looking at ${on}]\n`:'')+said});
     const ids=[...graph().out.keys()].sort().reverse();
     const all=`${RULES}\n\nThe first part of the Diory skill tells what Diory is. Follow it as far as these tools can, and where it differs from what is said above, the above holds:\n${guide||'(not found)'}\n\nTheir own choices:\n${choices||'(not found)'}\n\nNow: ${now()}, ${week()}.\n\nAll ids in Diory${whole||stored?'':' found so far, so use search too'}:\n${cut(ids.join('\n'),70000)}`;
@@ -1170,7 +1170,6 @@ function hint(){
 }
 function sendAs(name){const b=$('send');b.setAttribute('aria-label',name);b.classList.toggle('busy',name==='Stop');b.classList.toggle('empty',name!=='Stop'&&!$('q').value.trim())} // an arrow, or a square that stops the answer
 $('hint').onmousedown=e=>e.preventDefault();   // a press there does not take the writing away first
-for(const e of['focusin','focusout'])$('bar').addEventListener(e,()=>setTimeout(()=>$('bar').classList.toggle('asking',!!document.activeElement?.closest('#q,#hint'))));
 $('q').oninput=()=>sendAs($('send').getAttribute('aria-label'));
 // The + button: the person chooses what to add, and tells the rest in the conversation. The diory that is open gets linked to the new one
 const KINDS={
