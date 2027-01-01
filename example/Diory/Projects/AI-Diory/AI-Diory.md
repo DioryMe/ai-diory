@@ -19,12 +19,12 @@ links:
   - id: "projects-ai-diory-release-to-others"
   - id: "projects-ai-diory-maintenance-and-development"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2027-01-01T00:40:43+02:00"
+modified: "2027-01-02T00:02:31+02:00"
 ---
 
 The project makes a digital memory that is like one's own memory. It has nine phases. Each one gives one result and ends with a question, and the next phase begins when the answer is yes. In practice the phases overlap: phases 5 and 6 repeat until the memory works in own use.
 
-| Phase | On 31 December 2026 |
+| Phase | On 1 January 2027 |
 | --- | --- |
 | 1. Vision and goal | Done |
 | 2. Requirements | Mostly done |
@@ -35,3 +35,10 @@ The project makes a digital memory that is like one's own memory. It has nine ph
 | 7. Other ways of saving | Not started |
 | 8. Release to others | Started |
 | 9. Maintenance and development | Not started |
+
+How Diory looks and works is told in [Design](Design.md).
+
+## Todo
+
+- Redo the Latest list.
+- Lifeline: the timeline and the map combined.

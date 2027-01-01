@@ -7,8 +7,10 @@ links:
   - id: "2026-12-27-faster-finding"
   - id: "2026-12-30-contents-and-path"
   - id: "2026-12-31-numbers"
+  - id: "2027-01-01-pressing"
+  - id: "2027-01-01-light-controls"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2027-01-01T00:40:43+02:00"
+modified: "2027-01-02T00:02:31+02:00"
 ---
 
 **What is done:** Use the prototype in everyday life and fix what is found.
@@ -17,4 +19,4 @@ modified: "2027-01-01T00:40:43+02:00"
 
 **Can we go on?** Is the memory really useful?
 
-**On 31 December 2026:** Going on. The guide and the browser page have been improved many times from what came up in use.
+**On 1 January 2027:** Going on. What comes up in use is fixed at once. On this day the browser got its new network, path and presses in many small steps. A better conversation comes next.

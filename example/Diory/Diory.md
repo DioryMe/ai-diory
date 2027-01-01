@@ -7,8 +7,9 @@ links:
   - id: "people"
   - id: "places"
   - id: "2026"
+  - id: "2027"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2026-12-30T10:42:43+02:00"
+modified: "2027-01-02T00:02:31+02:00"
 ---
 
 This is an example of a Diory. It tells how AI Diory itself was made, phase by phase.

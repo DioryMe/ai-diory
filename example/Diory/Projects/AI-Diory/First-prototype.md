@@ -8,8 +8,9 @@ links:
   - id: "2026-12-29-browser"
   - id: "2026-12-31-talking-with-diory"
   - id: "2026-12-31-views"
+  - id: "2027-01-01-one-network"
 created: "2026-12-30T10:42:43+02:00"
-modified: "2027-01-01T00:40:43+02:00"
+modified: "2027-01-02T00:02:31+02:00"
 ---
 
 **What is done:** Build conversation, saving and remembering.
@@ -18,4 +19,4 @@ modified: "2027-01-01T00:40:43+02:00"
 
 **Can we go on?** Can something told yesterday be found today?
 
-**On 31 December 2026:** Going on. Saving and finding work with one AI, both in a chat and on the browser page. The same memory has not yet been tried with another AI.
+**On 1 January 2027:** Going on. Saving and finding work with one AI, both in a chat and on the browser page. The browser shows the memory in six views, and three of them are the same network. The same memory has not yet been tried with another AI.
