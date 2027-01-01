@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="49">
+<meta name="diory-version" content="50">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -108,6 +108,7 @@ body:not(.onstage) #credit{display:none}#credit{font-size:9px;line-height:9px;ma
 .d.part::before{content:"";width:8px;height:8px;margin:0 3px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.d.part[aria-expanded=true]::before{transform:rotate(45deg)}
 @media(max-width:480px){#nav{gap:3px}#nav #all{font-size:14px;padding:0 5px}.onstage #nav>button{min-width:36px;padding:0 4px}#look button{min-width:31px;padding:0 4px}#nav #home>svg{display:block}#home span{display:none}#nav #home{padding:0 4px;min-width:34px}}@media(max-width:375px){#look button{min-width:29px;padding:0 3px}#nav #all{font-size:12.5px;padding:0 3px}.onstage #nav>button{min-width:34px;padding:0 2px}}@media(max-width:350px){#look button{min-width:26px;padding:0 2px}#look svg{width:20px;height:20px}.onstage #back:not([hidden])~#update{display:none}}
 /* The graph */
+.d.face{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;font-size:16px}.d.face img{width:100%;height:100%;object-fit:cover;border-radius:50%}.d.face b{margin:0}
 .d.tiny:has(.who){height:38px;border-radius:13px;padding-inline-start:5px}.d.tiny .who{line-height:1.2}
 .d.tiny img{width:26px;height:26px;border-radius:6px}.d.link b{max-width:min(118px,30vw);overflow:hidden;text-overflow:ellipsis}@media(min-width:700px){.d.link b{max-width:190px}}
 /* The button that adds a diory, and what can be added */
@@ -1461,14 +1462,8 @@ const aim=n=>spots.get(n.id)||leaf.get(n.id)?.to||[n.x,n.y];
 const of=id=>known.get(id)||{id,links:[],text:guess(id)};
 // Around a diory is what it is linked with, except what it is under: that is in the path. After a search what was found comes first
 const around=(id=focus)=>{const up=above(id);return N.get(id).to.filter(i=>!up.includes(i)).sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b))};
-// Around the chosen diory: what it is linked with. Among the people also the people who are in the same diories, and among the things the things: they come first
-function near(){
-  const a=around(),m=mine();if(!m)return a;const up=above(focus),n=new Map(),add=(i,k)=>{if(m.has(i)&&i!==focus&&!up.includes(i))n.set(i,(n.get(i)||0)+k)};
-  for(const d of a){add(d,1000);if(!m.has(d))for(const i of N.get(d).to)add(i,1)}
-  return[...[...n.keys()].sort((x,y)=>n.get(y)-n.get(x)||most(x,y)),...a.filter(i=>!n.has(i))];
-}
 function place1(){ // where the cards are. Without a chosen one they are as near their own points as there is room
-  spots=new Map();leaf=new Map();more=0;const all=focus?near():named();if(!all||!W)return;
+  spots=new Map();leaf=new Map();more=0;const all=focus?around():named();if(!all||!W)return;
   const v=me.all(),h=(H-TOP()-LOW)/2,wide=W>=700,y0=v.y+up()*v.z,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):Math.min(wide?30:13,Math.floor(W*h/8500))),n1=max-1;
   const l=all.length>max?[...all,...all].slice(skip%all.length,skip%all.length+n1):all,half=i=>i?(56+Math.max(84,Math.min(wide?190:Math.min(118,W*.3),cutName(head(of(i))).length*8)))/2+5:50;more=all.length-l.length;next=(skip+n1)%Math.max(1,all.length);
   const ring=l.map((x,i)=>l[i%2?l.length-(i+1)/2:i/2]);   // one with many links is beside one with few
@@ -1481,10 +1476,18 @@ function place1(){ // where the cards are. Without a chosen one they are as near
   for(const p of[...(C?[C]:[]),...P])spots.set(p.id,[v.x+p.x*v.z,y0+p.y*v.z]);if(C)points(P.filter(p=>p.id),C,P,v,y0,h);
 }
 // What the cards are linked with, on every side of them: every small point is one diory, with a line to each card that it is linked with, so a shared one is between them. The ones that have no card for want of room are around the one in the middle
+// Among the people a person is not a point but a small round picture, and among the things a thing is
 function points(Q,C,P,v,y0,h){
   const B=new Map([C,...Q].map(p=>[p.id,p])),up=above(focus),D=new Map(),add=(d,i)=>{if(B.has(d)||up.includes(d)||!known.has(d))return;D.has(d)?D.get(d).push(i):D.set(d,[i])};for(const i of B.keys())for(const d of around(i))add(d,i);
+  const m=mine(),faces=[];for(const [id,own] of m?[...D].filter(([d])=>m.has(d)).sort((a,b)=>a[1].length-b[1].length||most(a[0],b[0])):[]){   // each is in the best free place: near those that it is linked with, and not on a line of the one in the middle
+    const l=own.map(i=>B.get(i)),far=(x,y,p)=>Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w),y-p.y);let best=null;D.delete(id);
+    for(let y=20-h;y<=h-20;y+=7)for(let x=20-W/2;x<=W/2-20;x+=7){const d=l.map(p=>far(x,y,p));let c=Math.min(...d)+d.reduce((a,b)=>a+b)/d.length;if(best&&c>=best.c)continue;
+      for(const p of[C,...P])if(Math.abs(x-p.x)<p.w+17&&Math.abs(y-p.y)<(p===C?46:41))c+=900;for(const q of faces)if(Math.hypot(x-q.x,y-q.y)<41)c+=900;
+      for(const q of Q){const k=Math.max(0,Math.min(1,(x*q.x+y*q.y)/(q.x*q.x+q.y*q.y||1)));if(Math.hypot(x-q.x*k,y-q.y*k)<20&&N.get(focus).to.includes(q.id))c+=25}
+      if(!best||c<best.c)best={id,own,face:true,w:22,x,y,c}}
+    if(best)faces.push(best)}
   // When there is no room for all, every card leaves out as large a part of its own
-  const wide=W>=700,space=Math.max(1,W*2*h-[C,...P].reduce((s,p)=>s+2*p.w*48,0)),step=Math.max(1,D.size/Math.min(wide?500:300,space/110));
+  const wide=W>=700,space=Math.max(1,W*2*h-[C,...P,...faces].reduce((s,p)=>s+2*p.w*48,0)),step=Math.max(1,D.size/Math.min(wide?500:300,space/110));
   const I=[...D].sort((a,b)=>b[1].length-a[1].length||(a[1][0]<b[1][0]?-1:a[1][0]>b[1][0]?1:a[0]<b[0]?-1:1)).filter((x,i)=>!i||Math.floor(i/step)!==Math.floor((i-1)/step)).map(([id,own])=>({id,own}));
   const gap=Math.max(9,Math.min(wide?24:17,Math.sqrt(space/(I.length+1))*.62)),n=new Map(),goal=o=>{let x=0,y=0;for(const i of o.own){x+=B.get(i).x;y+=B.get(i).y}return[x/o.own.length,y/o.own.length]};
   for(const c of B.values()){const l=I.filter(o=>o.own.length<2&&o.own[0]===c.id),b0=Math.atan2(-c.y||1,-c.x||1)+.9;let a=c.w+16,b=37;   // those of one card only go around it in rings
@@ -1493,8 +1496,8 @@ function points(Q,C,P,v,y0,h){
   for(let t=0;t<160;t++){const k=.12*(1-t/160);
     for(const o of I){const [x,y]=goal(o);o.x+=(x+o.dx-o.x)*k;o.y+=(y+o.dy-o.y)*k}
     for(let i=0;i<I.length;i++)for(let j=i+1;j<I.length;j++){const p=I[i],q=I[j],x=q.x-p.x,y=q.y-p.y||.01;if(Math.abs(x)>gap||Math.abs(y)>gap)continue;const d=Math.hypot(x,y);if(d>=gap)continue;const m=(gap-d)/2/d;p.x-=x*m;p.y-=y*m;q.x+=x*m;q.y+=y*m}
-    for(const o of I){const e=o.own.length>1?18:9;for(const p of[C,...P]){const x=o.x-p.x,y=o.y-p.y,a=p.w-5+e-Math.abs(x),b=(p===C?24:20)+e-Math.abs(y);if(a>0&&b>0){if(b<=a)o.y+=y<0?-b:b;else o.x+=x<0?-a:a}}o.x=Math.max(10-W/2,Math.min(W/2-10,o.x));o.y=Math.max(8-h,Math.min(h-8,o.y))}}
-  dot=Math.max(2.2,Math.min(4,gap*.19));for(const o of I)leaf.set(o.id,{own:o.own,to:[v.x+o.x*v.z,y0+o.y*v.z]});
+    for(const o of I){const e=o.own.length>1?18:9;for(const p of[C,...P,...faces]){const x=o.x-p.x,y=o.y-p.y,a=p.w-5+e-Math.abs(x),b=(p===C?24:20)+e-Math.abs(y);if(a>0&&b>0){if(b<=a)o.y+=y<0?-b:b;else o.x+=x<0?-a:a}}o.x=Math.max(10-W/2,Math.min(W/2-10,o.x));o.y=Math.max(8-h,Math.min(h-8,o.y))}}
+  dot=Math.max(2.2,Math.min(4,gap*.19));for(const o of[...I,...faces])leaf.set(o.id,{own:o.own,face:o.face,to:[v.x+o.x*v.z,y0+o.y*v.z]});
 }
 const settled=()=>{turn++;going=false;for(const n of N.values())n.at=[...aim(n)]};
 function move(){ // all points go softly to their places
@@ -1508,6 +1511,7 @@ function cards(){
   const put=(k,at,o,make)=>{let e=made.get(k);if(!e){e=make();made.set(k,e)}out.push({el:e,at,h:38,dy:-19,to:()=>({z:0}),...o})},small=id=>put('n'+id,N.get(id).at,{name:head(of(id))},()=>{const e=mini(of(id),null,head(of(id)),' tiny link',true);e.onclick=()=>go(id);return e});
   if(me.still){const key=[W,H,LOW,TOP()].join();if(key!==room){room=key;place1();going?move():settled()}}
   if(spots.size){
+    for(const [id,o] of leaf)if(o.face)put('p'+id,N.get(id).at,{name:head(of(id)),dy:-18,h:36},()=>{const d=of(id),e=el('button','d face');e.type='button';e.setAttribute('aria-label',head(d));const p=img(d);if(p)p.draggable=false;e.append(p||el('b','',[...head(d)][0]));e.onclick=()=>go(id);return e});
     for(const i of spots.keys())if(i&&i!==focus)small(i);
     if(more)put('more'+more,spots.get(''),{name:more+' more',dy:-16,h:32},()=>{const e=mini({id:''},'',more+' more',' tiny link');e.onclick=()=>{skip=next;place1();move()};return e});   // the hidden ones come in the place of others
     if(focus){const id=focus,d=of(id);put('f'+id,N.get(id).at,{name:head(d),to:()=>({z:S.v.z}),dy:-24,h:48},()=>{const e=mini(d,null,head(d),' chosen');e.onclick=()=>open({id});return e})}
