@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Diory browser</title>
-<meta name="diory-version" content="51">
+<meta name="diory-version" content="52">
 <meta name="claude:search" content="A private browser for a personal digital memory kept as files in Google Drive. Shows each memory as a card with a picture, name, date, text and small link labels, or all of them on a full-screen map, calendar, graph of links, network of people or view of things such as hobbies and projects. A conversation at the bottom searches, answers, corrects and saves. White cards on a green ground. Also called: memory browser, memory map, diary viewer, linked notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
@@ -27,7 +27,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .pic.small{width:auto;height:150px;max-width:calc(100% - 48px);margin:24px 24px 0;object-fit:contain;border-radius:8px}
 .in{padding:20px 24px 22px}
 .card h1{color:var(--ink);font-size:26px;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
-.date{color:var(--soft)}.card p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.date{color:var(--soft)}.date button{position:relative;background:none;color:inherit;font:inherit;padding:0;min-height:0;min-width:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.date button::after{content:"";position:absolute;inset:-9px -8px}.date button:hover{color:var(--hot)}.card p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .path{margin:-12px 0 10px;height:32px}.onstage .path{margin:6px 0 0}.path>div{display:flex;align-items:center;width:fit-content;max-width:100%;height:32px;box-sizing:border-box;padding:0 14px;border-radius:16px;background:var(--card);color:var(--ink);font-size:15px;white-space:nowrap}.onstage .path>div{pointer-events:auto;box-shadow:0 1px 4px #0004}
 .path button{position:relative;flex:none;background:none;color:inherit;padding:0;min-height:32px;min-width:20px;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.path button::after{content:"";position:absolute;inset:-6px -8px}.path button:hover{text-decoration-thickness:2px}.path [hidden]{display:none}
 .path span{overflow:hidden;text-overflow:ellipsis;min-width:0}.path i{flex:none;font-style:normal;margin:0 8px;opacity:.7}
@@ -359,6 +359,8 @@ const months='January February March April May June July August September Octobe
 const day=s=>{const m=String(s).match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?(?:T(\d\d):(\d\d))?/);if(!m)return String(s);
   return m[3]?`${+m[3]} ${months[m[2]-1]} ${m[1]}${m[4]?`, ${m[4]}:${m[5]}`:''}`:m[2]?`${months[m[2]-1]} ${m[1]}`:m[1]};
 const when=d=>d.date?String(d.date).split('/').map(day).join(' – '):'';
+// The date of an open diory leads to its day, when the day is in Diory
+const dayLinks=d=>{const n=document.createDocumentFragment();String(d.date||'').split('/').filter(Boolean).forEach((x,i)=>{const id=x.slice(0,10);if(i)n.append(' – ');if(!known.has(id)&&!graph().out.has(id))return n.append(day(x));const b=el('button','',day(x));b.type='button';b.onclick=()=>open({id});n.append(b)});return n};
 const sortKey=d=>String(d.date||(d.id.match(/^\d{4}(-\d\d){0,2}/)||[''])[0]).split('/').pop();
 const split=t=>{const m=t.match(/^([\s\S]*?[^\d\s][.!?])\s+(?=[A-ZÅÄÖ0-9"”])([\s\S]*)$/);return m?[m[1],m[2]]:[t,'']};
 const head=d=>split(d.text||guess(d.id))[0].replace(/([^.])\.$/,'$1');
@@ -390,7 +392,7 @@ function card(d,was){ // was: the diory before a correction; then the changes ar
   const a=el('article','card'),full=/^data:image\/svg/.test(d.image||'')&&/<path d="M0 0h/.test(d.image);
   const p=img(d,'pic'+(full?'':' small')+(was&&was.image!==d.image?' new':''));if(p)a.append(p);
   const b=el('div','in'),[,rest]=split(d.text);b.append(was?words(head(was),head(d),'h1'):el('h1','',head(d)));
-  const w=when(d),w0=was?when(was):w,e=el('div','date diff');if(w0!==w){if(w0)e.append(el('del','',w0),' ');e.append(el('ins','',w))}else e.append(w);if(w&&!isDate(d.id))b.append(e);b.append(marks(d.id));
+  const w=when(d),w0=was?when(was):w,e=el('div','date diff');if(w0!==w){if(w0)e.append(el('del','',w0),' ');e.append(el('ins','',w))}else e.append(was?w:dayLinks(d));if(w&&!isDate(d.id))b.append(e);b.append(marks(d.id));
   const rest0=was?split(was.text)[1]:rest;if(rest||rest0)b.append(was?words(rest0,rest):el('p','',rest));
   if(d.body){const x=prose(d.body);if(was&&was.body!==d.body)blocks(prose(was.body),x);b.append(x)}
   const data=(Array.isArray(d.data)?d.data:[]).filter(x=>x&&fileId(x.contentUrl)),isPic=x=>/^image\/(png|jpe?g|webp|gif)$/.test(x.encodingFormat);
@@ -1460,8 +1462,8 @@ function settle(steps){ // links pull, points push the ones near them, and all a
 }
 const aim=n=>spots.get(n.id)||leaf.get(n.id)?.to||[n.x,n.y];
 const of=id=>known.get(id)||{id,links:[],text:guess(id)};
-// Around a diory is what it is linked with, except what it is under: that is in the path. After a search what was found comes first
-const around=(id=focus)=>{const up=above(id);return N.get(id).to.filter(i=>!up.includes(i)).sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b))};
+// Around a diory is all that it is linked with, also its day and the others that it is under. After a search what was found comes first
+const around=(id=focus)=>N.get(id).to.slice().sort((a,b)=>(only?only.has(b)-only.has(a):0)||most(a,b));
 function place1(){ // where the cards are. Without a chosen one they are as near their own points as there is room
   spots=new Map();leaf=new Map();more=0;const all=focus?around():named();if(!all||!W)return;
   const v=me.all(),h=(H-TOP()-LOW)/2,wide=W>=700,y0=v.y+up()*v.z,edge=Math.min(54,h*.3),max=Math.max(4,focus?Math.min(wide?20:12,Math.floor(Math.min(h/28,W*h/11000))):Math.min(wide?30:13,Math.floor(W*h/8500))),n1=max-1;
@@ -1478,7 +1480,7 @@ function place1(){ // where the cards are. Without a chosen one they are as near
 // What the cards are linked with, on every side of them: every small point is one diory, with a line to each card that it is linked with, so a shared one is between them. The ones that have no card for want of room are around the one in the middle
 // Among the people a person is not a point but a small round picture, and among the things a thing is
 function points(Q,C,P,v,y0,h){
-  const B=new Map([C,...Q].map(p=>[p.id,p])),up=above(focus),D=new Map(),add=(d,i)=>{if(B.has(d)||up.includes(d)||!known.has(d))return;D.has(d)?D.get(d).push(i):D.set(d,[i])};for(const i of B.keys())for(const d of around(i))add(d,i);
+  const B=new Map([C,...Q].map(p=>[p.id,p])),D=new Map(),add=(d,i)=>{if(B.has(d)||!known.has(d))return;D.has(d)?D.get(d).push(i):D.set(d,[i])};for(const i of B.keys())for(const d of around(i))add(d,i);
   const m=mine(),faces=[];for(const [id,own] of m?[...D].filter(([d])=>m.has(d)).sort((a,b)=>a[1].length-b[1].length||most(a[0],b[0])):[]){   // each is in the best free place: near those that it is linked with, and not on a line of the one in the middle
     const l=own.map(i=>B.get(i)),far=(x,y,p)=>Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w),y-p.y);let best=null;D.delete(id);
     for(let y=20-h;y<=h-20;y+=7)for(let x=20-W/2;x<=W/2-20;x+=7){const d=l.map(p=>far(x,y,p));let c=Math.min(...d)+d.reduce((a,b)=>a+b)/d.length;if(best&&c>=best.c)continue;
